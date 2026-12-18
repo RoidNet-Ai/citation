@@ -1,0 +1,429 @@
+{
+ "id": "citation",
+ "package": "com.roidnet.citation",
+ "nameEn": "Citation Builder: APA MLA Harvard",
+ "nameAr": "منشئ المراجع: APA وMLA وهارفارد",
+ "shortNameEn": "Citation Builder",
+ "taglineEn": "Type the source once, paste the reference in three styles",
+ "taglineAr": "اكتب المصدر مرة، والصق المرجع بثلاثة أنماط",
+ "descriptionEn": "Build a reference list once and copy it in APA 7, MLA 9 or Harvard. Books, chapters, journal articles and web pages, with the whole list on one copy button. Offline, no account, Arabic and English.",
+ "readmeEn": "Type a source's author, title, year and publisher once. The app shows the reference in APA 7, MLA 9 and Harvard as you type, and copies the whole alphabetical list in the style you choose. Built for a student writing one assignment: no account, no server, no analytics, and no citation style you have to guess at.",
+ "signature": "referencepreview",
+ "motif": "quotes",
+ "homeVariant": "stack",
+ "defaultCurrency": "USD",
+ "freeLimit": 15,
+ "private": true,
+ "palette": {
+  "paper": "#F7F5F1",
+  "ink": "#1B1B1F",
+  "primary": "#2B3A67",
+  "accent": "#B5651D"
+ },
+ "record": {
+  "oneEn": "Source",
+  "oneAr": "مصدر",
+  "manyEn": "Sources",
+  "manyAr": "مصادر",
+  "titleField": "title",
+  "amountField": "",
+  "dateField": "year",
+  "groupField": "type",
+  "doneField": "checked"
+ },
+ "fields": [
+  {
+   "id": "title",
+   "type": "text",
+   "labelEn": "Title",
+   "labelAr": "العنوان",
+   "required": true,
+   "hintEn": "Exactly as printed",
+   "hintAr": "كما هو مطبوع"
+  },
+  {
+   "id": "author",
+   "type": "text",
+   "labelEn": "Author",
+   "labelAr": "المؤلف",
+   "required": true,
+   "hintEn": "Family name first: Smith, J.",
+   "hintAr": "اسم العائلة أولاً: سميث، ج."
+  },
+  {
+   "id": "year",
+   "type": "number",
+   "labelEn": "Year",
+   "labelAr": "السنة",
+   "hintEn": "Year of publication",
+   "hintAr": "سنة النشر"
+  },
+  {
+   "id": "type",
+   "type": "choice",
+   "labelEn": "Type",
+   "labelAr": "النوع",
+   "options": [
+    {
+     "id": "book",
+     "en": "Book",
+     "ar": "كتاب"
+    },
+    {
+     "id": "chapter",
+     "en": "Chapter",
+     "ar": "فصل في كتاب"
+    },
+    {
+     "id": "article",
+     "en": "Journal article",
+     "ar": "مقال دورية"
+    },
+    {
+     "id": "web",
+     "en": "Web page",
+     "ar": "صفحة ويب"
+    }
+   ]
+  },
+  {
+   "id": "publisher",
+   "type": "text",
+   "labelEn": "Publisher",
+   "labelAr": "الناشر",
+   "hintEn": "Press or site owner",
+   "hintAr": "دار النشر أو صاحب الموقع"
+  },
+  {
+   "id": "journal",
+   "type": "text",
+   "labelEn": "Journal",
+   "labelAr": "الدورية"
+  },
+  {
+   "id": "pages",
+   "type": "text",
+   "labelEn": "Pages",
+   "labelAr": "الصفحات",
+   "hintEn": "45-67",
+   "hintAr": "٤٥-٦٧"
+  },
+  {
+   "id": "url",
+   "type": "text",
+   "labelEn": "URL",
+   "labelAr": "الرابط",
+   "hintEn": "Full address, no shortening",
+   "hintAr": "العنوان كاملاً دون اختصار"
+  },
+  {
+   "id": "accessed",
+   "type": "date",
+   "labelEn": "Accessed",
+   "labelAr": "تاريخ الاطلاع"
+  },
+  {
+   "id": "checked",
+   "type": "bool",
+   "labelEn": "Checked",
+   "labelAr": "مُراجع",
+   "hintEn": "Author, year and title verified",
+   "hintAr": "تُحقّق من المؤلف والسنة والعنوان"
+  },
+  {
+   "id": "notes",
+   "type": "text",
+   "labelEn": "Note",
+   "labelAr": "ملاحظة",
+   "hintEn": "What you took from it",
+   "hintAr": "ما أخذته منه"
+  }
+ ],
+ "tools": [
+  {
+   "id": "per1000",
+   "titleEn": "Sources per 1,000 words",
+   "titleAr": "مصادر لكل ١٠٠٠ كلمة",
+   "bodyEn": "How many sources an assignment actually carries.",
+   "bodyAr": "كم مصدراً يحمله البحث فعلاً.",
+   "inputs": [
+    {
+     "id": "sources",
+     "labelEn": "Sources",
+     "labelAr": "المصادر",
+     "type": "number"
+    },
+    {
+     "id": "words",
+     "labelEn": "Words",
+     "labelAr": "الكلمات",
+     "type": "number"
+    }
+   ],
+   "formula": "yield",
+   "resultLabelEn": "Per 1,000 words",
+   "resultLabelAr": "لكل ١٠٠٠ كلمة",
+   "unit": "number",
+   "noteEn": "Density is not quality: one source used well beats ten name-dropped.",
+   "noteAr": "الكثافة ليست جودة: مصدر واحد مستخدم جيداً أفضل من عشرة مذكورة."
+  },
+  {
+   "id": "wordsper",
+   "titleEn": "Words per source",
+   "titleAr": "كلمات لكل مصدر",
+   "bodyEn": "The length of the assignment divided by the sources it cites.",
+   "bodyAr": "طول البحث مقسوماً على مصادره.",
+   "inputs": [
+    {
+     "id": "words",
+     "labelEn": "Words",
+     "labelAr": "الكلمات",
+     "type": "number"
+    },
+    {
+     "id": "sources",
+     "labelEn": "Sources",
+     "labelAr": "المصادر",
+     "type": "number"
+    }
+   ],
+   "formula": "divide",
+   "resultLabelEn": "Words each",
+   "resultLabelAr": "كلمات لكل مصدر",
+   "unit": "number",
+   "noteEn": "Under 150 words a source usually means the source is decoration.",
+   "noteAr": "أقل من ١٥٠ كلمة للمصدر تعني عادة أن المصدر زينة."
+  },
+  {
+   "id": "age",
+   "titleEn": "Years since publication",
+   "titleAr": "سنوات منذ النشر",
+   "bodyEn": "Current year minus the year of publication.",
+   "bodyAr": "السنة الحالية ناقص سنة النشر.",
+   "inputs": [
+    {
+     "id": "now",
+     "labelEn": "Current year",
+     "labelAr": "السنة الحالية",
+     "type": "number"
+    },
+    {
+     "id": "year",
+     "labelEn": "Published",
+     "labelAr": "سنة النشر",
+     "type": "number"
+    }
+   ],
+   "formula": "subtract",
+   "resultLabelEn": "Years",
+   "resultLabelAr": "سنوات",
+   "unit": "number",
+   "noteEn": "A ten-year-old source is fine for a definition, not for a statistic.",
+   "noteAr": "مصدر عمره عشر سنوات مناسب لتعريف، لا لإحصاء."
+  },
+  {
+   "id": "reading",
+   "titleEn": "Pages to read",
+   "titleAr": "صفحات للقراءة",
+   "bodyEn": "Pages per source times the number of sources.",
+   "bodyAr": "الصفحات لكل مصدر مضروبة في عدد المصادر.",
+   "inputs": [
+    {
+     "id": "pages",
+     "labelEn": "Pages each",
+     "labelAr": "صفحات لكل مصدر",
+     "type": "number"
+    },
+    {
+     "id": "sources",
+     "labelEn": "Sources",
+     "labelAr": "المصادر",
+     "type": "number"
+    }
+   ],
+   "formula": "multiply",
+   "resultLabelEn": "Pages",
+   "resultLabelAr": "صفحات",
+   "unit": "number",
+   "noteEn": "Plan the reading before the writing, not after.",
+   "noteAr": "خطط للقراءة قبل الكتابة لا بعدها."
+  }
+ ],
+ "content": {
+  "chapters": [
+   {
+    "id": "styles",
+    "titleEn": "What each style asks for",
+    "titleAr": "ما يطلبه كل نمط",
+    "subtitleEn": "Three styles, three orders",
+    "subtitleAr": "ثلاثة أنماط وثلاثة ترتيبات",
+    "items": [
+     {
+      "id": "apa",
+      "titleEn": "APA: author, year, title",
+      "titleAr": "APA: المؤلف ثم السنة ثم العنوان",
+      "bodyEn": "APA puts the year straight after the author because the reader is checking how current the claim is: Smith, J. (2021). Title. Publisher. In-text it is (Smith, 2021), and the year never moves.",
+      "bodyAr": "يضع APA السنة مباشرة بعد المؤلف لأن القارئ يتحقق من حداثة المعلومة: سميث، ج. (٢٠٢١). العنوان. الناشر. وفي المتن (سميث، ٢٠٢١)، والسنة لا تتحرك.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Put the year in brackets after the author",
+        "ar": "ضع السنة بين قوسين بعد المؤلف"
+       }
+      ]
+     },
+     {
+      "id": "mla",
+      "titleEn": "MLA: author, title, container",
+      "titleAr": "MLA: المؤلف ثم العنوان ثم الحاوية",
+      "bodyEn": "MLA leads with the title in quotation marks for a short work and italics for a whole one, then the container that holds it. In-text it is (Smith 45): author and page, no year, no comma.",
+      "bodyAr": "يبدأ MLA بالعنوان بين علامتي تنصيص للعمل القصير وبالمائل للعمل الكامل، ثم الحاوية التي تضمه. وفي المتن (سميث ٤٥): المؤلف والصفحة، دون سنة ودون فاصلة.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Italicise the container, not the article",
+        "ar": "اجعل الحاوية مائلة لا المقال"
+       }
+      ]
+     },
+     {
+      "id": "harvard",
+      "titleEn": "Harvard: author, year, then the rest",
+      "titleAr": "هارفارد: المؤلف والسنة ثم الباقي",
+      "bodyEn": "Harvard looks like APA but without the full stops and brackets a particular institution may or may not want. Check your school's own guide: there is no single Harvard, which is why this app shows the reference before you paste it.",
+      "bodyAr": "يشبه هارفارد APA لكن دون النقاط والأقواس التي قد تطلبها مؤسسة أو لا تطلبها. راجع دليل مدرستك: لا يوجد هارفارد واحد، ولهذا يعرض التطبيق المرجع قبل لصقه.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Compare one reference with your school guide",
+        "ar": "قارن مرجعاً واحداً بدليل مدرستك"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "when",
+    "titleEn": "When a citation is needed",
+    "titleAr": "متى تحتاج إلى توثيق",
+    "subtitleEn": "The line between common knowledge and someone else's work",
+    "subtitleAr": "الحد بين المعرفة العامة وعمل الآخرين",
+    "items": [
+     {
+      "id": "needed",
+      "titleEn": "Cite the specific, not the obvious",
+      "titleAr": "وثّق الخاص لا البديهي",
+      "bodyEn": "A definition everyone shares needs no citation; a number, a date, an argument or a wording does. If you could not have written the sentence without reading that page, cite the page.",
+      "bodyAr": "التعريف المتفق عليه لا يحتاج توثيقاً؛ أما الرقم والتاريخ والحجة والصياغة فتحتاج. إن لم تكن تستطيع كتابة الجملة دون قراءة تلك الصفحة فوثّق الصفحة.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Mark every number in the draft with its source",
+        "ar": "ضع مصدراً لكل رقم في المسودة"
+       }
+      ]
+     },
+     {
+      "id": "quote",
+      "titleEn": "A quote needs a page",
+      "titleAr": "الاقتباس يحتاج صفحة",
+      "bodyEn": "A direct quotation carries a page number in every style. A paraphrase carries the author and year but still needs the idea to be genuinely reworded, not a synonym swap.",
+      "bodyAr": "الاقتباس المباشر يحمل رقم صفحة في كل نمط. وإعادة الصياغة تحمل المؤلف والسنة، لكنها تحتاج صياغة حقيقية لا تبديل مرادفات.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Give every quote a page number",
+        "ar": "ضع رقم صفحة لكل اقتباس"
+       }
+      ]
+     },
+     {
+      "id": "self",
+      "titleEn": "Your own earlier work counts",
+      "titleAr": "عملك السابق يُحتسب",
+      "bodyEn": "Reusing a paragraph you wrote for another course is still a source, and most institutions require it to be cited. Check the rule before you reuse.",
+      "bodyAr": "إعادة استخدام فقرة كتبتها لمقرر آخر تبقى مصدراً، وتطلب معظم المؤسسات توثيقها. تحقق من القاعدة قبل الإعادة.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Cite your own earlier work",
+        "ar": "وثّق عملك السابق"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "list",
+    "titleEn": "The list at the end",
+    "titleAr": "القائمة في النهاية",
+    "subtitleEn": "Alphabetical, hanging, and checked",
+    "subtitleAr": "أبجدية ومعلّقة ومُراجعة",
+    "items": [
+     {
+      "id": "alpha",
+      "titleEn": "Alphabetical by family name",
+      "titleAr": "أبجدية باسم العائلة",
+      "bodyEn": "The list is ordered by the author's family name, not the title and not the order you used them. Two works by the same author go by year, oldest first.",
+      "bodyAr": "تُرتّب القائمة باسم عائلة المؤلف، لا بالعنوان ولا بترتيب استخدامها. وعملان للمؤلف نفسه يُرتّبان بالسنة، الأقدم أولاً.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Sort by family name before pasting",
+        "ar": "رتّب باسم العائلة قبل اللصق"
+       }
+      ]
+     },
+     {
+      "id": "match",
+      "titleEn": "Every in-text citation has a list entry",
+      "titleAr": "لكل توثيق في المتن مدخل في القائمة",
+      "bodyEn": "Read the draft backwards: every (Author, Year) in the text must appear in the list, and every list entry must be cited somewhere. A list entry nobody cites is padding and a citation with no entry is an error.",
+      "bodyAr": "اقرأ المسودة من النهاية: كل (مؤلف، سنة) في المتن يجب أن يظهر في القائمة، وكل مدخل في القائمة يجب أن يُوثّق في مكان ما. مدخل بلا توثيق حشو، وتوثيق بلا مدخل خطأ.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Check the list against the text both ways",
+        "ar": "طابق القائمة مع المتن في الاتجاهين"
+       }
+      ]
+     },
+     {
+      "id": "copy",
+      "titleEn": "Paste the whole list, then read it",
+      "titleAr": "الصق القائمة كاملة ثم اقرأها",
+      "bodyEn": "The copy button copies every source in the chosen style, sorted. Read it once after pasting: a missing year or a truncated URL survives a copy far more often than it survives a reader.",
+      "bodyAr": "زر النسخ ينسخ كل المصادر بالنمط المختار مرتبة. اقرأها مرة بعد اللصق: السنة الناقصة والرابط المقطوع ينجوان من النسخ أكثر مما ينجوان من قارئ.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Read the pasted list once",
+        "ar": "اقرأ القائمة الملصوقة مرة"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "tabs": [
+  {
+   "id": "home",
+   "labelEn": "References",
+   "labelAr": "المراجع",
+   "icon": "quote"
+  },
+  {
+   "id": "records",
+   "labelEn": "Sources",
+   "labelAr": "المصادر",
+   "icon": "book"
+  },
+  {
+   "id": "settings",
+   "labelEn": "Settings",
+   "labelAr": "الإعدادات",
+   "icon": "settings"
+  }
+ ]
+}
