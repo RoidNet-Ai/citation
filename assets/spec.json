@@ -425,5 +425,37 @@
    "labelAr": "الإعدادات",
    "icon": "settings"
   }
+ ],
+ "examples": [
+  {
+   "id": "1",
+   "author": "Smith, J.",
+   "title": "Memory and the classroom",
+   "year": 2021,
+   "type": "book",
+   "publisher": "Routledge",
+   "url": "",
+   "checked": true
+  },
+  {
+   "id": "2",
+   "author": "Idris, S.",
+   "title": "Retrieval practice in secondary science",
+   "year": 2023,
+   "type": "article",
+   "publisher": "Journal of Learning",
+   "url": "https://example.org/article",
+   "checked": true
+  },
+  {
+   "id": "3",
+   "author": "Hassan, A.",
+   "title": "Assessment without levels",
+   "year": 2019,
+   "type": "web",
+   "publisher": "Education Review",
+   "url": "https://example.org/levels",
+   "checked": false
+  }
  ]
 }

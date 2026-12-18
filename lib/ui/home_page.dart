@@ -242,7 +242,9 @@ class HomePage extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (c.spec.tabs.any((t) => t.id == 'library')) ...[
+                // The card names the Library. If this app's own bar calls that
+                // surface something else, or has none, the card points nowhere.
+                if (c.spec.tabs.any((t) => t.id == 'library' && t.labelEn == 'Library')) ...[
                 const SizedBox(height: 20),
                 SectionCard(
                   title: s.t('homeProgress'),
