@@ -590,7 +590,7 @@ class _ReferencePreview extends StatefulWidget {
 class _ReferencePreviewState extends State<_ReferencePreview> {
   int _style = 0;
 
-  static const _styles = ['APA 7', 'MLA 9', 'Harvard'];
+  static const _styles = ['APA 7', 'MLA 9', 'Harvard', 'Chicago', 'IEEE'];
 
   String _format(Map<String, dynamic> r, int style) {
     final author = _text(r, 'author');
@@ -598,6 +598,13 @@ class _ReferencePreviewState extends State<_ReferencePreview> {
     final year = _text(r, 'year');
     final publisher = _text(r, 'publisher');
     final url = _text(r, 'url');
+    final journal = _text(r, 'journal');
+    final pages = _text(r, 'pages');
+    final accessed = _text(r, 'accessed');
+    // A journal article and a web page do not read alike in any style, so the
+    // source type decides where the journal, the pages and the access date sit.
+    final isArticle = journal.isNotEmpty;
+    final isWeb = journal.isEmpty && url.isNotEmpty;
     switch (style) {
       case 1: // MLA 9
         final parts = <String>[
@@ -608,6 +615,26 @@ class _ReferencePreviewState extends State<_ReferencePreview> {
           if (url.isNotEmpty) '$url.',
         ];
         return parts.join(' ');
+      case 3: // Chicago (bibliography form)
+        final parts = <String>[
+          if (author.isNotEmpty) '$author.',
+          _dot(title),
+          if (publisher.isNotEmpty && year.isNotEmpty)
+            '$publisher, $year.'
+          else if (year.isNotEmpty)
+            '$year.',
+          if (url.isNotEmpty) url,
+        ];
+        return parts.join(' ').trim();
+      case 4: // IEEE, numbered in order of appearance
+        final parts = <String>[
+          if (author.isNotEmpty) '$author,',
+          if (title.isNotEmpty) '"$title,"',
+          if (publisher.isNotEmpty) '$publisher,',
+          if (year.isNotEmpty) '$year.',
+          if (url.isNotEmpty) url,
+        ];
+        return parts.join(' ').trim();
       case 2: // Harvard
         final parts = <String>[
           if (author.isNotEmpty) author,
@@ -622,8 +649,11 @@ class _ReferencePreviewState extends State<_ReferencePreview> {
           if (author.isNotEmpty) author,
           if (year.isNotEmpty) '($year).',
           _dot(title),
-          _dot(publisher),
-          if (url.isNotEmpty) url,
+          if (isArticle) _dot(journal),
+          if (!isArticle) _dot(publisher),
+          if (pages.isNotEmpty) 'pp. $pages.',
+          if (isWeb) url,
+          if (isWeb && accessed.isNotEmpty) '(Accessed $accessed).',
         ];
         return parts.join(' ').trim();
     }
@@ -684,10 +714,14 @@ class _ReferencePreviewState extends State<_ReferencePreview> {
             children: [
               OutlinedButton.icon(
                 onPressed: () {
-                  final all = records.map((r) => _format(r, _style)).toList()
-                    ..sort(
+                  final all = records.map((r) => _format(r, _style)).toList();
+                  // IEEE numbers references by first citation, so its list keeps
+                  // the record order; every other style sorts alphabetically.
+                  if (_style != 4) {
+                    all.sort(
                       (a, b) => a.toLowerCase().compareTo(b.toLowerCase()),
                     );
+                  }
                   Clipboard.setData(ClipboardData(text: all.join('\n\n')));
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(

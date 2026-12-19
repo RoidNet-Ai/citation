@@ -1,13 +1,13 @@
 {
  "id": "citation",
  "package": "com.roidnet.citation",
- "nameEn": "Citation Builder: APA MLA Harvard",
- "nameAr": "منشئ المراجع: APA وMLA وهارفارد",
+ "nameEn": "Citation Builder: Five Styles",
+ "nameAr": "منشئ المراجع: خمسة أنماط",
  "shortNameEn": "Citation Builder",
- "taglineEn": "Type the source once, paste the reference in three styles",
- "taglineAr": "اكتب المصدر مرة، والصق المرجع بثلاثة أنماط",
- "descriptionEn": "Build a reference list once and copy it in APA 7, MLA 9 or Harvard. Books, chapters, journal articles and web pages, with the whole list on one copy button. Offline, no account, Arabic and English.",
- "readmeEn": "Type a source's author, title, year and publisher once. The app shows the reference in APA 7, MLA 9 and Harvard as you type, and copies the whole alphabetical list in the style you choose. Built for a student writing one assignment: no account, no server, no analytics, and no citation style you have to guess at.",
+ "taglineEn": "Type the source once, paste the reference in five styles",
+ "taglineAr": "اكتب المصدر مرة واحدة، والصق المرجع بخمسة أنماط",
+ "descriptionEn": "Type a source once and paste it as APA 7, MLA 9, Harvard, Chicago or IEEE. Every source stays in a list that sorts itself, copies in one tap and keeps the order IEEE needs. Six chapters and twenty-six entries cover the source types, in-text rules and the cases that go wrong, with a checklist for each.",
+ "readmeEn": "Citation Builder holds the sources of a paper as records: author, year, title, type, publisher, journal, pages, URL and the date you accessed it. The same record is shown in five styles and the whole list copies in one tap. The library is six chapters of how each style orders a reference, how the four common source types differ, what to do with no author or no date, and how to check a list before submitting. Everything works offline and nothing leaves the device.",
  "signature": "referencepreview",
  "motif": "quotes",
  "homeVariant": "stack",
@@ -253,31 +253,36 @@
   "chapters": [
    {
     "id": "styles",
-    "titleEn": "What each style asks for",
-    "titleAr": "ما يطلبه كل نمط",
-    "subtitleEn": "Three styles, three orders",
-    "subtitleAr": "ثلاثة أنماط وثلاثة ترتيبات",
+    "titleEn": "The five styles people actually ask for",
+    "titleAr": "الأنماط الخمسة التي تُطلب فعلاً",
+    "subtitleEn": "Same source, five orders, one rule: follow the one your course names",
+    "subtitleAr": "المصدر نفسه بخمسة ترتيبات، والقاعدة واحدة: اتبع ما يسميه مقررك",
     "items": [
      {
       "id": "apa",
-      "titleEn": "APA: author, year, title",
-      "titleAr": "APA: المؤلف ثم السنة ثم العنوان",
-      "bodyEn": "APA puts the year straight after the author because the reader is checking how current the claim is: Smith, J. (2021). Title. Publisher. In-text it is (Smith, 2021), and the year never moves.",
-      "bodyAr": "يضع APA السنة مباشرة بعد المؤلف لأن القارئ يتحقق من حداثة المعلومة: سميث، ج. (٢٠٢١). العنوان. الناشر. وفي المتن (سميث، ٢٠٢١)، والسنة لا تتحرك.",
+      "titleEn": "APA 7: author, year, title",
+      "titleAr": "APA 7: المؤلف ثم السنة ثم العنوان",
+      "bodyEn": "APA puts the year straight after the author because the reader is checking how current the claim is: Smith, J. (2021). Title. Publisher. In-text it is (Smith, 2021) and the year never moves. For a journal article the volume and issue sit after the title in italics, then the page range.",
+      "bodyAr": "يضع APA السنة مباشرة بعد المؤلف لأن القارئ يتحقق من حداثة المعلومة: سميث، ج. (٢٠٢١). العنوان. الناشر. وفي المتن (سميث، ٢٠٢١) والسنة لا تتحرك. وفي المقال المحكّم يأتي المجلد والعدد بعد العنوان بالمائل ثم نطاق الصفحات.",
       "tasks": [
        {
         "id": "t1",
-        "en": "Put the year in brackets after the author",
-        "ar": "ضع السنة بين قوسين بعد المؤلف"
+        "en": "Put the year in brackets right after the author",
+        "ar": "ضع السنة بين قوسين بعد المؤلف مباشرة"
+       },
+       {
+        "id": "t2",
+        "en": "Italicise the title of a whole work, not the article",
+        "ar": "اجعل عنوان العمل الكامل مائلاً لا المقال"
        }
       ]
      },
      {
       "id": "mla",
-      "titleEn": "MLA: author, title, container",
-      "titleAr": "MLA: المؤلف ثم العنوان ثم الحاوية",
-      "bodyEn": "MLA leads with the title in quotation marks for a short work and italics for a whole one, then the container that holds it. In-text it is (Smith 45): author and page, no year, no comma.",
-      "bodyAr": "يبدأ MLA بالعنوان بين علامتي تنصيص للعمل القصير وبالمائل للعمل الكامل، ثم الحاوية التي تضمه. وفي المتن (سميث ٤٥): المؤلف والصفحة، دون سنة ودون فاصلة.",
+      "titleEn": "MLA 9: author, title, container",
+      "titleAr": "MLA 9: المؤلف ثم العنوان ثم الحاوية",
+      "bodyEn": "MLA leads with the title in quotation marks for a short work and in italics for a whole one, then the container that holds it: the journal, the site, the anthology. In-text it is (Smith 45), author and page, no year and no comma.",
+      "bodyAr": "يبدأ MLA بالعنوان بين علامتي تنصيص للعمل القصير وبالمائل للعمل الكامل، ثم الحاوية التي تضمه: المجلة أو الموقع أو المختارات. وفي المتن (سميث ٤٥): المؤلف والصفحة دون سنة ودون فاصلة.",
       "tasks": [
        {
         "id": "t1",
@@ -290,64 +295,250 @@
       "id": "harvard",
       "titleEn": "Harvard: author, year, then the rest",
       "titleAr": "هارفارد: المؤلف والسنة ثم الباقي",
-      "bodyEn": "Harvard looks like APA but without the full stops and brackets a particular institution may or may not want. Check your school's own guide: there is no single Harvard, which is why this app shows the reference before you paste it.",
-      "bodyAr": "يشبه هارفارد APA لكن دون النقاط والأقواس التي قد تطلبها مؤسسة أو لا تطلبها. راجع دليل مدرستك: لا يوجد هارفارد واحد، ولهذا يعرض التطبيق المرجع قبل لصقه.",
+      "bodyEn": "Harvard looks like APA without the brackets a particular institution may not want. There is no single Harvard: every university publishes its own variant, so check your school's guide and keep one variant through the whole list rather than mixing them.",
+      "bodyAr": "يشبه هارفارد APA دون الأقواس التي قد لا تريدها مؤسسة بعينها. ولا يوجد هارفارد واحد: كل جامعة تنشر صيغتها، فتحقق من دليل كليتك والتزم صيغة واحدة في القائمة كلها بدل خلطها.",
       "tasks": [
        {
         "id": "t1",
-        "en": "Compare one reference with your school guide",
-        "ar": "قارن مرجعاً واحداً بدليل مدرستك"
+        "en": "Find your school's Harvard variant and stick to it",
+        "ar": "اعثر على صيغة هارفارد في كليتك والتزم بها"
+       }
+      ]
+     },
+     {
+      "id": "chicago",
+      "titleEn": "Chicago: notes and bibliography",
+      "titleAr": "شيكاغو: الحواشي والببليوغرافيا",
+      "bodyEn": "Chicago in its notes form puts a full note at the foot of the page and a shorter entry in the bibliography: Firstname Lastname, Title (Place: Publisher, Year), 45. The bibliography entry inverts the name and drops the brackets: Lastname, Firstname. Title. Place: Publisher, Year.",
+      "bodyAr": "تضع شيكاغو في صيغة الحواشي حاشية كاملة أسفل الصفحة ومدخلاً أقصر في الببليوغرافيا: الاسم الأول ثم العائلة، العنوان (المدينة: الناشر، السنة)، ٤٥. ومدخل الببليوغرافيا يقلب الاسم ويحذف الأقواس: العائلة، الاسم الأول. العنوان. المدينة: الناشر، السنة.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Note at the foot, bibliography entry at the end, both for the same source",
+        "ar": "حاشية أسفل الصفحة ومدخل ببليوغرافيا في النهاية للمصدر نفسه"
+       }
+      ]
+     },
+     {
+      "id": "ieee",
+      "titleEn": "IEEE: numbered, in order of appearance",
+      "titleAr": "IEEE: مرقّم بترتيب الظهور",
+      "bodyEn": "IEEE numbers sources in the order they are first cited, and the reference list follows that numbering rather than the alphabet. In text the number sits in square brackets: [1], or [2], [5] for two. A reference reads: J. Smith, \"Title of paper,\" Journal Name, vol. 12, no. 3, pp. 45-52, 2021.",
+      "bodyAr": "يرقّم IEEE المصادر بترتيب ذكرها أول مرة، وتتبع قائمة المراجع هذا الترقيم لا الأبجدية. وفي المتن يوضع الرقم بين قوسين معقوفين: [١] أو [٢]، [٥] لاثنين. ويُقرأ المرجع: ج. سميث، «عنوان الورقة»، اسم المجلة، مج. ١٢، ع. ٣، ص. ٤٥-٥٢، ٢٠٢١.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Number by first citation, then never reorder the list",
+        "ar": "رقّم حسب أول استشهاد ثم لا تعد ترتيب القائمة"
        }
       ]
      }
     ]
    },
    {
-    "id": "when",
-    "titleEn": "When a citation is needed",
-    "titleAr": "متى تحتاج إلى توثيق",
-    "subtitleEn": "The line between common knowledge and someone else's work",
-    "subtitleAr": "الحد بين المعرفة العامة وعمل الآخرين",
+    "id": "sources",
+    "titleEn": "The source types you will actually cite",
+    "titleAr": "أنواع المصادر التي ستستشهد بها فعلاً",
+    "subtitleEn": "A book, an article, a chapter and a web page are not formatted alike",
+    "subtitleAr": "الكتاب والمقال والفصل وصفحة الويب لا تُنسَّق بالطريقة نفسها",
     "items": [
      {
-      "id": "needed",
-      "titleEn": "Cite the specific, not the obvious",
-      "titleAr": "وثّق الخاص لا البديهي",
-      "bodyEn": "A definition everyone shares needs no citation; a number, a date, an argument or a wording does. If you could not have written the sentence without reading that page, cite the page.",
-      "bodyAr": "التعريف المتفق عليه لا يحتاج توثيقاً؛ أما الرقم والتاريخ والحجة والصياغة فتحتاج. إن لم تكن تستطيع كتابة الجملة دون قراءة تلك الصفحة فوثّق الصفحة.",
+      "id": "book",
+      "titleEn": "A whole book",
+      "titleAr": "كتاب كامل",
+      "bodyEn": "A book needs author, year, title in italics, and publisher. The place of publication dropped out of APA 7 but Chicago still wants it. If you used one chapter rather than the whole book, cite the chapter, not the book.",
+      "bodyAr": "يحتاج الكتاب المؤلف والسنة والعنوان بالمائل والناشر. وقد سقط مكان النشر من APA 7 لكن شيكاغو ما زالت تطلبه. وإن استخدمت فصلاً واحداً لا الكتاب كله فاستشهد بالفصل لا بالكتاب.",
       "tasks": [
        {
         "id": "t1",
-        "en": "Mark every number in the draft with its source",
-        "ar": "ضع مصدراً لكل رقم في المسودة"
+        "en": "Check whether your style still wants the place of publication",
+        "ar": "تحقق هل ما زال نمطك يطلب مكان النشر"
        }
       ]
      },
      {
-      "id": "quote",
-      "titleEn": "A quote needs a page",
-      "titleAr": "الاقتباس يحتاج صفحة",
-      "bodyEn": "A direct quotation carries a page number in every style. A paraphrase carries the author and year but still needs the idea to be genuinely reworded, not a synonym swap.",
-      "bodyAr": "الاقتباس المباشر يحمل رقم صفحة في كل نمط. وإعادة الصياغة تحمل المؤلف والسنة، لكنها تحتاج صياغة حقيقية لا تبديل مرادفات.",
+      "id": "article",
+      "titleEn": "A journal article",
+      "titleAr": "مقال في مجلة محكّمة",
+      "bodyEn": "An article carries the journal name in italics, the volume, the issue in brackets, and the page range. The article title is not italicised and not in quotation marks in APA; MLA puts it in quotation marks. The DOI, when there is one, replaces the URL.",
+      "bodyAr": "يحمل المقال اسم المجلة بالمائل والمجلد والعدد بين قوسين ونطاق الصفحات. وعنوان المقال لا يكون مائلاً ولا بين تنصيص في APA، بينما يضعه MLA بين تنصيص. والـ DOI إن وُجد يحل محل الرابط.",
       "tasks": [
        {
         "id": "t1",
-        "en": "Give every quote a page number",
-        "ar": "ضع رقم صفحة لكل اقتباس"
+        "en": "Give the volume, the issue and the pages, not just the journal",
+        "ar": "اذكر المجلد والعدد والصفحات لا اسم المجلة فقط"
        }
       ]
      },
      {
-      "id": "self",
-      "titleEn": "Your own earlier work counts",
-      "titleAr": "عملك السابق يُحتسب",
-      "bodyEn": "Reusing a paragraph you wrote for another course is still a source, and most institutions require it to be cited. Check the rule before you reuse.",
-      "bodyAr": "إعادة استخدام فقرة كتبتها لمقرر آخر تبقى مصدراً، وتطلب معظم المؤسسات توثيقها. تحقق من القاعدة قبل الإعادة.",
+      "id": "chapter",
+      "titleEn": "A chapter in an edited book",
+      "titleAr": "فصل في كتاب محرَّر",
+      "bodyEn": "A chapter names its own author first, then the chapter title, then the editors of the book as In E. Editor (Ed.), Book title (pages). A chapter cited as if the editor wrote it is the most common attribution error in student work.",
+      "bodyAr": "يبدأ الفصل بمؤلفه ثم عنوان الفصل ثم محرري الكتاب بصيغة In E. Editor (Ed.), Book title (pages). واستشهاد بالفصل كأن المحرر كتبه هو أشيع خطأ في نسبة التأليف.",
       "tasks": [
        {
         "id": "t1",
-        "en": "Cite your own earlier work",
-        "ar": "وثّق عملك السابق"
+        "en": "Chapter author first, editor after the chapter title",
+        "ar": "مؤلف الفصل أولاً ثم المحرر بعد عنوان الفصل"
+       }
+      ]
+     },
+     {
+      "id": "web",
+      "titleEn": "A web page",
+      "titleAr": "صفحة على الويب",
+      "bodyEn": "A web page needs the site name, the URL, and a retrieval date when the page is designed to change, such as a wiki or a live dashboard. A page with a named author and a publication date is cited like any other work; a page without one moves the title into the author position.",
+      "bodyAr": "تحتاج صفحة الويب اسم الموقع والرابط وتاريخ الاطلاع إن كانت الصفحة معرّضة للتغيير كويكي أو لوحة حية. والصفحة ذات مؤلف وتاريخ تُستشهد كأي عمل، وأما التي بلا مؤلف فينتقل عنوانها إلى موضع المؤلف.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Add a retrieval date only for pages that change",
+        "ar": "أضف تاريخ الاطلاع فقط للصفحات المتغيرة"
+       }
+      ]
+     },
+     {
+      "id": "report",
+      "titleEn": "Reports, theses and datasets",
+      "titleAr": "التقارير والرسائل الجامعية والبيانات",
+      "bodyEn": "A report carries its issuing body in the publisher position and often a report number in brackets after the title: (Report No. 2021-04). A thesis names the university and the degree. A dataset needs a version number, because the numbers can change between versions.",
+      "bodyAr": "يحمل التقرير الجهة المصدرة في موضع الناشر وغالباً رقم تقرير بين قوسين بعد العنوان: (Report No. 2021-04). وتذكر الرسالة الجامعة والدرجة. وتحتاج مجموعة البيانات رقم إصدار لأن الأرقام قد تتغير بين الإصدارات.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Give the report number when the report has one",
+        "ar": "اذكر رقم التقرير إن وُجد"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "intext",
+    "titleEn": "In-text citations",
+    "titleAr": "الاستشهاد داخل النص",
+    "subtitleEn": "The bracket is a pointer, and every pointer must land",
+    "subtitleAr": "القوس إشارة، وكل إشارة يجب أن تصل",
+    "items": [
+     {
+      "id": "parenthetical",
+      "titleEn": "Parenthetical versus narrative",
+      "titleAr": "بين القوسين أو داخل الجملة",
+      "bodyEn": "(Smith, 2021) is parenthetical: the name is part of the pointer. Smith (2021) is narrative: the name is part of your sentence and only the year is in brackets. Both are correct; pick by whether the researcher or the finding is the subject of your sentence.",
+      "bodyAr": "(سميث، ٢٠٢١) استشهاد بين قوسين: الاسم جزء من الإشارة. وسميث (٢٠٢١) سردي: الاسم جزء من جملتك والسنة وحدها بين قوسين. كلاهما صحيح، والاختيار بحسب ما إذا كان الباحث أم النتيجة هو موضوع جملتك.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Use narrative when the author is the subject of your sentence",
+        "ar": "استخدم السردي حين يكون المؤلف موضوع جملتك"
+       }
+      ]
+     },
+     {
+      "id": "page",
+      "titleEn": "When a page number is required",
+      "titleAr": "متى يجب رقم الصفحة",
+      "bodyEn": "A page number is required for a direct quotation and for a close paraphrase of one passage. It is optional for a summary of the whole work. A quote without a page cannot be checked, which is why markers treat it as an unsupported claim.",
+      "bodyAr": "رقم الصفحة مطلوب في الاقتباس المباشر وفي إعادة الصياغة القريبة لمقطع واحد. وهو اختياري في تلخيص العمل كله. والاقتباس بلا صفحة لا يمكن التحقق منه، ولذلك يعده المصحح دعوى بلا سند.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Page number on every direct quote",
+        "ar": "رقم صفحة مع كل اقتباس مباشر"
+       }
+      ]
+     },
+     {
+      "id": "authors",
+      "titleEn": "Two, three, twenty authors",
+      "titleAr": "مؤلفان أو ثلاثة أو عشرون",
+      "bodyEn": "APA 7 uses and for two authors in both the bracket and the list, et al. from three authors on in text, and lists up to twenty names in the reference. MLA gives the first author and et al. from three. The rule differs per style, which is why the same source looks different in two papers.",
+      "bodyAr": "يستخدم APA 7 حرف العطف لمؤلفين في القوس والقائمة، و«وآخرون» من ثلاثة في المتن، ويسرد حتى عشرين اسماً في المرجع. ويعطي MLA المؤلف الأول و«وآخرون» من ثلاثة. والقاعدة تختلف بحسب النمط، ولذلك يبدو المصدر نفسه مختلفاً في بحثين.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Count the authors before you choose et al.",
+        "ar": "عدّ المؤلفين قبل أن تختار «وآخرون»"
+       }
+      ]
+     },
+     {
+      "id": "multiple",
+      "titleEn": "Two sources in one bracket",
+      "titleAr": "مصدران في قوس واحد",
+      "bodyEn": "Two sources in one bracket are separated by a semicolon and ordered the way the list is ordered: (Smith, 2021; Jones, 2019). Mixing the order of the bracket and the order of the list is a small inconsistency that a careful marker notices across a whole paper.",
+      "bodyAr": "يُفصل المصدران في قوس واحد بفاصلة منقوطة ويُرتّبان كما تُرتّب القائمة: (سميث، ٢٠٢١؛ جونز، ٢٠١٩). واختلاف ترتيب القوس عن ترتيب القائمة تضارب صغير يلاحظه المصحح الدقيق في البحث كله.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Order the bracket the same way as the list",
+        "ar": "رتّب القوس كما رتّبت القائمة"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tricky",
+    "titleEn": "The cases that go wrong",
+    "titleAr": "الحالات التي تُخطئ فيها",
+    "subtitleEn": "No author, no date, a translation, a second edition",
+    "subtitleAr": "بلا مؤلف، بلا تاريخ، ترجمة، طبعة ثانية",
+    "items": [
+     {
+      "id": "noauthor",
+      "titleEn": "No author",
+      "titleAr": "بلا مؤلف",
+      "bodyEn": "When there is no author, the title moves into the author position: the whole title for a short work, the first few words for a long one. Never invent an author from the site name, and never leave the slot empty: an empty slot breaks the alphabetical order of the list.",
+      "bodyAr": "عند غياب المؤلف ينتقل العنوان إلى موضع المؤلف: العنوان كاملاً للعمل القصير وأول كلمات للطويل. لا تخترع مؤلفاً من اسم الموقع ولا تترك الموضع فارغاً، فالفراغ يفسد الترتيب الأبجدي للقائمة.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Move the title into the author slot, do not leave it blank",
+        "ar": "انقل العنوان إلى موضع المؤلف ولا تتركه فارغاً"
+       }
+      ]
+     },
+     {
+      "id": "nodate",
+      "titleEn": "No date",
+      "titleAr": "بلا تاريخ",
+      "bodyEn": "APA writes n.d. where the year goes, and the bracket becomes (Smith, n.d.). MLA and Chicago allow the same. A guessed year is worse than n.d., because a wrong date is a false statement about the source rather than an admission that the date is missing.",
+      "bodyAr": "يكتب APA «n.d.» في موضع السنة ويصبح القوس (سميث، n.d.). ويجيز MLA وشيكاغو الأمر نفسه. والسنة المخمّنة أسوأ من n.d.، لأن التاريخ الخاطئ تصريح كاذب عن المصدر لا إقرار بغيابه.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Use n.d. rather than guessing a year",
+        "ar": "استخدم n.d. بدل تخمين السنة"
+       }
+      ]
+     },
+     {
+      "id": "edition",
+      "titleEn": "Editions and translators",
+      "titleAr": "الطبعات والمترجمون",
+      "bodyEn": "A second edition is named in brackets after the title: (2nd ed.). A translated work names the translator after the title: Trans. A. Translator. If you cite a translation, the year is the year of the translation you read, not the year the original was written.",
+      "bodyAr": "تُذكر الطبعة الثانية بين قوسين بعد العنوان: (2nd ed.). والعمل المترجم يذكر المترجم بعد العنوان: Trans. A. Translator. وإن استشهدت بترجمة فالسنة سنة الترجمة التي قرأتها لا سنة تأليف الأصل.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Name the edition you actually used",
+        "ar": "اذكر الطبعة التي استخدمتها فعلاً"
+       }
+      ]
+     },
+     {
+      "id": "doi",
+      "titleEn": "DOI before URL",
+      "titleAr": "DOI قبل الرابط",
+      "bodyEn": "A DOI is permanent and a URL is not, so the DOI wins whenever both exist: https://doi.org/10.1000/xyz123. A link that needs a login, or one that has already rotted, is a citation that cannot be checked, and a marker will treat the claim behind it as unverified.",
+      "bodyAr": "الـ DOI دائم والرابط غير دائم، فيُقدَّم DOI كلما وُجد: https://doi.org/10.1000/xyz123. والرابط الذي يحتاج تسجيل دخول أو الذي انكسر لا يُتحقق منه، ويعامل المصحح الدعوى خلفه كغير مؤكدة.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Paste the DOI when the article has one",
+        "ar": "الصق الـ DOI إن وُجد للمقال"
        }
       ]
      }
@@ -357,48 +548,127 @@
     "id": "list",
     "titleEn": "The list at the end",
     "titleAr": "القائمة في النهاية",
-    "subtitleEn": "Alphabetical, hanging, and checked",
-    "subtitleAr": "أبجدية ومعلّقة ومُراجعة",
+    "subtitleEn": "Alphabetical, hanging indent, and every entry used",
+    "subtitleAr": "أبجدية وبإزاحة معلّقة وكل مدخل مستخدم",
     "items": [
      {
       "id": "alpha",
       "titleEn": "Alphabetical by family name",
       "titleAr": "أبجدية باسم العائلة",
-      "bodyEn": "The list is ordered by the author's family name, not the title and not the order you used them. Two works by the same author go by year, oldest first.",
-      "bodyAr": "تُرتّب القائمة باسم عائلة المؤلف، لا بالعنوان ولا بترتيب استخدامها. وعملان للمؤلف نفسه يُرتّبان بالسنة، الأقدم أولاً.",
+      "bodyEn": "The list is ordered by family name, then by year for two works by the same author. The year order is ascending in APA, because the reader is following the development of an argument rather than the latest thing first.",
+      "bodyAr": "تُرتّب القائمة باسم العائلة ثم بالسنة لعملين لمؤلف واحد. وترتيب السنة تصاعدي في APA، لأن القارئ يتابع تطور الفكرة لا الأحدث أولاً.",
       "tasks": [
        {
         "id": "t1",
-        "en": "Sort by family name before pasting",
-        "ar": "رتّب باسم العائلة قبل اللصق"
+        "en": "Same author twice: order by year, oldest first",
+        "ar": "مؤلف واحد مرتين: رتّب بالسنة الأقدم أولاً"
+       }
+      ]
+     },
+     {
+      "id": "hanging",
+      "titleEn": "Hanging indent",
+      "titleAr": "الإزاحة المعلّقة",
+      "bodyEn": "Every entry starts at the margin and its second line is indented: that is a hanging indent, and it is what makes a long list readable. In a word processor it is a paragraph setting, not spaces typed at the start of the line.",
+      "bodyAr": "يبدأ كل مدخل عند الهامش وتُزاح سطره الثاني: تلك هي الإزاحة المعلّقة، وهي ما يجعل القائمة الطويلة مقروءة. وفي معالج النصوص هي إعداد فقرة لا مسافات مكتوبة في أول السطر.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Set the hanging indent as a paragraph setting",
+        "ar": "اضبط الإزاحة المعلّقة كإعداد فقرة"
        }
       ]
      },
      {
       "id": "match",
-      "titleEn": "Every in-text citation has a list entry",
-      "titleAr": "لكل توثيق في المتن مدخل في القائمة",
-      "bodyEn": "Read the draft backwards: every (Author, Year) in the text must appear in the list, and every list entry must be cited somewhere. A list entry nobody cites is padding and a citation with no entry is an error.",
-      "bodyAr": "اقرأ المسودة من النهاية: كل (مؤلف، سنة) في المتن يجب أن يظهر في القائمة، وكل مدخل في القائمة يجب أن يُوثّق في مكان ما. مدخل بلا توثيق حشو، وتوثيق بلا مدخل خطأ.",
+      "titleEn": "Every in-text citation has an entry",
+      "titleAr": "لكل استشهاد مدخل",
+      "bodyEn": "Two checks close a reference list: every in-text citation appears in the list, and every entry in the list is cited at least once. An entry that is never cited is padding, and a citation with no entry is an unsupported claim.",
+      "bodyAr": "فحصان يُغلقان قائمة المراجع: كل استشهاد في المتن له مدخل، وكل مدخل في القائمة استُشهد به مرة على الأقل. والمدخل غير المستشهد به حشو، والاستشهاد بلا مدخل دعوى بلا سند.",
       "tasks": [
        {
         "id": "t1",
-        "en": "Check the list against the text both ways",
-        "ar": "طابق القائمة مع المتن في الاتجاهين"
+        "en": "Search the text for each entry and tick it off",
+        "ar": "ابحث عن كل مدخل في النص وأشّره"
        }
       ]
      },
      {
-      "id": "copy",
-      "titleEn": "Paste the whole list, then read it",
-      "titleAr": "الصق القائمة كاملة ثم اقرأها",
-      "bodyEn": "The copy button copies every source in the chosen style, sorted. Read it once after pasting: a missing year or a truncated URL survives a copy far more often than it survives a reader.",
-      "bodyAr": "زر النسخ ينسخ كل المصادر بالنمط المختار مرتبة. اقرأها مرة بعد اللصق: السنة الناقصة والرابط المقطوع ينجوان من النسخ أكثر مما ينجوان من قارئ.",
+      "id": "annotated",
+      "titleEn": "Annotated lists",
+      "titleAr": "القوائم المشروحة",
+      "bodyEn": "An annotated bibliography adds a short paragraph under each entry: what the source argues, how it was useful, and how far you trust it. One hundred words per source is the usual length, and the annotation is where a marker sees whether you read it.",
+      "bodyAr": "تضيف الببليوغرافيا المشروحة فقرة قصيرة تحت كل مدخل: ماذا يقول المصدر، وكيف أفادك، وإلى أي حد تثق به. والطول المعتاد مئة كلمة لكل مصدر، وفي الشرح يرى المصحح هل قرأت المصدر.",
       "tasks": [
        {
         "id": "t1",
-        "en": "Read the pasted list once",
-        "ar": "اقرأ القائمة الملصوقة مرة"
+        "en": "Write the annotation the day you read the source",
+        "ar": "اكتب الشرح يوم تقرأ المصدر"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "check",
+    "titleEn": "Checking a list before you submit",
+    "titleAr": "مراجعة القائمة قبل التسليم",
+    "subtitleEn": "Ten minutes that finds the errors markers look for",
+    "subtitleAr": "عشر دقائق تكشف الأخطاء التي يبحث عنها المصحح",
+    "items": [
+     {
+      "id": "quote",
+      "titleEn": "Every quote checked against the page",
+      "titleAr": "كل اقتباس مراجَع على الصفحة",
+      "bodyEn": "Read every quotation against the source, word for word, including the punctuation. A quote that has drifted by a word is a misquotation even when the meaning survives, and it is the error that costs the most when it is found.",
+      "bodyAr": "اقرأ كل اقتباس على المصدر كلمة بكلمة بما في ذلك علامات الترقيم. والاقتباس الذي انزاح بكلمة يبقى اقتباساً محرّفاً ولو بقي المعنى، وهو الخطأ الأغلى عند اكتشافه.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Check each quote against the page, not your notes",
+        "ar": "راجع كل اقتباس على الصفحة لا على ملاحظاتك"
+       }
+      ]
+     },
+     {
+      "id": "currency",
+      "titleEn": "Currency where it matters",
+      "titleAr": "الحداثة حيث تهم",
+      "bodyEn": "A 2019 figure in a field that moves every year is a weak source even when it is correctly cited. Check whether a newer edition, guideline or dataset exists, and say why you chose the older one if you did.",
+      "bodyAr": "رقم من ٢٠١٩ في مجال يتغير كل سنة مصدر ضعيف ولو استُشهد به صحيحاً. تحقق هل وُجدت طبعة أو إرشادات أو بيانات أحدث، وبيّن سبب اختيارك الأقدم إن اخترته.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Look for a newer edition of your oldest key source",
+        "ar": "ابحث عن طبعة أحدث لأقدم مصدر رئيسي لديك"
+       }
+      ]
+     },
+     {
+      "id": "consistency",
+      "titleEn": "One style, no mixing",
+      "titleAr": "نمط واحد دون خلط",
+      "bodyEn": "Mixed styles are the commonest list defect: an APA entry with a Chicago comma, a Harvard year in brackets in an APA list. Pick the style your course names, set it once, and check the whole list against one example entry.",
+      "bodyAr": "خلط الأنماط أشيع عيوب القوائم: مدخل APA بفاصلة شيكاغو، أو سنة هارفارد بين قوسين في قائمة APA. اختر النمط الذي يسميه مقررك، واضبطه مرة، وراجع القائمة كلها على مدخل نموذجي واحد.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Compare every entry against one model entry",
+        "ar": "قارن كل مدخل بمدخل نموذجي واحد"
+       }
+      ]
+     },
+     {
+      "id": "export",
+      "titleEn": "Keep a copy you can reuse",
+      "titleAr": "احفظ نسخة تعيد استخدامها",
+      "bodyEn": "A reference list is worth keeping after the assignment: the same sources come back in the next paper, the dissertation, the proposal. Export or copy the list into a file you own, so the next piece of work starts with twenty sources instead of zero.",
+      "bodyAr": "تستحق قائمة المراجع أن تُحفظ بعد التسليم: المصادر نفسها تعود في البحث التالي والرسالة والمقترح. صدّر القائمة أو انسخها إلى ملف تملكه، ليبدأ العمل التالي بعشرين مصدراً لا من الصفر.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Save this list where the next paper can find it",
+        "ar": "احفظ هذه القائمة حيث يجدها البحث التالي"
        }
       ]
      }

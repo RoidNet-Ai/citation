@@ -1,8 +1,8 @@
-# Citation Builder: APA MLA Harvard
+# Citation Builder: Five Styles
 
-Type the source once, paste the reference in three styles
+Type the source once, paste the reference in five styles
 
-Type a source's author, title, year and publisher once. The app shows the reference in APA 7, MLA 9 and Harvard as you type, and copies the whole alphabetical list in the style you choose. Built for a student writing one assignment: no account, no server, no analytics, and no citation style you have to guess at.
+Citation Builder holds the sources of a paper as records: author, year, title, type, publisher, journal, pages, URL and the date you accessed it. The same record is shown in five styles and the whole list copies in one tap. The library is six chapters of how each style orders a reference, how the four common source types differ, what to do with no author or no date, and how to check a list before submitting. Everything works offline and nothing leaves the device.
 
 - Package: `com.roidnet.citation`
 - Repo: `citation`
