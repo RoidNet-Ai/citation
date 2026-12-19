@@ -564,8 +564,20 @@ bool _hasLatin(String w) => RegExp(r'[A-Za-z]').hasMatch(w);
 
 String _lead(String w) => RegExp(r'^[^A-Za-z]*').firstMatch(w)!.group(0)!;
 String _trail(String w) => RegExp(r'[^A-Za-z]*$').firstMatch(w)!.group(0)!;
-String _core(String w) =>
-    w.substring(_lead(w).length, w.length - _trail(w).length);
+
+/// The Latin part of a word, with the punctuation around it removed.
+///
+/// Total on purpose: a word with no Latin letter in it - every word of an
+/// Arabic title, a bare year, a bracketed number - is all lead and all trail, so
+/// the two cut points meet and cross. Cutting the string there threw RangeError
+/// and took the reference preview down with it. A word that has no Latin core
+/// has an empty core, and every caller already handles empty.
+String _core(String w) {
+  if (!_hasLatin(w)) return '';
+  final start = _lead(w).length;
+  final end = w.length - _trail(w).length;
+  return start < end ? w.substring(start, end) : '';
+}
 
 /// A word that already carries its own capitals - an acronym, a name like
 /// McDonald, a product like iPhone - is left exactly as it was typed. A
@@ -657,8 +669,12 @@ bool looksTitleCased(String raw) {
   final words = raw.trim().split(' ');
   if (words.length < 2) return false;
   for (var i = 1; i < words.length; i++) {
+    // Asked before the word is cut up: a word with no Latin letter has nothing
+    // for the title-case check to look at, and it is the common case in an
+    // Arabic paper.
+    if (!_hasLatin(words[i])) continue;
     final core = _core(words[i]);
-    if (core.isEmpty || !_hasLatin(core)) continue;
+    if (core.isEmpty) continue;
     if (_fixedCaps(core)) continue;
     if (_headlineSmall.contains(core.toLowerCase())) continue;
     if (RegExp(r'^[A-Z]').hasMatch(core)) return true;

@@ -1068,4 +1068,36 @@ void main() {
     expect(editionLabel('11'), '11th ed.');
     expect(editionLabel('2nd ed.'), '2nd ed.');
   });
+
+  // The shape of the crash the store-art capture found: any word with no Latin
+  // letter in it. Every word of an Arabic title is one, and so is a bare year in
+  // an English title, which is why this was not an Arabic-only bug.
+  test('a word with no Latin letters is not title case, and does not throw', () {
+    for (final title in [
+      'المراجع في البحث العربي',
+      'المراجع',
+      'المراجع، في البحث',
+      '2023',
+      '(2023)',
+      'Smith 2023',
+      'المراجع 2023 Smith',
+    ]) {
+      expect(() => looksTitleCased(title), returnsNormally, reason: title);
+    }
+    expect(looksTitleCased('المراجع في البحث العربي'), isFalse);
+    expect(looksTitleCased('المراجع'), isFalse);
+    expect(looksTitleCased('2023'), isFalse);
+    // A bare year is not a capitalised word, so a title that holds one and
+    // nothing else in capitals is not title case.
+    expect(looksTitleCased('Smith 2023'), isFalse);
+    expect(looksTitleCased('Memory and the Classroom'), isTrue);
+  });
+
+  test('a title in Arabic is left exactly as it was typed', () {
+    expect(headlineCase('المراجع في البحث العربي'), 'المراجع في البحث العربي');
+    expect(headlineCase('المراجع، في البحث'), 'المراجع، في البحث');
+    expect(headlineCase('2023'), '2023');
+    expect(headlineCase('(2023)'), '(2023)');
+    expect(headlineCase('Smith 2023'), 'Smith 2023');
+  });
 }
