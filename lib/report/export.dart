@@ -47,6 +47,71 @@ String _csv(String value) {
   return needsQuotes ? '"$escaped"' : escaped;
 }
 
+const _monthsEn = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+const _monthsAr = [
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+];
+
+/// Whether a line should be laid out right to left.
+///
+/// The first letter that has a direction decides, which is how the Unicode bidi
+/// algorithm picks a paragraph's direction: a cell that opens with Arabic is an
+/// Arabic cell even when it ends with a Latin publisher and a year, and a cell
+/// that opens in English stays an English cell with an Arabic name inside it.
+/// Digits and punctuation are neutral and never decide on their own.
+bool isRtlText(String text) {
+  for (final rune in text.runes) {
+    if (_isRtlLetter(rune)) return true;
+    if (_isLatinLetter(rune)) return false;
+  }
+  return false;
+}
+
+bool _isRtlLetter(int rune) {
+  for (final range in _rtlRanges) {
+    if (rune >= range[0] && rune <= range[1]) return !_isNeutralInScript(rune);
+  }
+  return false;
+}
+
+/// The comma, the marks and the other signs that live inside the Arabic block
+/// but carry no direction. A cell of nothing but a comma is not an Arabic cell,
+/// and neither is a cell of diacritics with the letter missing.
+bool _isNeutralInScript(int rune) =>
+    rune == 0x060C || // Arabic comma
+    rune == 0x061B || // Arabic semicolon
+    rune == 0x061F || // Arabic question mark
+    rune == 0x06D4 || // Arabic full stop
+    (rune >= 0x064B && rune <= 0x065F) || // harakat
+    rune == 0x0670 || // dagger alif
+    (rune >= 0x06D6 && rune <= 0x06ED) || // Quranic marks
+    (rune >= 0x05B0 && rune <= 0x05C7); // Hebrew points
+
+const _rtlRanges = <List<int>>[
+  [0x0590, 0x05FF], // Hebrew
+  [0x0600, 0x06FF], // Arabic
+  [0x0750, 0x077F], // Arabic Supplement
+  [0x08A0, 0x08FF], // Arabic Extended-A
+  [0xFB1D, 0xFB4F], // Hebrew presentation forms
+  [0xFB50, 0xFDFF], // Arabic presentation forms A
+  [0xFE70, 0xFEFF], // Arabic presentation forms B
+];
+
+bool _isLatinLetter(int rune) =>
+    (rune >= 0x41 && rune <= 0x5A) ||
+    (rune >= 0x61 && rune <= 0x7A) ||
+    (rune >= 0xC0 && rune <= 0x24F);
+
+/// The date as the app writes it everywhere else: day, month name, year.
+String _writtenDate(DateTime d, bool arabic) {
+  final months = arabic ? _monthsAr : _monthsEn;
+  return '${d.day} ${months[d.month - 1]} ${d.year}';
+}
+
 Future<File?> buildPdfReport(
   AppController c,
   List<Map<String, dynamic>> records,
@@ -54,12 +119,60 @@ Future<File?> buildPdfReport(
   try {
     final arabic = c.arabic;
     final s = c.strings;
-    final baseData = await rootBundle
-        .load(arabic ? 'assets/fonts/almarai/Almarai-Regular.ttf' : 'assets/fonts/noto/NotoSans-Regular.ttf');
-    final boldData = await rootBundle
-        .load(arabic ? 'assets/fonts/almarai/Almarai-Bold.ttf' : 'assets/fonts/noto/NotoSans-Bold.ttf');
-    final base = pw.Font.ttf(baseData);
-    final bold = pw.Font.ttf(boldData);
+    // Both fonts are loaded whichever language the app is in, because a paper
+    // can hold a source in the other script: one Arabic source in an English
+    // export used to print as empty boxes. The font is chosen per run of text,
+    // which is the only unit that can express a mixed paper.
+    final latinBase =
+        pw.Font.ttf(await rootBundle.load('assets/fonts/noto/NotoSans-Regular.ttf'));
+    final latinBold =
+        pw.Font.ttf(await rootBundle.load('assets/fonts/noto/NotoSans-Bold.ttf'));
+    final arabicBase =
+        pw.Font.ttf(await rootBundle.load('assets/fonts/almarai/Almarai-Regular.ttf'));
+    final arabicBold =
+        pw.Font.ttf(await rootBundle.load('assets/fonts/almarai/Almarai-Bold.ttf'));
+
+    pw.Font fontFor(String text, {bool bold = false}) {
+      final isArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(text);
+      if (isArabic) return bold ? arabicBold : arabicBase;
+      return bold ? latinBold : latinBase;
+    }
+
+    // Whatever font a run starts in, the other one stands behind it, so a
+    // single word in the other script cannot come out as empty boxes.
+    List<pw.Font> fallbackFor(pw.Font chosen) {
+      final others = [
+        latinBase,
+        latinBold,
+        arabicBase,
+        arabicBold,
+      ].where((f) => !identical(f, chosen)).toList();
+      return others;
+    }
+
+    pw.Widget cell(String text, {bool bold = false, double size = 9}) => pw.Padding(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+          child: pw.Text(
+            text,
+            // The direction is decided per cell, not per page: a paper written
+            // in English can hold an Arabic source, and the export runs in
+            // whichever language the app is set to. With the right direction
+            // the PDF library reorders the line and joins the letters; without
+            // it the same cell prints as disconnected letters in reverse, which
+            // reads as nothing at all.
+            textDirection:
+                isRtlText(text) ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+            style: pw.TextStyle(
+              font: fontFor(text, bold: bold),
+              fontFallback: fallbackFor(fontFor(text, bold: bold)),
+              fontSize: size,
+              fontWeight: bold ? pw.FontWeight.bold : null,
+            ),
+          ),
+        );
+
+    final base = arabic ? arabicBase : latinBase;
+    final bold = arabic ? arabicBold : latinBold;
 
     final doc = pw.Document(
       theme: pw.ThemeData.withFont(base: base, bold: bold),
@@ -70,6 +183,13 @@ Future<File?> buildPdfReport(
         .take(5)
         .toList();
     final total = records.fold<num>(0, (sum, r) => sum + c.amountOf(r));
+
+    // The font follows the words actually written. Choosing it from an empty
+    // string drew an Arabic month name in the Latin font, and the Arabic export
+    // printed ديسمبر as five empty boxes.
+    final subtitle =
+        '${s.t('tabRecords')} · ${_writtenDate(DateTime.now(), arabic)}';
+    final subtitleFont = fontFor(subtitle, bold: false);
 
     doc.addPage(
       pw.MultiPage(
@@ -85,31 +205,50 @@ Future<File?> buildPdfReport(
                     style: pw.TextStyle(font: bold, fontSize: 20)),
                 pw.SizedBox(height: 4),
                 pw.Text(
-                  '${s.t('tabRecords')} · ${DateTime.now().toIso8601String().substring(0, 10)}',
-                  style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
+                  // Written out, like every other date the app prints: the one
+                  // document that leaves the app should not be the one that
+                  // still says 2026-12-20.
+                  subtitle,
+                  style: pw.TextStyle(
+                    font: subtitleFont,
+                    fontFallback: fallbackFor(subtitleFont),
+                    fontSize: 10,
+                    color: PdfColors.grey700,
+                  ),
                 ),
               ],
             ),
           ),
           pw.SizedBox(height: 8),
-          pw.TableHelper.fromTextArray(
-            headers: [
-              c.spec.record.one(arabic),
-              for (final field in fields) field.label(arabic),
-              if (c.spec.record.amountField.isNotEmpty) s.t('total'),
-            ],
-            data: [
-              for (final record in records)
-                [
-                  '${record[c.spec.record.titleField] ?? ''}',
-                  for (final field in fields) '${record[field.id] ?? ''}',
+          pw.Table(
+            // The record's own title used to be printed as a column of its own
+            // and again as the Title field, so half the width went on the same
+            // words twice and Year and Type were starved: "2 0 2 1", "art icl e".
+            columnWidths: const {
+              0: pw.FlexColumnWidth(3),
+              1: pw.FlexColumnWidth(2.6),
+              2: pw.FlexColumnWidth(1),
+              3: pw.FlexColumnWidth(1.4),
+              4: pw.FlexColumnWidth(3),
+            },
+            children: [
+              pw.TableRow(
+                decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+                children: [
+                  for (final field in fields) cell(field.label(arabic), bold: true, size: 9.5),
                   if (c.spec.record.amountField.isNotEmpty)
-                    formatAmount(c.amountOf(record), c.currency),
+                    cell(s.t('total'), bold: true, size: 9.5),
                 ],
+              ),
+              for (final record in records)
+                pw.TableRow(
+                  children: [
+                    for (final field in fields) cell('${record[field.id] ?? ''}'),
+                    if (c.spec.record.amountField.isNotEmpty)
+                      cell(formatAmount(c.amountOf(record), c.currency)),
+                  ],
+                ),
             ],
-            headerStyle: pw.TextStyle(font: bold, fontSize: 10),
-            cellStyle: const pw.TextStyle(fontSize: 9),
-            headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
           ),
           pw.SizedBox(height: 10),
           if (c.spec.record.amountField.isNotEmpty)

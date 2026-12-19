@@ -27,6 +27,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # The PDF test fakes the temporary directory; path_provider has no platform
+  # side under flutter_test.
+  path_provider_platform_interface: ^2.1.2
   flutter_lints: ^6.0.0
 
 flutter:
