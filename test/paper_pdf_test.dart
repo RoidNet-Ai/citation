@@ -258,4 +258,30 @@ void main() {
       await File('/tmp/paper-records-ar.pdf').writeAsBytes(bytes);
     });
   });
+
+  // A paper holding a script none of the bundled fonts covers. The row cannot
+  // be drawn, and the page has to say so rather than looking finished.
+  testWidgets('the PDF says which rows it could not draw', (tester) async {
+    await tester.runAsync(() async {
+      PathProviderPlatform.instance = _TemporaryDirectory();
+      SharedPreferences.setMockInitialValues({'examples_seeded': true});
+      final c = await AppController.load();
+      final paper = _paper();
+      paper[3] = {...paper[3], 'title': '参考文献 and the classroom'};
+      final file = await buildPdfReport(c, paper);
+      expect(file, isNotNull);
+      final bytes = await file!.readAsBytes();
+      await File('/tmp/paper-records-undrawable.pdf').writeAsBytes(bytes);
+
+      // The same page with the app in Arabic: the note is written in the
+      // document's own language, and it has to read inside a right-to-left page
+      // with Latin row numbers in it.
+      final arabic = await AppController.load();
+      await arabic.setLanguage('ar');
+      final arFile = await buildPdfReport(arabic, paper);
+      expect(arFile, isNotNull);
+      await File('/tmp/paper-records-undrawable-ar.pdf')
+          .writeAsBytes(await arFile!.readAsBytes());
+    });
+  });
 }

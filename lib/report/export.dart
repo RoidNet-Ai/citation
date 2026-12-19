@@ -106,6 +106,36 @@ bool _isLatinLetter(int rune) =>
     (rune >= 0x61 && rune <= 0x7A) ||
     (rune >= 0xC0 && rune <= 0x24F);
 
+/// What the foot of the document says when it could not draw some characters.
+///
+/// A script none of the bundled fonts covers prints as empty boxes, and a page
+/// of boxes looks finished to anyone who does not read that script. This names
+/// the rows that are affected, in the document's own language, as a statement
+/// of fact: what it can do, and where it could not. It never marks the cell
+/// itself, because a citation with a marker added is a corrupted citation.
+String undrawableNote(List<int> rows, bool arabic) {
+  if (rows.isEmpty) return '';
+  const limit = 10;
+  final shown = rows.take(limit).toList();
+  final rest = rows.length - shown.length;
+  if (arabic) {
+    final list = shown.join('، ');
+    final more = rest > 0 ? ' و$rest غيرها' : '';
+    if (rows.length == 1) {
+      return 'صف واحد يحوي حروفًا لا يستطيع هذا التصدير رسمها: الصف ${shown.first}.';
+    }
+    return 'الصفوف التي تحوي حروفًا لا يستطيع هذا التصدير رسمها '
+        '(${rows.length}): $list$more.';
+  }
+  final list = shown.join(', ');
+  final more = rest > 0 ? ' and $rest more' : '';
+  if (rows.length == 1) {
+    return '1 entry contains characters this export cannot draw: row ${shown.first}.';
+  }
+  return '${rows.length} entries contain characters this export cannot draw: '
+      'rows $list$more.';
+}
+
 /// The date as the app writes it everywhere else: day, month name, year.
 String _writtenDate(DateTime d, bool arabic) {
   final months = arabic ? _monthsAr : _monthsEn;
@@ -184,6 +214,39 @@ Future<File?> buildPdfReport(
         .toList();
     final total = records.fold<num>(0, (sum, r) => sum + c.amountOf(r));
 
+    // The cells as they will be printed, so the note at the foot counts the
+    // same rows the reader sees. The four bundled fonts between them decide
+    // what can be drawn: a character none of them has comes out as an empty
+    // box, and nothing else in the document would say so.
+    final printedRows = <List<String>>[
+      for (final record in records)
+        [
+          for (final field in fields) '${record[field.id] ?? ''}',
+          if (c.spec.record.amountField.isNotEmpty)
+            formatAmount(c.amountOf(record), c.currency),
+        ],
+    ];
+    final coverage = [
+      latinBase,
+      latinBold,
+      arabicBase,
+      arabicBold,
+    ].map((f) => TtfParser((f as pw.TtfFont).data)).toList();
+    bool canDraw(String text) {
+      for (final rune in text.runes) {
+        if (rune < 0x20) continue;
+        if (!coverage.any((p) => p.charToGlyphIndexMap.containsKey(rune))) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    final undrawableRows = <int>[
+      for (var i = 0; i < printedRows.length; i++)
+        if (!printedRows[i].every(canDraw)) i + 1,
+    ];
+
     // The font follows the words actually written. Choosing it from an empty
     // string drew an Arabic month name in the Latin font, and the Arabic export
     // printed ديسمبر as five empty boxes.
@@ -240,13 +303,9 @@ Future<File?> buildPdfReport(
                     cell(s.t('total'), bold: true, size: 9.5),
                 ],
               ),
-              for (final record in records)
+              for (final row in printedRows)
                 pw.TableRow(
-                  children: [
-                    for (final field in fields) cell('${record[field.id] ?? ''}'),
-                    if (c.spec.record.amountField.isNotEmpty)
-                      cell(formatAmount(c.amountOf(record), c.currency)),
-                  ],
+                  children: [for (final text in row) cell(text)],
                 ),
             ],
           ),
@@ -256,6 +315,20 @@ Future<File?> buildPdfReport(
               '${s.t('total')}: ${formatAmount(total, c.currency)}',
               style: pw.TextStyle(font: bold, fontSize: 12),
             ),
+          if (undrawableRows.isNotEmpty) ...[
+            pw.SizedBox(height: 6),
+            pw.Text(
+              undrawableNote(undrawableRows, arabic),
+              style: pw.TextStyle(
+                font: fontFor(undrawableNote(undrawableRows, arabic)),
+                fontFallback: fallbackFor(
+                  fontFor(undrawableNote(undrawableRows, arabic)),
+                ),
+                fontSize: 8,
+                color: PdfColors.grey700,
+              ),
+            ),
+          ],
           pw.SizedBox(height: 6),
           pw.Text(
             s.t('privacyBody'),
