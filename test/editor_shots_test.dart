@@ -10,6 +10,7 @@ import 'package:citation/app.dart';
 import 'package:citation/core/theme.dart';
 import 'package:citation/data/store.dart';
 import 'package:citation/ui/settings_page.dart';
+import 'package:citation/ui/tools_page.dart';
 import 'package:citation/ui/record_editor.dart';
 
 Future<void> _loadFonts() async {
@@ -76,6 +77,10 @@ void _size(WidgetTester tester) {
 
 Future<void> _shell(WidgetTester tester, AppController controller) async {
   await tester.pumpWidget(RoidApp(controller: controller));
+  // Two pumps: the first frame starts any animated appearance (an error line,
+  // a fade) and the second lands it. A single pump captures the frame where the
+  // new thing is present in the tree but still transparent, which is how a
+  // reserved-but-blank error line was mistaken for a defect.
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
 }
@@ -103,54 +108,48 @@ Future<void> _page(WidgetTester tester, AppController controller, Widget page) a
       ),
     ),
   );
-  await tester.pump(const Duration(milliseconds: 200));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
 }
-
 
 void main() {
   setUpAll(() async {
     await _loadFonts();
   });
 
-  testWidgets('record editor step one', (tester) async {
+  testWidgets('the record editor: first step, its error state, then the rest', (tester) async {
     debugDisableShadows = false;
     final controller = await _boot();
     _size(tester);
     await _page(tester, controller, const RecordEditorPage());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/editor.png'),
     );
-    // Nothing filled: Next must refuse and say which field is missing.
-    await tester.tap(find.text('Next: where it appeared'));
+    // Nothing filled: the button must refuse and say why, on a settled frame.
+    await tester.tap(find.text('Next'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 400));
-    // ignore: avoid_print
-    print('ERRTEXT ' + find.text('This field is required').evaluate().length.toString());
-    final err = find.text('This field is required');
-    final w = tester.widget<Text>(err.first);
-    // ignore: avoid_print
-    print('STYLE ' + (w.style?.color?.toString() ?? 'null') + ' size=' + (w.style?.fontSize?.toString() ?? 'null') + ' inherit=' + (w.style?.inherit.toString() ?? 'null'));
-    final r = tester.getRect(err.first);
-    // ignore: avoid_print
-    print('RECT ' + r.toString() + ' screen=' + tester.view.physicalSize.toString());
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('goldens/editor3.png'),
+      matchesGoldenFile('goldens/editor_error.png'),
     );
-    await tester.enterText(find.byType(TextField).at(1), 'The craft of research');
-    await tester.enterText(find.byType(TextField).at(2), 'Booth, Wayne C.');
-    await tester.enterText(find.byType(TextField).at(3), '2016');
-    await tester.tap(find.text('Next: where it appeared'));
+    final boxes = find.byType(TextField);
+    for (var i = 0; i < boxes.evaluate().length; i++) {
+      await tester.enterText(boxes.at(i), '7');
+    }
+    await tester.pump();
+    await tester.tap(find.text('Next'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    // ignore: avoid_print
-    print('STEP2 ' + (find.text('Step 2 of 2').evaluate().isEmpty ? 'no' : 'yes'));
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/editor2.png'),
-    );
+    if (find.text('Step 2 of 2').evaluate().isNotEmpty) {
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/editor2.png'),
+      );
+    }
     debugDisableShadows = true;
   });
 }

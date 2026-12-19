@@ -11,6 +11,7 @@ import 'package:citation/core/theme.dart';
 import 'package:citation/data/store.dart';
 import 'package:citation/ui/settings_page.dart';
 import 'package:citation/ui/tools_page.dart';
+import 'package:citation/ui/record_editor.dart';
 
 Future<void> _loadFonts() async {
   final en = FontLoader('Noto Sans')

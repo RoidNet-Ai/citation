@@ -32,7 +32,7 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
   bool _seeded = false;
 
   // The spec comes from the scope above this page, and a scope read inside
-  // initState is not allowed: the first build would not see a later change.
+  // initState is not allowed: it throws when the editor is opened directly.
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -50,14 +50,11 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
           text: initial == null ? '' : '$initial',
         );
       } else if (field.type == 'text' || field.type == 'note') {
-        _text[field.id] = TextEditingController(
-          text: initial == null ? '' : '$initial',
-        );
+        _text[field.id] = TextEditingController(text: initial == null ? '' : '$initial');
       } else if (field.isDate) {
         _values[field.id] = initial;
       } else if (field.isChoice) {
-        _values[field.id] =
-            initial ??
+        _values[field.id] = initial ??
             (field.options.isNotEmpty ? field.options.first.id : null);
       } else if (field.isBool) {
         _values[field.id] = initial == true;
@@ -89,10 +86,7 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
 
   Future<void> _pickPhoto(FieldSpec field) async {
     final picker = ImagePicker();
-    final file = await picker.pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 1600,
-    );
+    final file = await picker.pickImage(source: ImageSource.gallery, maxWidth: 1600);
     if (file != null) setState(() => _values[field.id] = file.path);
   }
 
@@ -117,8 +111,9 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
     final missing = result.missing.isEmpty
         ? ''
         : ' ${c.arabic ? 'لم يُعطَ:' : 'Not supplied:'} ${result.missing.join(', ')}.';
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('${result.message}$missing')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${result.message}$missing')),
+    );
   }
 
   Future<void> _save() async {
@@ -132,11 +127,10 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
     setState(() => _saving = true);
     final record = <String, dynamic>{
       ...?widget.record,
-      'id':
-          widget.record?['id'] ??
+      'id': widget.record?['id'] ??
           DateTime.now().microsecondsSinceEpoch.toString(),
-      'createdAt':
-          widget.record?['createdAt'] ?? DateTime.now().toIso8601String(),
+      'createdAt': widget.record?['createdAt'] ??
+          DateTime.now().toIso8601String(),
       'updatedAt': DateTime.now().toIso8601String(),
     };
     for (final field in c.spec.fields) {
@@ -153,8 +147,9 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
     if (!mounted) return;
     setState(() => _saving = false);
     Navigator.of(context).pop();
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(s.t('saved'))));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(s.t('saved'))),
+    );
   }
 
   Future<void> _delete() async {
@@ -195,11 +190,9 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          _isNew
-              ? '${s.t('addRecord')} · ${c.spec.record.one(arabic)}'
-              : s.t('editRecord'),
-        ),
+        title: Text(_isNew
+            ? '${s.t('addRecord')} · ${c.spec.record.one(arabic)}'
+            : s.t('editRecord')),
         actions: [
           if (!_isNew)
             IconButton(
@@ -227,9 +220,7 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        arabic
-                            ? 'املأ من DOI أو ISBN'
-                            : 'Fill from a DOI or an ISBN',
+                        arabic ? 'املأ من DOI أو ISBN' : 'Fill from a DOI or an ISBN',
                         style: theme.textTheme.titleSmall,
                       ),
                       const SizedBox(height: 8),
@@ -237,8 +228,7 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
                         controller: _identifier,
                         textInputAction: TextInputAction.search,
                         decoration: InputDecoration(
-                          hintText:
-                              '10.1037/0003-066X.59.1.29  ·  9780140328721',
+                          hintText: '10.1037/0003-066X.59.1.29  ·  9780140328721',
                           isDense: true,
                           border: const OutlineInputBorder(),
                         ),
@@ -252,14 +242,10 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
                               ? const SizedBox(
                                   width: 16,
                                   height: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
+                                  child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : const Icon(Icons.travel_explore, size: 18),
-                          label: Text(
-                            arabic ? 'ابحث واملأ' : 'Look up and fill',
-                          ),
+                          label: Text(arabic ? 'ابحث واملأ' : 'Look up and fill'),
                         ),
                       ),
                     ],
@@ -278,9 +264,7 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
                 style: theme.textTheme.labelMedium?.copyWith(color: p.inkSoft),
               ),
             ),
-            for (final field in c.spec.fields.where(
-              (f) => _stepOf(f.id) == _step,
-            )) ...[
+            for (final field in c.spec.fields.where((f) => _stepOf(c.spec, f.id) == _step)) ...[
               _buildField(context, c, field),
               // A dropdown draws its label on the border above the box, so it
               // needs more room than a plain field.
@@ -293,9 +277,9 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
                   if (!(_formKey.currentState?.validate() ?? false)) return;
                   setState(() => _step = 1);
                 },
-                child: Text(
-                  arabic ? 'التالي: أين نُشر' : 'Next: where it appeared',
-                ),
+                // The step counter above already says what this is; the button only has
+              // to be the obvious next action in every app's own words.
+              child: Text(arabic ? 'التالي' : 'Next'),
               )
             else ...[
               FilledButton(
@@ -304,7 +288,7 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
               ),
               TextButton(
                 onPressed: () => setState(() => _step = 0),
-                child: Text(arabic ? 'رجوع إلى المصدر' : 'Back to the source'),
+                child: Text(arabic ? 'رجوع' : 'Back'),
               ),
             ],
             if (!_isNew) ...[
@@ -326,10 +310,13 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
     );
   }
 
-  /// Step one holds the four things a teacher can read off the page in front of
-  /// them. Step two holds where it appeared and how it was checked.
-  int _stepOf(String id) =>
-      const {'type', 'title', 'author', 'year'}.contains(id) ? 0 : 1;
+  /// Step one holds the first four fields, which are the ones a teacher can read
+  /// off the page in front of them. Step two holds the rest: where it appeared,
+  /// how it was checked, anything they have to look up.
+  int _stepOf(AppSpec spec, String id) {
+    final index = spec.fields.indexWhere((f) => f.id == id);
+    return index >= 0 && index < 4 ? 0 : 1;
+  }
 
   Widget _buildField(BuildContext context, AppController c, FieldSpec field) {
     final theme = Theme.of(context);
