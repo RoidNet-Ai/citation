@@ -161,6 +161,12 @@ const Map<String, Map<String, String>> baseStrings = {
         'Everything you enter stays on this phone. No account, no sign-in, no analytics, no server. Ads are served by Google and are off if you unlock Pro.',
     'version': 'Version',
     'packageLabel': 'Package',
+    // One sentence, in the place a student looks when something surprises
+    // them. Not under every reference: a note that shows on 99% of the output
+    // is noise, not honesty.
+    'aboutJournals':
+        'AMA and Vancouver print the standard abbreviation for the journals the app knows, and the journal name as you typed it for the rest.',
+
     'restorePurchases': 'Restore purchases',
     'proTitle': 'Unlock everything',
     'proBody': 'One payment. No subscription, no renewal, nothing to cancel.',
@@ -327,6 +333,9 @@ const Map<String, Map<String, String>> baseStrings = {
         'كل ما تدخله يبقى على هذا الهاتف. لا حساب، ولا تسجيل دخول، ولا تحليلات، ولا خادم. الإعلانات من Google وتُطفأ عند فتح النسخة الكاملة.',
     'version': 'الإصدار',
     'packageLabel': 'الحزمة',
+    'aboutJournals':
+        'AMA وفانكوفر تكتبان الاختصار المعتمد للدوريات التي يعرفها التطبيق، واسم الدورية كما كتبته لما عداها.',
+
     'restorePurchases': 'استعادة المشتريات',
     'proTitle': 'افتح كل شيء',
     'proBody': 'دفعة واحدة. بلا اشتراك، بلا تجديد، ولا شيء لإلغائه.',

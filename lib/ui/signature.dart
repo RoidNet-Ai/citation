@@ -937,18 +937,26 @@ class _ReferencePreviewState extends State<_ReferencePreview> {
     final order = bibliographyOrder(allSources, _style);
     final currentIndex = sources.indexWhere((r) => r['id'] == record['id']);
     final number = order.indexOf(currentIndex < 0 ? 0 : currentIndex) + 1;
+    // The letter is worked out once for the whole list, so this card and the
+    // copied list cannot disagree about which work is 2021a.
+    final letters = yearSuffixes(allSources, _style);
+    final letter =
+        currentIndex >= 0 && currentIndex < letters.length ? letters[currentIndex] : '';
     final source = CitationSource.fromRecord(record);
-    final reference = referenceText(source, _style, number: number);
+    final reference = referenceText(source, _style, number: number, letter: letter);
     final warnings = citationWarnings(source, style: _style);
 
     final parenthetical = inTextCitation(
       source,
       _style,
       number: number,
+      letter: letter,
     ).plain;
     final narrative = _style == CitationStyle.chicago
         ? chicagoNote(source, number: number).plain
-        : inTextCitation(source, _style, narrative: true, number: number).plain;
+        : inTextCitation(source, _style,
+                narrative: true, number: number, letter: letter)
+            .plain;
 
     return _SignatureCard(
       title: arabic ? 'المرجع كما سيُنسخ' : 'The reference as it will be pasted',

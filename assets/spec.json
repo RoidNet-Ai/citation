@@ -6,7 +6,7 @@
   "shortNameEn": "Citation Builder",
   "taglineEn": "Type the source once: the reference, the in-text citation and the list in eight styles",
   "taglineAr": "اكتب المصدر مرة: المرجع والاستشهاد في المتن والقائمة بثمانية أنماط",
-  "descriptionEn": "Type a source once and paste it as APA 7, MLA 9, Harvard, Chicago, IEEE, AMA 11, Vancouver or Turabian: the reference, the in-text citation and the whole list. A DOI or an ISBN fills the record for you. Nine chapters and 54 entries cover the source types, the in-text rules, Arabic sources and the cases that go wrong, with 65 checklist steps before you submit.",
+  "descriptionEn": "Type a source once and paste it as APA 7, MLA 9, Harvard, Chicago, IEEE, AMA 11, Vancouver or Turabian: the reference, the in-text citation and the whole list. A DOI or an ISBN fills the record for you. Nine chapters and 62 entries cover the source types, the in-text rules, Arabic sources and the cases that go wrong, with 78 checklist steps before you submit.",
   "readmeEn": "Citation Builder holds the sources of a paper as records: author, year, title, type, journal, volume, issue, pages, publisher, place, edition, DOI, URL and the date you accessed it. Each record is printed in eight styles with the italics in the right place, the in-text citation in both its parenthetical and narrative forms, and a list that sorts itself and numbers itself for IEEE, AMA and Vancouver. A DOI or an ISBN looks the source up on Crossref or OpenLibrary and fills what it can, naming what it could not. Everything is kept on the phone and the formatter works offline.",
   "signature": "referencepreview",
   "motif": "quotes",

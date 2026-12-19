@@ -40,13 +40,14 @@ Eight styles, each under the name your course sheet gives it:
 - Vancouver - medicine and nursing. In the text: (1)
 - Turabian author-date - Chicago's student version. In the text: (Smith 2021, 45)
 
-Nine chapters and fifty-four entries work through the styles on one source, the source types you actually cite, in-text rules, Arabic sources in a paper, the cases that go wrong, and how to check a list before you submit, with a checklist step for each point.
+Nine chapters and sixty-two entries work through the styles on one source, the source types you actually cite, in-text rules, Arabic sources in a paper, the cases that go wrong, and how to check a list before you submit, with a checklist step for each point.
 
 No account, no server, no analytics. The formatter and the library work offline; only a DOI or ISBN lookup touches the network.
 
 - The reference, the in-text citation and the list, in eight styles
 - A DOI or an ISBN fills the record, and says what it could not fill
 - Italics, initials and et al. done per style, not approximated
+- Journal names take the NLM Catalog abbreviation when the app has it, and print as typed when it does not
 - A list that sorts itself and numbers itself for IEEE, AMA and Vancouver
 - Nine chapters with a checklist before you submit
 - Arabic and English, offline
@@ -74,13 +75,14 @@ Arabic:
 - فانكوفر - الطب والتمريض. في المتن: (١)
 - تورابيان بالمؤلف والسنة - نسخة شيكاغو للطلبة. في المتن: (سميث ٢٠٢١، ٤٥)
 
-وتشرح تسعة فصول وأربعة وخمسون مدخلاً الأنماط على مصدر واحد، وأنواع المصادر التي تُستشهد فعلاً، وقواعد الإحالة في المتن، والمصادر العربية في بحث، والحالات التي يُخطئ فيها، وكيف تُراجع القائمة قبل التسليم، مع خطوة تحقق لكل نقطة.
+وتشرح تسعة فصول واثنان وستون مدخلاً الأنماط على مصدر واحد، وأنواع المصادر التي تُستشهد فعلاً، وقواعد الإحالة في المتن، والمصادر العربية في بحث، والحالات التي يُخطئ فيها، وكيف تُراجع القائمة قبل التسليم، مع خطوة تحقق لكل نقطة.
 
 لا حساب، ولا خادم، ولا تحليلات. المنسّق والمكتبة يعملان دون إنترنت، ولا يلمس الشبكة إلا البحث بالـ DOI أو الـ ISBN.
 
 - المرجع والاستشهاد في المتن والقائمة بثمانية أنماط
 - الـ DOI أو الـ ISBN يملأ السجل ويقول ما لم يملأه
 - المائل والحروف الأولى و«وآخرون» كما يطلب كل نمط لا تقريباً
+- اسم الدورية يُكتب باختصار NLM حين يعرفه التطبيق، وبالاسم كما كتبته حين لا يعرفه
 - قائمة ترتب نفسها وترقّم نفسها في IEEE وAMA وفانكوفر
 - تسعة فصول مع قائمة تحقق قبل التسليم
 - العربية والإنجليزية، دون إنترنت

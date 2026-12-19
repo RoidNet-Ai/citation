@@ -124,6 +124,11 @@ class SettingsPage extends StatelessWidget {
             children: [
               FactRow(label: s.t('version'), value: '1.0.0'),
               FactRow(label: s.t('packageLabel'), value: c.spec.package),
+              const SizedBox(height: 8),
+              Text(
+                s.t('aboutJournals'),
+                style: theme.textTheme.bodySmall?.copyWith(color: p.inkSoft),
+              ),
             ],
           ),
         ),

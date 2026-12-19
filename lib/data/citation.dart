@@ -11,6 +11,8 @@
 /// without a widget.
 library;
 
+import 'nlm.dart';
+
 /// The four source types a student cites, plus the two that trip them up.
 enum SourceKind { book, chapter, article, web, report, thesis }
 
@@ -123,6 +125,26 @@ class CitationSource {
   final String accessed;
   final String edition;
 
+  /// The same source with a different year, used to carry the a/b letter that
+  /// tells two works by one author in one year apart. Nothing else changes.
+  CitationSource withYear(String newYear) => CitationSource(
+        authors: authors,
+        editors: editors,
+        title: title,
+        year: newYear,
+        kind: kind,
+        container: container,
+        publisher: publisher,
+        place: place,
+        volume: volume,
+        issue: issue,
+        pages: pages,
+        doi: doi,
+        url: url,
+        accessed: accessed,
+        edition: edition,
+      );
+
   factory CitationSource.fromRecord(Map<String, dynamic> r) {
     String t(String k) => '${r[k] ?? ''}'.trim();
     final kind = sourceKindFrom(t('type'));
@@ -208,11 +230,34 @@ List<PersonName> parseNames(String raw) {
   return names;
 }
 
+/// Words that mark a name as an organisation rather than a person. An
+/// organisation is printed whole and never inverted: "Department for Education"
+/// came out as "for Education, Department" in every style before this.
+const Set<String> _corporateWords = {
+  'department', 'ministry', 'organisation', 'organization', 'council',
+  'association', 'university', 'institute', 'institution', 'committee',
+  'agency', 'office', 'commission', 'society', 'federation', 'union', 'bank',
+  'group', 'foundation', 'centre', 'center', 'authority', 'board', 'bureau',
+  'service', 'services', 'statistics', 'oecd', 'unesco', 'unicef', 'world',
+  'national', 'federal', 'government', 'parliament', 'college', 'school',
+};
+
 PersonName parseName(String raw) {
   var text = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+  final orgWords = text.toLowerCase().split(' ');
+  if (!text.contains(',') &&
+      text.contains(' ') &&
+      orgWords.any(_corporateWords.contains)) {
+    return PersonName(family: text);
+  }
   if (text.isEmpty) return const PersonName(family: '');
-  // A trailing period belongs to the initials, not to the family name.
-  text = text.replaceAll(RegExp(r'\.$'), '').trim();
+  // A full stop that closes the whole name belongs to the name, not to an
+  // initial: "Smith." is Smith, and "Smith, J." is Smith with the initial J.
+  // Stripping both was costing the period of an initial, so a name typed
+  // "Halpern, S. D." printed as "Halpern, S. D," in every full-name style.
+  if (!RegExp(r'(^|\s)[A-Za-z]\.$').hasMatch(text)) {
+    text = text.replaceAll(RegExp(r'\.$'), '').trim();
+  }
   final comma = text.indexOf(',');
   final arabicComma = text.indexOf('\u060C');
   final splitAt = comma >= 0 ? comma : arabicComma;
@@ -640,8 +685,53 @@ String superscriptNumber(int number) {
   return '$number'.split('').map((c) => map[c] ?? c).join();
 }
 
+/// Punctuation follows the script of the text it sits in, and the reference is
+/// the unit: a reference written in Arabic takes the Arabic comma, semicolon and
+/// question mark throughout, and a reference written in Latin keeps ASCII. It is
+/// never half of each, because a reference that switches script mid-line reads
+/// as a translation that gave up.
+///
+/// Colons are left alone: a URL and a DOI carry them, and an Arabic colon inside
+/// a link would break the link.
+String _toArabicPunctuation(String text) => text
+    .replaceAll(',', '\u060C')
+    .replaceAll(';', '\u061B')
+    .replaceAll('?', '\u061F');
+
+bool _isArabic(String text) => RegExp(r'[\u0600-\u06FF]').hasMatch(text);
+
+/// The decision is made once, on the whole reference, and then applied to every
+/// span of it. Deciding per span was the first attempt and it split a reference
+/// down the middle: the author's comma stayed ASCII while the Arabic title's
+/// comma turned, which is the half-translated line this rule exists to prevent.
+Ref _inScript(Ref r) {
+  if (!_isArabic(r.plain)) return r;
+  return Ref([
+    for (final span in r.spans)
+      RefSpan(_toArabicPunctuation(span.text), italic: span.italic),
+  ]);
+}
+
 /// One reference in one style. [number] is the IEEE number, ignored elsewhere.
-Ref referenceText(CitationSource s, CitationStyle style, {int number = 1}) {
+Ref referenceText(
+  CitationSource s,
+  CitationStyle style, {
+  int number = 1,
+  String letter = '',
+}) {
+  return _inScript(
+    _referenceText(_withLetter(s, letter), style, number: number),
+  );
+}
+
+/// The source with its letter attached, unless it has one already.
+CitationSource _withLetter(CitationSource s, String letter) {
+  if (letter.isEmpty || !s.hasYear) return s;
+  if (RegExp(r'[A-Za-z]$').hasMatch(s.year)) return s;
+  return s.withYear('${s.year}$letter');
+}
+
+Ref _referenceText(CitationSource s, CitationStyle style, {int number = 1}) {
   switch (style) {
     case CitationStyle.apa:
       return _apa(s);
@@ -714,7 +804,11 @@ Ref _apa(CitationSource s) {
       }
     case SourceKind.chapter:
       if (s.editors.isNotEmpty) {
-        b.add('In ${_apaEditors(s.editors)} (Ed.), ');
+        // Two editors take "&" between them and "Eds.": the twenty-source paper
+        // printed "J. Metcalfe, A. Shimamura (Ed.)" for a book with two.
+        final editors = parseNames(s.editors);
+        final label = editors.length > 1 ? 'Eds.' : 'Ed.';
+        b.add('In ${_apaEditors(s.editors)} ($label), ');
       } else {
         b.add('In ');
       }
@@ -761,8 +855,12 @@ Ref _apa(CitationSource s) {
 String _apaEditors(String raw) {
   final names = parseNames(raw);
   if (names.isEmpty) return raw;
-  if (names.length == 1) return names.first.natural();
-  return names.map((n) => n.natural()).join(', ');
+  final natural = names.map((n) => n.natural()).toList();
+  if (natural.length == 1) return natural.first;
+  // Two editors take no comma before the ampersand; three or more do, which is
+  // APA's own split between a pair and a list.
+  if (natural.length == 2) return '${natural.first} & ${natural.last}';
+  return '${natural.sublist(0, natural.length - 1).join(', ')}, & ${natural.last}';
 }
 
 Ref _mla(CitationSource s) {
@@ -778,11 +876,12 @@ Ref _mla(CitationSource s) {
       s.kind == SourceKind.chapter ||
       s.kind == SourceKind.web;
   if (s.title.isNotEmpty) {
+    // MLA wants headline style on every title, the same rule Chicago uses.
     if (quotedTitle) {
       // The full stop belongs inside the closing quotation mark.
-      b.add('"${s.title}."');
+      b.add('"${headlineCase(s.title)}."');
     } else {
-      b.addStopped(s.title, italic: true);
+      b.addStopped(headlineCase(s.title), italic: true);
     }
     b.space();
   }
@@ -798,7 +897,9 @@ Ref _mla(CitationSource s) {
       if (s.pages.isNotEmpty) b.add(', pp. ${s.pages}');
       b.add('.');
     case SourceKind.chapter:
-      if (s.container.isNotEmpty) b.add(s.container, italic: true);
+      // The container is a title: headline case, the same as the chapter title
+      // above it. Sentence case here made one reference disagree with itself.
+      if (s.container.isNotEmpty) b.add(headlineCase(s.container), italic: true);
       if (s.editors.isNotEmpty) b.add(', edited by ${_fullNames(s.editors)}');
       if (s.publisher.isNotEmpty) b.add(', ${s.publisher}');
       if (s.hasYear) b.add(', ${s.year}');
@@ -862,8 +963,12 @@ String _nlmPages(String raw) {
 String _fullNames(String raw) {
   final names = parseNames(raw);
   if (names.isEmpty) return raw;
-  if (names.length == 1) return names.first.naturalFull();
-  return names.map((n) => n.naturalFull()).join(', ');
+  final full = names.map((n) => n.naturalFull()).toList();
+  if (full.length == 1) return full.first;
+  // "edited by Janet Metcalfe and Arthur Shimamura": a comma between two names
+  // here reads as a list of three, which is what the twenty-source paper showed.
+  if (full.length == 2) return '${full.first} and ${full.last}';
+  return '${full.sublist(0, full.length - 1).join(', ')}, and ${full.last}';
 }
 
 Ref _harvard(CitationSource s) {
@@ -904,9 +1009,15 @@ Ref _harvard(CitationSource s) {
     case SourceKind.book:
     case SourceKind.report:
     case SourceKind.thesis:
-      if (s.edition.isNotEmpty) b.add(' ${editionLabel(s.edition)}');
+      // "2nd ed." already ends with a full stop, so the separator before the
+      // publisher is a space: the twenty-source paper printed "2nd ed.. London".
+      final edition = editionLabel(s.edition);
+      final editionStops = edition.endsWith('.');
+      // The title above carries no full stop of its own, so the edition needs
+      // one in front of it: "Memory and the classroom. 2nd ed. London".
+      if (edition.isNotEmpty) b.add('. $edition');
       if (s.place.isNotEmpty || s.publisher.isNotEmpty) {
-        b.add('. ${s.place}${s.place.isNotEmpty && s.publisher.isNotEmpty ? ': ' : ''}${s.publisher}');
+        b.add('${editionStops ? ' ' : '. '}${s.place}${s.place.isNotEmpty && s.publisher.isNotEmpty ? ': ' : ''}${s.publisher}');
       }
       b.add('.');
     case SourceKind.web:
@@ -955,8 +1066,11 @@ Ref _chicagoBibliography(CitationSource s) {
       if (s.pages.isNotEmpty) b.add(': ${s.pages}');
       b.add('.');
     case SourceKind.chapter:
+      // The book that holds the chapter is a title too: sentence case here made
+      // one reference disagree with itself, "The Narrative of My Captivity" in
+      // headline case followed by "The making of the American essay".
       if (s.container.isNotEmpty) b.add('In ', italic: false);
-      b.add(s.container, italic: true);
+      b.add(headlineCase(s.container), italic: true);
       if (s.editors.isNotEmpty) b.add(', edited by ${_fullNames(s.editors)}');
       if (s.pages.isNotEmpty) b.add(', ${s.pages}');
       b.add('.');
@@ -967,14 +1081,19 @@ Ref _chicagoBibliography(CitationSource s) {
     case SourceKind.book:
     case SourceKind.report:
     case SourceKind.thesis:
-      if (s.edition.isNotEmpty) b.add(' ${editionLabel(s.edition)}');
+      // "2nd ed." closes with a full stop, and Chicago then puts a space before
+      // the place: "2nd ed. London: Routledge". Without the space it printed
+      // "2nd ed.London", which is the kind of thing only reading it finds.
+      if (s.edition.isNotEmpty) b.add(' ${editionLabel(s.edition)} ');
       if (s.place.isNotEmpty || s.publisher.isNotEmpty) {
         b.add('${s.place}${s.place.isNotEmpty && s.publisher.isNotEmpty ? ': ' : ''}${s.publisher},');
       }
       b.add(' $year.');
     case SourceKind.web:
       if (s.container.isNotEmpty) b.add(s.container);
-      b.add('.');
+      // The title above already closed with a full stop, so a second one here
+      // printed "Teachers Standards.." in the twenty-source paper.
+      if (!b.toString().trimRight().endsWith('.')) b.add('.');
       if (s.accessDate.isNotEmpty) b.add(' Accessed ${s.accessDate}.');
   }
 
@@ -1035,7 +1154,9 @@ Ref _ieee(CitationSource s, int number) {
       if (s.pages.isNotEmpty) b.add('pp. ${s.pages}, ');
       b.add('$year.');
     case SourceKind.chapter:
-      if (s.container.isNotEmpty) b.add('in ${s.container}, ');
+      if (s.container.isNotEmpty) b.add('in ', italic: false);
+      b.add(headlineCase(s.container), italic: true);
+      if (s.container.isNotEmpty) b.add(', ');
       if (s.editors.isNotEmpty) b.add('${_ieeeEditors(s.editors)}, Ed. ');
       if (s.place.isNotEmpty) b.add('${s.place}: ');
       if (s.publisher.isNotEmpty) b.add('${s.publisher}, ');
@@ -1152,7 +1273,9 @@ Ref _ama(CitationSource s, int number) {
         b.space();
       }
       if (s.container.isNotEmpty) {
-        b.addStopped(s.container, italic: true);
+        // AMA abbreviates the journal, and only with the NLM Catalog's own
+        // abbreviation: see lib/data/nlm.dart.
+        b.addStopped(nlmAbbreviation(s.container) ?? s.container, italic: true);
         b.space();
       }
       b.add(year);
@@ -1170,9 +1293,10 @@ Ref _ama(CitationSource s, int number) {
       if (s.container.isNotEmpty) {
         b.add('In: ');
         if (s.editors.isNotEmpty) {
-          b.add('${_amaNames(parseNames(s.editors))}, ed. ');
+          final eds = parseNames(s.editors);
+          b.add('${_amaNames(eds)}, ${eds.length > 1 ? 'eds' : 'ed'}. ');
         }
-        b.addStopped(s.container, italic: true);
+        b.addStopped(headlineCase(s.container), italic: true);
         b.space();
       }
       if (s.place.isNotEmpty || s.publisher.isNotEmpty) {
@@ -1235,7 +1359,7 @@ Ref _vancouver(CitationSource s, int number) {
         b.space();
       }
       if (s.container.isNotEmpty) {
-        b.addStopped(s.container, italic: true);
+        b.addStopped(nlmAbbreviation(s.container) ?? s.container, italic: true);
         b.space();
       }
       b.add(year);
@@ -1253,7 +1377,10 @@ Ref _vancouver(CitationSource s, int number) {
       if (s.container.isNotEmpty) {
         b.add('In: ');
         if (s.editors.isNotEmpty) {
-          b.add('${_vancouverNames(parseNames(s.editors))}, editors. ');
+          final eds = parseNames(s.editors);
+          // One editor is an editor, not "editors": the plural was hard-coded
+          // here while AMA two lines away read the count.
+          b.add('${_vancouverNames(eds)}, ${eds.length > 1 ? 'editors' : 'editor'}. ');
         }
         b.addStopped(s.container);
         b.space();
@@ -1262,7 +1389,10 @@ Ref _vancouver(CitationSource s, int number) {
         b.add('${s.place}${s.place.isNotEmpty && s.publisher.isNotEmpty ? ': ' : ''}${s.publisher}');
       }
       b.add('; $year');
-      if (s.pages.isNotEmpty) b.add(': ${_nlmPages(s.pages)}');
+      // A chapter's pages take "p." after the year, not the colon an article
+      // uses: Deakin's Vancouver guide is explicit that "p." marks a chapter
+      // page range and is not used for a periodical.
+      if (s.pages.isNotEmpty) b.add('. p. ${_nlmPages(s.pages)}');
       b.add('.');
     case SourceKind.book:
     case SourceKind.report:
@@ -1329,7 +1459,7 @@ Ref _turabian(CitationSource s) {
       b.add('.');
     case SourceKind.chapter:
       if (s.container.isNotEmpty) b.add('In ');
-      b.add(s.container, italic: true);
+      b.add(headlineCase(s.container), italic: true);
       if (s.editors.isNotEmpty) b.add(', edited by ${_fullNames(s.editors)}');
       if (s.pages.isNotEmpty) b.add(', ${s.pages}');
       b.add('.');
@@ -1345,6 +1475,8 @@ Ref _turabian(CitationSource s) {
       }
     case SourceKind.web:
       if (s.container.isNotEmpty) b.add('${s.container}.');
+      // The title above already closes with a full stop, so the access note
+      // follows it rather than printing a second one.
       if (s.accessDate.isNotEmpty) b.add(' Accessed ${s.accessDate}.');
   }
   if (s.link.isNotEmpty) b.add(' ${s.link}.');
@@ -1364,8 +1496,10 @@ Ref inTextCitation(
   bool narrative = false,
   String page = '',
   int number = 1,
+  String letter = '',
 }) {
-  final year = s.hasYear ? s.year : 'n.d.';
+  final source = _withLetter(s, letter);
+  final year = source.hasYear ? source.year : 'n.d.';
   final family = s.hasAuthor ? s.authors.first.family : s.title;
   final twoNames = s.authors.length == 2;
   final threePlus = s.authors.length >= 3;
@@ -1485,15 +1619,61 @@ List<int> bibliographyOrder(List<CitationSource> sources, CitationStyle style) {
   return indexes;
 }
 
+/// True for the styles that tell two works apart by a letter after the year.
+bool takesYearLetters(CitationStyle style) =>
+    style == CitationStyle.apa ||
+    style == CitationStyle.harvard ||
+    style == CitationStyle.chicago ||
+    style == CitationStyle.turabian;
+
+/// The letter each source carries, one per index in [sources] order.
+///
+/// Two works by one author in one year are told apart by a letter after the
+/// year - (2021a), (2021b) - and the letter follows the order the works appear
+/// in the finished list, so the work that sorts first takes the a however it was
+/// entered. A year the student typed with a letter already keeps it.
+List<String> yearSuffixes(List<CitationSource> sources, CitationStyle style) {
+  final out = List<String>.filled(sources.length, '');
+  if (!takesYearLetters(style)) return out;
+  final order = bibliographyOrder(sources, style);
+  String keyOf(CitationSource s) {
+    final who = s.authors.isEmpty
+        ? s.title.toLowerCase()
+        : s.authors.map((a) => a.sortKey()).join('|');
+    final typed = RegExp(r'[A-Za-z]$').hasMatch(s.year) ? s.year : '';
+    return '$who||${s.hasYear ? s.year : ''}||$typed';
+  }
+
+  final groups = <String, List<int>>{};
+  for (final i in order) {
+    if (!sources[i].hasYear) continue;
+    groups.putIfAbsent(keyOf(sources[i]), () => []).add(i);
+  }
+  for (final group in groups.values) {
+    if (group.length < 2) continue;
+    for (var j = 0; j < group.length; j++) {
+      if (j >= 26) break;
+      out[group[j]] = String.fromCharCode(0x61 + j);
+    }
+  }
+  return out;
+}
+
 /// The whole list, as one string ready to paste. IEEE numbers its entries; the
 /// other styles leave the number off.
 String bibliographyText(List<CitationSource> sources, CitationStyle style) {
   final order = bibliographyOrder(sources, style);
+  final letters = yearSuffixes(sources, style);
   final lines = <String>[];
   for (var i = 0; i < order.length; i++) {
     final source = sources[order[i]];
     lines.add(
-      referenceText(source, style, number: i + 1).plain,
+      referenceText(
+        source,
+        style,
+        number: i + 1,
+        letter: letters[order[i]],
+      ).plain,
     );
   }
   return lines.join('\n\n');
@@ -1527,6 +1707,15 @@ List<CitationWarning> citationWarnings(
       'year',
       'No year: printed as n.d. rather than guessed.',
       'بلا سنة: تُطبع n.d. بدل التخمين.',
+    ));
+  }
+  if (style == CitationStyle.apa && looksTitleCased(s.title)) {
+    out.add(const CitationWarning(
+      'titlecase',
+      'APA prints a title in sentence case: a capital on the first word, the '
+          'first word after a colon, and proper nouns. Check this title.',
+      'APA تطبع العنوان بحروف صغيرة: حرف كبير في أول كلمة وبعد النقطتين وفي '
+          'أسماء الأعلام. راجع هذا العنوان.',
     ));
   }
   if (style == CitationStyle.ama &&

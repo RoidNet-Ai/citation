@@ -547,8 +547,8 @@
       "id": "oneinfive",
       "titleEn": "One source, eight styles",
       "titleAr": "مصدر واحد بثمانية أنماط",
-      "subtitleEn": "The same book, printed eight ways, so the differences are visible side by side",
-      "subtitleAr": "الكتاب نفسه مطبوعاً ثماني مرات، لترى الفروق جنباً إلى جنب",
+      "subtitleEn": "The same book, then the same article, printed side by side",
+      "subtitleAr": "الكتاب نفسه ثم المقال نفسه، مطبوعين جنباً إلى جنب",
       "items": [
         {
           "id": "apa",
@@ -664,6 +664,143 @@
               "id": "t1",
               "en": "Put the year alone after the author, with a full stop",
               "ar": "ضع السنة وحدها بعد المؤلف بنقطة"
+            }
+          ]
+        },
+        {
+          "id": "articleamavanc",
+          "titleEn": "One article, AMA and Vancouver",
+          "titleAr": "مقال واحد في AMA وفانكوفر",
+          "bodyEn": "The same article in both: AMA prints 1. Halpern SD, Ubel PA, Caplan AL. Solid organ transplantation in HIV infected patients. J Adv Nurs. 2002;78(2):100-110. Vancouver prints 1. Halpern SD, Ubel PA, Caplan AL. Solid organ transplantation in HIV infected patients. J Adv Nurs. 2002;78(2):100-10. Read the page range twice. AMA prints it as the article prints it; Vancouver shortens it by dropping the repeated digits. Everything else on this line is the same, which is exactly why the page range is the trap: two numbered styles that look identical on a book and on an author line, and differ here.",
+          "bodyAr": "المقال نفسه في الاثنتين: AMA تطبع 1. Halpern SD, Ubel PA, Caplan AL. Solid organ transplantation in HIV infected patients. J Adv Nurs. 2002;78(2):100-110. وفانكوفر تطبع 1. Halpern SD, Ubel PA, Caplan AL. Solid organ transplantation in HIV infected patients. J Adv Nurs. 2002;78(2):100-10. اقرأ نطاق الصفحات مرتين. AMA تطبعه كما يطبعه المقال، وفانكوفر تختصره بحذف الأرقام المكررة. وكل ما عدا ذلك في السطر نفسه سواء، ولهذا نطاق الصفحات هو الفخ: نمطان مرقّمان يتشابهان في الكتاب وفي سطر المؤلفين ويختلفان هنا.",
+          "tasks": [
+            {
+              "id": "t1",
+              "en": "Compare the page range first: 100-110 is AMA, 100-10 is Vancouver",
+              "ar": "قارن نطاق الصفحات أولاً: 100-110 لـ AMA و100-10 لفانكوفر"
+            },
+            {
+              "id": "t2",
+              "en": "Both abbreviate the journal, and only from the NLM list",
+              "ar": "كلتاهما تختصر اسم الدورية، ومن قائمة NLM وحدها"
+            }
+          ]
+        },
+        {
+          "id": "articleturabian",
+          "titleEn": "One article, Turabian",
+          "titleAr": "مقال واحد في تورابيان",
+          "bodyEn": "Turabian prints Halpern, S. D., P. A. Ubel, and A. L. Caplan. 2002. \"Solid Organ Transplantation in HIV Infected Patients.\" Journal of Advanced Nursing 78 (2): 100-110. The year moves up behind the names, the title is quoted and in headline case, the journal keeps its full name, and the volume takes the issue in brackets after it. In the text: (Halpern et al. 2002).",
+          "bodyAr": "تورابيان تطبع Halpern, S. D., P. A. Ubel, and A. L. Caplan. 2002. \"Solid Organ Transplantation in HIV Infected Patients.\" Journal of Advanced Nursing 78 (2): 100-110. السنة تصعد بعد الأسماء، والعنوان بين علامتي تنصيص وبحروف كبيرة، والدورية تبقى باسمها الكامل، والمجلد يأخذ العدد بين قوسين بعده. وفي المتن: (Halpern et al. 2002).",
+          "tasks": [
+            {
+              "id": "t1",
+              "en": "Put the year after the names, before the quoted title",
+              "ar": "ضع السنة بعد الأسماء قبل العنوان بين التنصيص"
+            },
+            {
+              "id": "t2",
+              "en": "Turabian does not abbreviate the journal",
+              "ar": "تورابيان لا تختصر اسم الدورية"
+            }
+          ]
+        },
+        {
+          "id": "articleapa",
+          "titleEn": "One article, APA 7",
+          "titleAr": "مقال واحد في APA 7",
+          "bodyEn": "APA prints Halpern, S. D., Ubel, P. A., & Caplan, A. L. (2002). Solid organ transplantation in HIV infected patients. Journal of Advanced Nursing, 78(2), 100-110. The year sits in brackets after the last name, the article title stays in sentence case with no quotation marks, the journal and the volume are italic, and an ampersand comes before the last name.",
+          "bodyAr": "APA تطبع Halpern, S. D., Ubel, P. A., & Caplan, A. L. (2002). Solid organ transplantation in HIV infected patients. Journal of Advanced Nursing, 78(2), 100-110. السنة بين قوسين بعد آخر اسم، وعنوان المقال يبقى بحروف صغيرة ودون علامات تنصيص، والدورية والمجلد بالمائل، وعلامة & قبل الاسم الأخير.",
+          "tasks": [
+            {
+              "id": "t1",
+              "en": "Keep the article title in sentence case",
+              "ar": "أبقِ عنوان المقال بحروف صغيرة"
+            },
+            {
+              "id": "t2",
+              "en": "Put the year in brackets after the last name",
+              "ar": "ضع السنة بين قوسين بعد الاسم الأخير"
+            }
+          ]
+        },
+        {
+          "id": "articlemla",
+          "titleEn": "One article, MLA 9",
+          "titleAr": "مقال واحد في MLA 9",
+          "bodyEn": "MLA prints Halpern, S. D., et al. \"Solid Organ Transplantation in HIV Infected Patients.\" Journal of Advanced Nursing, vol. 78, no. 2, 2002, pp. 100-110. Three or more authors become the first name and et al., the title is quoted and in headline case, the journal is italic, and volume, issue, year and pages follow in commas with their labels.",
+          "bodyAr": "MLA تطبع Halpern, S. D., et al. \"Solid Organ Transplantation in HIV Infected Patients.\" Journal of Advanced Nursing, vol. 78, no. 2, 2002, pp. 100-110. ثلاثة مؤلفين أو أكثر يصبحون الاسم الأول ثم et al.، والعنوان بين تنصيص وبحروف كبيرة، والدورية بالمائل، ثم المجلد والعدد والسنة والصفحات بفواصل وبعلاماتها.",
+          "tasks": [
+            {
+              "id": "t1",
+              "en": "Three authors or more: the first name, then et al.",
+              "ar": "ثلاثة مؤلفين أو أكثر: الاسم الأول ثم et al."
+            }
+          ]
+        },
+        {
+          "id": "articleharvard",
+          "titleEn": "One article, Harvard",
+          "titleAr": "مقال واحد في هارفارد",
+          "bodyEn": "Harvard prints Halpern, S. D., Ubel, P. A. and Caplan, A. L. (2002) 'Solid organ transplantation in HIV infected patients', Journal of Advanced Nursing, 78(2), pp. 100-110. No ampersand and no comma before the last name, the year in round brackets after the names, the article title in single quotes and sentence case, and pp. before the pages.",
+          "bodyAr": "هارفارد تطبع Halpern, S. D., Ubel, P. A. and Caplan, A. L. (2002) 'Solid organ transplantation in HIV infected patients', Journal of Advanced Nursing, 78(2), pp. 100-110. دون & ودون فاصلة قبل الاسم الأخير، والسنة بين قوسين بعد الأسماء، وعنوان المقال بين علامتي تنصيص مفردتين وبحروف صغيرة، وpp. قبل الصفحات.",
+          "tasks": [
+            {
+              "id": "t1",
+              "en": "No ampersand, and no comma before the last name",
+              "ar": "دون & ودون فاصلة قبل الاسم الأخير"
+            }
+          ]
+        },
+        {
+          "id": "articlechicago",
+          "titleEn": "One article, Chicago",
+          "titleAr": "مقال واحد في شيكاغو",
+          "bodyEn": "Chicago prints Halpern, S. D., P. A. Ubel, and A. L. Caplan. \"Solid Organ Transplantation in HIV Infected Patients.\" Journal of Advanced Nursing 78, no. 2 (2002): 100-110. Only the first name is inverted, the title is quoted in headline case, the issue is written no. 2, and the year sits in brackets after the volume.",
+          "bodyAr": "شيكاغو تطبع Halpern, S. D., P. A. Ubel, and A. L. Caplan. \"Solid Organ Transplantation in HIV Infected Patients.\" Journal of Advanced Nursing 78, no. 2 (2002): 100-110. الاسم الأول وحده مقلوب، والعنوان بين تنصيص وبحروف كبيرة، والعدد يُكتب no. 2، والسنة بين قوسين بعد المجلد.",
+          "tasks": [
+            {
+              "id": "t1",
+              "en": "Invert the first name only",
+              "ar": "اقلب الاسم الأول وحده"
+            },
+            {
+              "id": "t2",
+              "en": "Write the issue as no. 2",
+              "ar": "اكتب العدد no. 2"
+            }
+          ]
+        },
+        {
+          "id": "articleieee",
+          "titleEn": "One article, IEEE",
+          "titleAr": "مقال واحد في IEEE",
+          "bodyEn": "IEEE prints [1] S. D. Halpern et al., \"Solid organ transplantation in HIV infected patients,\" Journal of Advanced Nursing, vol. 78, no. 2, pp. 100-110, 2002. Initials come before the family name, three or more authors become et al., the title is quoted in sentence case with the comma inside the quotation mark, and vol., no. and pp. carry their labels.",
+          "bodyAr": "IEEE تطبع [1] S. D. Halpern et al., \"Solid organ transplantation in HIV infected patients,\" Journal of Advanced Nursing, vol. 78, no. 2, pp. 100-110, 2002. الحروف الأولى قبل اسم العائلة، وثلاثة مؤلفين أو أكثر يصبحون et al.، والعنوان بين تنصيص وبحروف صغيرة والفاصلة داخل التنصيص، وvol. وno. وpp. بعلاماتها.",
+          "tasks": [
+            {
+              "id": "t1",
+              "en": "Put the initials before the family name",
+              "ar": "ضع الحروف الأولى قبل اسم العائلة"
+            },
+            {
+              "id": "t2",
+              "en": "Keep the comma inside the closing quotation mark",
+              "ar": "أبقِ الفاصلة داخل علامة التنصيص"
+            }
+          ]
+        },
+        {
+          "id": "authorline",
+          "titleEn": "The author line: three styles, three shapes",
+          "titleAr": "سطر المؤلفين: ثلاثة أنماط وثلاثة أشكال",
+          "bodyEn": "The same three authors, written three ways. AMA and Vancouver: Halpern SD, Ubel PA, Caplan AL. Chicago and Turabian: Halpern, S. D., P. A. Ubel, and A. L. Caplan. APA: Halpern, S. D., Ubel, P. A., & Caplan, A. L. The names do not change; the punctuation between them does, and it is the part a marker checks first because it is the part that repeats on every entry.",
+          "bodyAr": "المؤلفون الثلاثة أنفسهم بثلاثة أشكال. AMA وفانكوفر: Halpern SD, Ubel PA, Caplan AL. وشيكاغو وتورابيان: Halpern, S. D., P. A. Ubel, and A. L. Caplan. وAPA: Halpern, S. D., Ubel, P. A., & Caplan, A. L. الأسماء لا تتغير، والتي تتغير هي علامات الترقيم بينها، وهي أول ما يفحصه المصحّح لأنها تتكرر في كل مدخل.",
+          "tasks": [
+            {
+              "id": "t1",
+              "en": "Check the punctuation between the names, not the names",
+              "ar": "افحص الترقيم بين الأسماء لا الأسماء"
             }
           ]
         },

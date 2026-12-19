@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:citation/data/citation.dart';
+import 'package:citation/data/nlm.dart';
 
 CitationSource _source({
   String author = '',
@@ -155,7 +156,7 @@ void main() {
       );
       expect(
         referenceText(s, CitationStyle.apa).plain,
-        'Hassan, A. (2019). Assessment without levels. In B. Brown, C. Clark (Ed.), '
+        'Hassan, A. (2019). Assessment without levels. In B. Brown & C. Clark (Eds.), '
         'Rethinking assessment (pp. 3\u201313). Sage.',
       );
     });
@@ -193,7 +194,7 @@ void main() {
       );
       expect(
         referenceText(s, CitationStyle.mla).plain,
-        'Smith, John. Memory and the classroom. Routledge, 2021.',
+        'Smith, John. Memory and the Classroom. Routledge, 2021.',
       );
     });
 
@@ -210,7 +211,7 @@ void main() {
       );
       expect(
         referenceText(s, CitationStyle.mla).plain,
-        'Smith, John. "Retrieval practice." Journal of Learning, vol. 12, no. 3, '
+        'Smith, John. "Retrieval Practice." Journal of Learning, vol. 12, no. 3, '
         '2023, pp. 45\u201352.',
       );
     });
@@ -249,7 +250,7 @@ void main() {
       );
       expect(
         referenceText(s, CitationStyle.mla).plain,
-        'Hassan, Amal. "Assessment without levels." Education Review, 2019, '
+        'Hassan, Amal. "Assessment without Levels." Education Review, 2019, '
         'https://example.org/levels. Accessed December 19, 2026.',
       );
     });
@@ -630,6 +631,126 @@ void main() {
     });
   });
 
+  group('punctuation follows the script of the reference', () {
+    test('an Arabic reference takes the Arabic comma and semicolon', () {
+      final s = _source(
+        author: 'سميث، جون',
+        title: 'المراجع في البحث العربي',
+        year: '2020',
+        type: 'book',
+        publisher: 'دار المعرفة',
+        place: 'القاهرة',
+      );
+      final text = referenceText(s, CitationStyle.chicago).plain;
+      expect(text, contains('\u060C'));
+      expect(text.contains(','), isFalse, reason: text);
+      expect(text.contains(';'), isFalse, reason: text);
+    });
+
+    test('a Latin reference keeps ASCII, even beside an Arabic title', () {
+      final latin = _source(
+        author: 'Smith, John',
+        title: 'Memory and the classroom',
+        year: '2021',
+        publisher: 'Routledge',
+        place: 'London',
+      );
+      final text = referenceText(latin, CitationStyle.chicago).plain;
+      expect(text, contains(','));
+      expect(text.contains('\u060C'), isFalse);
+
+      final mixed = _source(
+        author: 'Smith, John',
+        title: 'المراجع في البحث العربي',
+        year: '2021',
+        publisher: 'Routledge',
+      );
+      final mixedText = referenceText(mixed, CitationStyle.chicago).plain;
+      // The reference is the unit: one Arabic string makes the whole line Arabic.
+      expect(mixedText, contains('\u060C'));
+      expect(mixedText.contains(','), isFalse, reason: mixedText);
+    });
+
+    test('a DOI keeps its own punctuation', () {
+      final s = _source(
+        author: 'سميث، جون',
+        title: 'المراجع في البحث العربي',
+        year: '2020',
+        type: 'article',
+        journal: 'مجلة البحث',
+        doi: '10.1000/abc',
+      );
+      final text = referenceText(s, CitationStyle.apa).plain;
+      expect(text, contains('10.1000/abc'));
+    });
+  });
+
+  group('a name typed with full stops', () {
+    test('keeps the full stop that belongs to an initial', () {
+      expect(parseName('Halpern, S. D.').invertedFull(), 'Halpern, S. D.');
+      expect(parseName('Halpern, S. D.').naturalFull(), 'S. D. Halpern');
+      expect(parseName('Smith, J.').invertedFull(), 'Smith, J.');
+    });
+
+    test('drops a full stop that closes the name itself', () {
+      expect(parseName('Smith.').family, 'Smith');
+      expect(parseName('Smith.').given, '');
+    });
+
+    test('a full-name style prints every initial with its stop', () {
+      final s = _source(
+        author: 'Halpern, S. D.; Ubel, P. A.; Caplan, A. L.',
+        title: 'Solid organ transplantation',
+        year: '2002',
+        type: 'article',
+        journal: 'Journal of Advanced Nursing',
+        volume: '78',
+        issue: '2',
+        pages: '100-110',
+      );
+      expect(
+        referenceText(s, CitationStyle.chicago).plain,
+        startsWith('Halpern, S. D., P. A. Ubel, and A. L. Caplan.'),
+      );
+    });
+  });
+
+  group('a chapter names its editors', () {
+    test('two editors take an ampersand and Eds.', () {
+      final s = _source(
+        author: 'Bjork, Robert A.',
+        title: 'Memory and metamemory considerations',
+        year: '1994',
+        type: 'chapter',
+        journal: 'Metacognition',
+        editors: 'Janet Metcalfe; Arthur Shimamura',
+        pages: '185-205',
+        publisher: 'MIT Press',
+      );
+      expect(
+        referenceText(s, CitationStyle.apa).plain,
+        contains('In J. Metcalfe & A. Shimamura (Eds.), Metacognition'),
+      );
+    });
+
+    test('one editor keeps the singular', () {
+      final s = _source(
+        author: 'Rowlandson, Mary',
+        title: 'The narrative of my captivity',
+        year: '2016',
+        type: 'chapter',
+        journal: 'The making of the American essay',
+        editors: 'John D\'Agata',
+        pages: '19-56',
+        publisher: 'Graywolf Press',
+      );
+      expect(
+        referenceText(s, CitationStyle.apa).plain,
+        contains('In J. D\'Agata (Ed.), The making of the American essay'),
+      );
+    });
+  });
+
   group('headline case, which Chicago and Turabian ask for', () {
     test('the small words stay down, the first and last come up', () {
       expect(
@@ -712,7 +833,7 @@ void main() {
       );
     });
 
-    test('another style never shows the AMA flag', () {
+    test('a style that wants title case never shows the flag', () {
       final s = _source(
         author: 'Smith, John',
         title: 'Retrieval Practice in the Classroom',
@@ -720,11 +841,90 @@ void main() {
         type: 'article',
         journal: 'Journal of Learning',
       );
-      expect(
-        citationWarnings(s, style: CitationStyle.apa)
-            .any((w) => w.field == 'titlecase'),
-        isFalse,
+      for (final style in [CitationStyle.mla, CitationStyle.chicago]) {
+        expect(
+          citationWarnings(s, style: style)
+              .any((w) => w.field == 'titlecase'),
+          isFalse,
+          reason: '$style wants the capitals it was given',
+        );
+      }
+    });
+
+    test('APA carries its own version of the flag, with its own rule', () {
+      final s = _source(
+        author: 'Smith, John',
+        title: 'Retrieval Practice in the Classroom',
+        year: '2023',
+        type: 'article',
+        journal: 'Journal of Learning',
       );
+      final apa = citationWarnings(s, style: CitationStyle.apa);
+      expect(apa.any((w) => w.field == 'titlecase'), isTrue);
+      expect(
+        apa.firstWhere((w) => w.field == 'titlecase').text(false),
+        contains('APA prints a title in sentence case'),
+      );
+      expect(
+        apa.firstWhere((w) => w.field == 'titlecase').text(true),
+        contains('APA تطبع العنوان'),
+      );
+    });
+  });
+
+  group('journal abbreviations, only where the NLM Catalog has one', () {
+    test('AMA and Vancouver print the NLM abbreviation', () {
+      final s = _source(
+        author: 'Smith, John',
+        title: 'Retrieval practice',
+        year: '2023',
+        type: 'article',
+        journal: 'Journal of Advanced Nursing',
+        volume: '78',
+        issue: '2',
+        pages: '100-110',
+      );
+      // AMA prints the page range as it is; Vancouver shortens it, which is
+      // the one typographic rule the two numbered medical styles do not share.
+      expect(
+        referenceText(s, CitationStyle.ama).plain,
+        contains('J Adv Nurs. 2023;78(2):100\u2013110.'),
+      );
+      expect(
+        referenceText(s, CitationStyle.vancouver).plain,
+        contains('J Adv Nurs. 2023;78(2):100\u201310.'),
+      );
+    });
+
+    test('a journal the app does not know prints as it was typed', () {
+      final s = _source(
+        author: 'Smith, John',
+        title: 'Retrieval practice',
+        year: '2023',
+        type: 'article',
+        journal: 'Journal of Made Up Studies',
+      );
+      expect(
+        referenceText(s, CitationStyle.vancouver).plain,
+        contains('Journal of Made Up Studies. 2023.'),
+      );
+    });
+
+    test('the name is found however the student writes it', () {
+      expect(nlmAbbreviation('Journal of Advanced Nursing'), 'J Adv Nurs');
+      expect(nlmAbbreviation('the journal of advanced nursing'), 'J Adv Nurs');
+      expect(nlmAbbreviation('Journal of Advanced Nursing.'), 'J Adv Nurs');
+      expect(nlmAbbreviation('Computers and Education'), 'Comput Educ');
+      expect(nlmAbbreviation('Computers & Education'), 'Comput Educ');
+      expect(nlmAbbreviation(''), isNull);
+    });
+
+    test('every row in the table is a real abbreviation under a clean key', () {
+      expect(nlmAbbreviations.isNotEmpty, isTrue);
+      for (final entry in nlmAbbreviations.entries) {
+        expect(entry.value.trim(), isNotEmpty, reason: entry.key);
+        expect(entry.key, nlmKey(entry.key), reason: entry.key);
+      }
     });
   });
 
