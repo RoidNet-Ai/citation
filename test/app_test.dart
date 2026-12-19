@@ -67,4 +67,28 @@ void main() {
     expect(split.remaining, 70);
     expect(split.decided / (split.decided + split.remaining) * 100, 30);
   });
+
+  testWidgets('every style renders on a phone width without overflow', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final controller = await AppController.load();
+    tester.view.physicalSize = const Size(1170, 4800);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(RoidApp(controller: controller));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    for (final style in ['MLA 9', 'Harvard', 'Chicago', 'IEEE', 'APA 7']) {
+      await tester.tap(find.text(style).first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'the $style surface threw while laying out',
+      );
+    }
+  });
 }

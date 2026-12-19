@@ -1,0 +1,1093 @@
+/// The five styles, done properly.
+///
+/// A citation app is only worth what its formatter is worth: a string joined
+/// with commas looks like a reference and fails a marker. This file holds the
+/// rules that actually decide a reference - how a name is inverted, where the
+/// year sits, which part is italic, when "et al." starts, what replaces a
+/// missing author or year - and returns the reference as spans so the screen can
+/// italicise the title rather than describe it.
+///
+/// Pure Dart on purpose: no Flutter import, so every rule here is testable
+/// without a widget.
+library;
+
+/// The four source types a student cites, plus the two that trip them up.
+enum SourceKind { book, chapter, article, web, report, thesis }
+
+SourceKind sourceKindFrom(String raw) {
+  switch (raw.trim().toLowerCase()) {
+    case 'article':
+    case 'journal':
+    case 'journalarticle':
+      return SourceKind.article;
+    case 'chapter':
+      return SourceKind.chapter;
+    case 'web':
+    case 'website':
+    case 'webpage':
+      return SourceKind.web;
+    case 'report':
+      return SourceKind.report;
+    case 'thesis':
+    case 'dissertation':
+      return SourceKind.thesis;
+    default:
+      return SourceKind.book;
+  }
+}
+
+/// One name, split the way every style needs it: family name for sorting and
+/// for the inverted form, given name for the initials.
+class PersonName {
+  const PersonName({required this.family, this.given = ''});
+
+  final String family;
+  final String given;
+
+  bool get isEmpty => family.isEmpty && given.isEmpty;
+
+  /// "J. K." from "John K." or from "J.K." or from "J. K.".
+  String initials() {
+    final cleaned = given.replaceAll(RegExp(r'[.]'), ' ').trim();
+    if (cleaned.isEmpty) return '';
+    final parts = cleaned.split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    return parts.map((p) => '${p[0].toUpperCase()}.').join(' ');
+  }
+
+  /// "John K." kept as written, for the styles that print the full given name.
+  String get givenFull => given.trim();
+
+  /// "Family, J. K." - the inverted form APA, Harvard and Chicago want.
+  String inverted() {
+    final i = initials();
+    return i.isEmpty ? family : '$family, $i';
+  }
+
+  /// "J. K. Family" - the natural order IEEE and Chicago notes want.
+  String natural() {
+    final i = initials();
+    return i.isEmpty ? family : '$i $family';
+  }
+
+  /// "Family, John K." - MLA and Chicago bibliography want the full name.
+  String invertedFull() =>
+      givenFull.isEmpty ? family : '$family, $givenFull';
+
+  /// "John K. Family" - the form a Chicago note prints.
+  String naturalFull() =>
+      givenFull.isEmpty ? family : '$givenFull $family';
+
+  String sortKey() => family.toLowerCase().trim();
+}
+
+/// A source as the formatter sees it: names parsed, fields resolved, nothing
+/// invented. A field the user did not give stays empty and each style decides
+/// what to do about that (drop it, or print n.d.).
+class CitationSource {
+  CitationSource({
+    required this.authors,
+    required this.editors,
+    required this.title,
+    required this.year,
+    required this.kind,
+    required this.container,
+    required this.publisher,
+    required this.place,
+    required this.volume,
+    required this.issue,
+    required this.pages,
+    required this.doi,
+    required this.url,
+    required this.accessed,
+    required this.edition,
+  });
+
+  final List<PersonName> authors;
+  final String editors;
+  final String title;
+  final String year;
+  final SourceKind kind;
+
+  /// The journal for an article, the book title for a chapter, the site name
+  /// for a web page.
+  final String container;
+  final String publisher;
+  final String place;
+  final String volume;
+  final String issue;
+  final String pages;
+  final String doi;
+  final String url;
+
+  /// The date the user read the page, as yyyy-mm-dd.
+  final String accessed;
+  final String edition;
+
+  factory CitationSource.fromRecord(Map<String, dynamic> r) {
+    String t(String k) => '${r[k] ?? ''}'.trim();
+    final kind = sourceKindFrom(t('type'));
+    final publisher = t('publisher');
+    return CitationSource(
+      authors: parseNames(t('author')),
+      editors: t('editors'),
+      title: t('title'),
+      // A year is a number in the editor; an empty one is "no date", not zero.
+      year: t('year'),
+      kind: kind,
+      container: switch (kind) {
+        SourceKind.article => t('journal').isEmpty ? publisher : t('journal'),
+        SourceKind.chapter => t('journal').isEmpty ? publisher : t('journal'),
+        SourceKind.web => t('journal').isEmpty ? publisher : t('journal'),
+        _ => '',
+      },
+      publisher: publisher,
+      place: t('place'),
+      volume: t('volume'),
+      issue: t('issue'),
+      pages: normalisePages(t('pages')),
+      doi: normaliseDoi(t('doi')),
+      url: t('url'),
+      accessed: t('accessed'),
+      edition: t('edition'),
+    );
+  }
+
+  bool get hasYear => year.isNotEmpty && year != '0';
+  bool get hasAuthor => authors.isNotEmpty;
+  bool get isArticle => kind == SourceKind.article;
+  bool get isChapter => kind == SourceKind.chapter;
+  bool get isWeb => kind == SourceKind.web;
+
+  /// What goes where the author would go when there is no author: the title.
+  String get titleForAuthorSlot => title;
+
+  /// The link a reference ends with: the DOI if there is one, because a DOI is
+  /// permanent and a URL is not.
+  String get link {
+    if (doi.isNotEmpty) return doi;
+    return url;
+  }
+
+  String get accessDate => formatDay(accessed, long: true);
+}
+
+/// Splits a name list written any of the ways people actually write one:
+/// "Smith, J.; Jones, K.", "Smith, J. and Jones, K.", "John Smith, Karen
+/// Jones", and the Arabic comma. Every part is then read as either
+/// "Family, Given" or "Given Family".
+List<PersonName> parseNames(String raw) {
+  final text = raw.trim();
+  if (text.isEmpty) return const [];
+  var parts = <String>[];
+  if (text.contains(';')) {
+    parts = text.split(';');
+  } else if (RegExp(r'\s+and\s+', caseSensitive: false).hasMatch(text)) {
+    parts = text.split(RegExp(r'\s+and\s+', caseSensitive: false));
+  } else if (text.contains('&')) {
+    parts = text.split('&');
+  } else {
+    // No separator: one name, unless it is written "Family, Given, Family,
+    // Given" with an even number of commas, which reads as two people.
+    final commas = ','.allMatches(text).length;
+    if (commas >= 2 && commas.isEven) {
+      final chunks = text.split(',');
+      final merged = <String>[];
+      for (var i = 0; i < chunks.length; i += 2) {
+        merged.add('${chunks[i]},${i + 1 < chunks.length ? chunks[i + 1] : ''}');
+      }
+      parts = merged;
+    } else {
+      parts = [text];
+    }
+  }
+  final names = <PersonName>[];
+  for (final part in parts) {
+    final one = parseName(part);
+    if (!one.isEmpty) names.add(one);
+  }
+  return names;
+}
+
+PersonName parseName(String raw) {
+  var text = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+  if (text.isEmpty) return const PersonName(family: '');
+  // A trailing period belongs to the initials, not to the family name.
+  text = text.replaceAll(RegExp(r'\.$'), '').trim();
+  final comma = text.indexOf(',');
+  final arabicComma = text.indexOf('\u060C');
+  final splitAt = comma >= 0 ? comma : arabicComma;
+  if (splitAt >= 0) {
+    final family = text.substring(0, splitAt).trim();
+    final given = text.substring(splitAt + 1).trim();
+    return PersonName(family: family, given: given);
+  }
+  final words = text.split(' ').where((w) => w.isNotEmpty).toList();
+  if (words.length == 1) return PersonName(family: words.first);
+  // "Given Family": the last word is the family name. "van der Berg" keeps the
+  // particle with the family name because the last two words are lowercase.
+  var familyStart = words.length - 1;
+  while (familyStart > 1 &&
+      words[familyStart - 1].isNotEmpty &&
+      words[familyStart - 1][0] == words[familyStart - 1][0].toLowerCase()) {
+    familyStart -= 1;
+  }
+  return PersonName(
+    family: words.sublist(familyStart).join(' '),
+    given: words.sublist(0, familyStart).join(' '),
+  );
+}
+
+/// "45-52", "45–52" and "45 - 52" all become "45–52": the en dash is what every
+/// style prints, and a hyphen is what everyone types.
+String normalisePages(String raw) {
+  final text = raw.trim();
+  if (text.isEmpty) return '';
+  return text.replaceAll(RegExp(r'\s*[-–—]\s*'), '\u2013');
+}
+
+/// A DOI pasted as a URL, as "doi:10...", or bare all become the https form
+/// APA and MLA print.
+String normaliseDoi(String raw) {
+  var text = raw.trim();
+  if (text.isEmpty) return '';
+  text = text.replaceFirst(RegExp(r'^https?://(dx\.)?doi\.org/', caseSensitive: false), '');
+  text = text.replaceFirst(RegExp(r'^doi:\s*', caseSensitive: false), '');
+  if (text.isEmpty) return '';
+  return 'https://doi.org/$text';
+}
+
+const _monthsLong = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+const _monthsShort = [
+  'Jan.',
+  'Feb.',
+  'Mar.',
+  'Apr.',
+  'May',
+  'June',
+  'July',
+  'Aug.',
+  'Sept.',
+  'Oct.',
+  'Nov.',
+  'Dec.',
+];
+
+/// A stored date (yyyy-mm-dd) as a style prints it. Empty stays empty: a date
+/// the user did not give is not a date we make up.
+String formatDay(String iso, {bool long = false, bool short = false}) {
+  final raw = iso.trim();
+  if (raw.isEmpty) return '';
+  final date = DateTime.tryParse(raw);
+  if (date == null) return raw;
+  final month = long
+      ? _monthsLong[date.month - 1]
+      : short
+          ? _monthsShort[date.month - 1]
+          : '${date.month}';
+  if (long) return '$month ${date.day}, ${date.year}';
+  if (short) return '$month ${date.day}, ${date.year}';
+  return '$month ${date.day}, ${date.year}';
+}
+
+/// "2" becomes "2nd ed.", "2nd" stays "2nd ed.".
+String editionLabel(String raw) {
+  final text = raw.trim();
+  if (text.isEmpty) return '';
+  if (RegExp(r'ed\.?$', caseSensitive: false).hasMatch(text)) {
+    return text.replaceFirst(RegExp(r'ed\.?$', caseSensitive: false), 'ed.');
+  }
+  final match = RegExp(r'^(\d+)').firstMatch(text);
+  if (match != null) {
+    final n = int.tryParse(match.group(1)!) ?? 0;
+    final suffix = switch (n % 100) {
+      11 || 12 || 13 => 'th',
+      _ => switch (n % 10) {
+          1 => 'st',
+          2 => 'nd',
+          3 => 'rd',
+          _ => 'th',
+        },
+      };
+    return '$n$suffix ed.';
+  }
+  return text;
+}
+
+/// A piece of a reference that is or is not italic, so the screen can print the
+/// title of a whole work in italics and the title of an article in roman.
+class RefSpan {
+  const RefSpan(this.text, {this.italic = false});
+  final String text;
+  final bool italic;
+}
+
+class Ref {
+  const Ref(this.spans);
+  final List<RefSpan> spans;
+
+  String get plain => spans.map((s) => s.text).join();
+
+  static Ref of(String text) => Ref([RefSpan(text)]);
+  static Ref italic(String text) => Ref([RefSpan(text, italic: true)]);
+
+  @override
+  String toString() => plain;
+}
+
+/// Builds a reference as a list of spans. Punctuation lives here, in one place,
+/// so a period after an italic title is never inside the italics by accident.
+class _Builder {
+  final List<RefSpan> _spans = [];
+  final List<String> _plain = [];
+
+  void add(String text, {bool italic = false}) {
+    if (text.isEmpty) return;
+    _plain.add(text);
+    _spans.add(RefSpan(text, italic: italic));
+  }
+
+  /// Adds text with a full stop, unless it already ends with terminal
+  /// punctuation - "Routledge." must not become "Routledge..".
+  void addStopped(String text, {bool italic = false}) {
+    if (text.isEmpty) return;
+    final endsStopped = RegExp(r'[.!?]$').hasMatch(text);
+    add(endsStopped ? text : '$text.', italic: italic);
+  }
+
+  void space() => add(' ');
+
+  bool get isEmpty => _plain.isEmpty;
+
+  Ref build() => Ref(List.unmodifiable(_spans));
+
+  @override
+  String toString() => _plain.join();
+}
+
+/// The five styles, in the order the app offers them.
+enum CitationStyle { apa, mla, harvard, chicago, ieee }
+
+const citationStyleNames = <CitationStyle, String>{
+  CitationStyle.apa: 'APA 7',
+  CitationStyle.mla: 'MLA 9',
+  CitationStyle.harvard: 'Harvard',
+  CitationStyle.chicago: 'Chicago',
+  CitationStyle.ieee: 'IEEE',
+};
+
+const citationStyleNotes = <CitationStyle, String>{
+  CitationStyle.apa: 'Author, year, title. In-text (Smith, 2021)',
+  CitationStyle.mla: 'Author, title, container. In-text (Smith 45)',
+  CitationStyle.harvard: 'Author, year, title. In-text (Smith, 2021, p. 45)',
+  CitationStyle.chicago: 'Notes and bibliography. In-text a note number',
+  CitationStyle.ieee: 'Numbered by first citation. In-text [1]',
+};
+
+/// The one-line rule under the chips, in the reader's language. An English
+/// rule printed on an Arabic page is the mixing the store rules forbid, so the
+/// notes are localised rather than left as English.
+const citationStyleNotesAr = <CitationStyle, String>{
+  CitationStyle.apa: 'المؤلف والسنة والعنوان. في المتن (سميث، ٢٠٢١)',
+  CitationStyle.mla: 'المؤلف والعنوان والحاوية. في المتن (سميث ٤٥)',
+  CitationStyle.harvard: 'المؤلف والسنة والعنوان. في المتن (سميث، ٢٠٢١، ص. ٤٥)',
+  CitationStyle.chicago: 'حواشٍ وببليوغرافيا. في المتن رقم الحاشية',
+  CitationStyle.ieee: 'مرقّم بترتيب أول استشهاد. في المتن [١]',
+};
+
+String styleName(CitationStyle s) => citationStyleNames[s]!;
+String styleNote(CitationStyle s, bool arabic) =>
+    (arabic ? citationStyleNotesAr : citationStyleNotes)[s]!;
+
+// ---------------------------------------------------------------------------
+// Names, per style
+// ---------------------------------------------------------------------------
+
+/// APA 7: up to twenty names, "&" before the last one, initials.
+String _apaNames(List<PersonName> names) {
+  if (names.isEmpty) return '';
+  final inverted = names.map((n) => n.inverted()).toList();
+  if (inverted.length == 1) return inverted.first;
+  if (inverted.length == 2) return '${inverted[0]}, & ${inverted[1]}';
+  if (inverted.length <= 20) {
+    final head = inverted.sublist(0, inverted.length - 1).join(', ');
+    return '$head, & ${inverted.last}';
+  }
+  final head = inverted.take(19).join(', ');
+  return '$head, . . . ${inverted.last}';
+}
+
+/// MLA 9: one name inverted; two names joined with "and"; three or more become
+/// the first name plus "et al.".
+String _mlaNames(List<PersonName> names) {
+  if (names.isEmpty) return '';
+  if (names.length == 1) return names.first.invertedFull();
+  if (names.length == 2) {
+    return '${names[0].invertedFull()}, and ${names[1].naturalFull()}';
+  }
+  return '${names.first.invertedFull()}, et al.';
+}
+
+/// Harvard (Cite Them Right): initials, "and" before the last, et al. from four.
+String _harvardNames(List<PersonName> names) {
+  if (names.isEmpty) return '';
+  final inverted = names.map((n) => n.inverted()).toList();
+  if (inverted.length == 1) return inverted.first;
+  if (inverted.length == 2) return '${inverted[0]} and ${inverted[1]}';
+  if (inverted.length == 3) {
+    return '${inverted[0]}, ${inverted[1]} and ${inverted[2]}';
+  }
+  return '${inverted.first} et al.';
+}
+
+/// Chicago 17 bibliography: up to ten names, the first inverted, "and" before
+/// the last; more than ten becomes the first seven plus "et al.".
+String _chicagoNames(List<PersonName> names) {
+  if (names.isEmpty) return '';
+  final first = names.first.invertedFull();
+  if (names.length == 1) return first;
+  final rest = names.sublist(1).map((n) => n.naturalFull()).toList();
+  if (names.length == 2) return '$first, and ${rest.first}';
+  if (names.length <= 10) {
+    return '$first, ${rest.sublist(0, rest.length - 1).join(', ')}, and ${rest.last}';
+  }
+  final head = rest.take(6).join(', ');
+  return '$first, $head, et al.';
+}
+
+/// IEEE: initials then family, "and" before the last, et al. from three.
+String _ieeeNames(List<PersonName> names) {
+  if (names.isEmpty) return '';
+  final natural = names.map((n) => n.natural()).toList();
+  if (natural.length == 1) return natural.first;
+  if (natural.length == 2) return '${natural[0]} and ${natural[1]}';
+  return '${natural.first} et al.';
+}
+
+// ---------------------------------------------------------------------------
+// References
+// ---------------------------------------------------------------------------
+
+/// One reference in one style. [number] is the IEEE number, ignored elsewhere.
+Ref referenceText(CitationSource s, CitationStyle style, {int number = 1}) {
+  switch (style) {
+    case CitationStyle.apa:
+      return _apa(s);
+    case CitationStyle.mla:
+      return _mla(s);
+    case CitationStyle.harvard:
+      return _harvard(s);
+    case CitationStyle.chicago:
+      return _chicagoBibliography(s);
+    case CitationStyle.ieee:
+      return _ieee(s, number);
+  }
+}
+
+Ref _apa(CitationSource s) {
+  final b = _Builder();
+  // A title is italic when it names a whole work and roman when it names a
+  // part of one: a book and a web page are whole, an article and a chapter
+  // are parts.
+  final italicTitle =
+      s.kind != SourceKind.article && s.kind != SourceKind.chapter;
+  final wholeWork = s.kind == SourceKind.book ||
+      s.kind == SourceKind.report ||
+      s.kind == SourceKind.thesis;
+
+  if (s.hasAuthor) {
+    b.addStopped(_apaNames(s.authors));
+    b.space();
+  } else if (s.title.isNotEmpty) {
+    // No author: the title takes the author's place and the date follows it.
+    b.addStopped(s.title, italic: italicTitle);
+    b.space();
+  }
+  b.add(s.hasYear ? '(${s.year}).' : '(n.d.).');
+  b.space();
+
+  if (s.hasAuthor && s.title.isNotEmpty) {
+    b.add(s.title, italic: italicTitle);
+    // The edition sits inside the title's bracket, before the full stop.
+    if (wholeWork && s.edition.isNotEmpty) {
+      b.add(' (${editionLabel(s.edition)})');
+    }
+    b.add('.');
+    b.space();
+  }
+
+  switch (s.kind) {
+    case SourceKind.article:
+      if (s.container.isNotEmpty) {
+        b.add(s.container, italic: true);
+        final vol = s.volume;
+        final iss = s.issue;
+        if (vol.isNotEmpty) {
+          b.add(', ');
+          b.add(vol, italic: true);
+          if (iss.isNotEmpty) b.add('($iss)');
+        }
+        if (s.pages.isNotEmpty) b.add(', ${s.pages}');
+        b.add('.');
+        b.space();
+      } else if (s.pages.isNotEmpty) {
+        b.add('${s.pages}.');
+        b.space();
+      }
+    case SourceKind.chapter:
+      if (s.editors.isNotEmpty) {
+        b.add('In ${_apaEditors(s.editors)} (Ed.), ');
+      } else {
+        b.add('In ');
+      }
+      b.add(s.container.isEmpty ? '' : s.container, italic: true);
+      if (s.pages.isNotEmpty) b.add(' (pp. ${s.pages})');
+      b.add('.');
+      b.space();
+      if (s.publisher.isNotEmpty) {
+        b.addStopped(s.publisher);
+        b.space();
+      }
+    case SourceKind.web:
+      if (s.container.isNotEmpty) {
+        b.addStopped(s.container);
+        b.space();
+      }
+    case SourceKind.report:
+    case SourceKind.thesis:
+      if (s.kind == SourceKind.thesis && s.publisher.isNotEmpty) {
+        b.add('[Thesis]. ');
+      }
+      if (s.publisher.isNotEmpty) {
+        b.addStopped(s.publisher);
+        b.space();
+      }
+    case SourceKind.book:
+      if (s.publisher.isNotEmpty) {
+        b.addStopped(s.publisher);
+        b.space();
+      }
+  }
+
+  if (s.link.isNotEmpty) {
+    if (s.isWeb && s.accessDate.isNotEmpty) {
+      b.add('Retrieved ${s.accessDate}, from ${s.link}');
+    } else {
+      b.add(s.link);
+    }
+    b.add('.');
+  }
+  return _tidy(b);
+}
+
+String _apaEditors(String raw) {
+  final names = parseNames(raw);
+  if (names.isEmpty) return raw;
+  if (names.length == 1) return names.first.natural();
+  return names.map((n) => n.natural()).join(', ');
+}
+
+Ref _mla(CitationSource s) {
+  final b = _Builder();
+  if (s.hasAuthor) {
+    b.addStopped(_mlaNames(s.authors));
+    b.space();
+  }
+
+  // MLA puts a part of a work in quotation marks and a whole work in italics.
+  // A web page is a part: its title is quoted even though the page stands alone.
+  final quotedTitle = s.kind == SourceKind.article ||
+      s.kind == SourceKind.chapter ||
+      s.kind == SourceKind.web;
+  if (s.title.isNotEmpty) {
+    if (quotedTitle) {
+      // The full stop belongs inside the closing quotation mark.
+      b.add('"${s.title}."');
+    } else {
+      b.addStopped(s.title, italic: true);
+    }
+    b.space();
+  }
+
+  // MLA calls the thing that holds the work its container, and the container is
+  // always italic, whether that is a journal, an edited book or a whole site.
+  switch (s.kind) {
+    case SourceKind.article:
+      if (s.container.isNotEmpty) b.add(s.container, italic: true);
+      if (s.volume.isNotEmpty) b.add(', vol. ${s.volume}');
+      if (s.issue.isNotEmpty) b.add(', no. ${s.issue}');
+      if (s.hasYear) b.add(', ${s.year}');
+      if (s.pages.isNotEmpty) b.add(', pp. ${s.pages}');
+      b.add('.');
+    case SourceKind.chapter:
+      if (s.container.isNotEmpty) b.add(s.container, italic: true);
+      if (s.editors.isNotEmpty) b.add(', edited by ${_fullNames(s.editors)}');
+      if (s.publisher.isNotEmpty) b.add(', ${s.publisher}');
+      if (s.hasYear) b.add(', ${s.year}');
+      if (s.pages.isNotEmpty) b.add(', pp. ${s.pages}');
+      b.add('.');
+    case SourceKind.web:
+      if (s.container.isNotEmpty) b.add(s.container);
+      if (s.hasYear) {
+        // MLA separates the site, the date and the URL with commas.
+        b.add(s.container.isEmpty ? s.year : ', ${s.year}');
+      }
+    case SourceKind.book:
+    case SourceKind.report:
+    case SourceKind.thesis:
+      if (s.edition.isNotEmpty) b.add('${editionLabel(s.edition)} ');
+      if (s.publisher.isNotEmpty) {
+        b.add(s.publisher);
+        if (s.hasYear) {
+          b.add(', ${s.year}.');
+        } else {
+          b.add('.');
+        }
+      } else if (s.hasYear) {
+        b.add('${s.year}.');
+      }
+  }
+
+  if (s.link.isNotEmpty) {
+    b.add(s.isWeb ? ', ${s.link}.' : ' ${s.link}.');
+  }
+  if (s.isWeb && s.accessDate.isNotEmpty) {
+    b.add(' Accessed ${s.accessDate}.');
+  }
+  return _tidy(b);
+}
+
+String _fullNames(String raw) {
+  final names = parseNames(raw);
+  if (names.isEmpty) return raw;
+  if (names.length == 1) return names.first.naturalFull();
+  return names.map((n) => n.naturalFull()).join(', ');
+}
+
+Ref _harvard(CitationSource s) {
+  final b = _Builder();
+  if (s.hasAuthor) {
+    b.add(_harvardNames(s.authors));
+  }
+  final date = s.hasYear ? s.year : 'no date';
+  b.add(s.hasAuthor ? ' ($date)' : '($date)');
+  b.space();
+
+  final quoted = s.kind == SourceKind.article || s.kind == SourceKind.chapter;
+  if (s.title.isNotEmpty) {
+    if (quoted) {
+      b.add("'${s.title}'");
+    } else {
+      b.add(s.title, italic: true);
+    }
+  }
+
+  switch (s.kind) {
+    case SourceKind.article:
+      if (s.container.isNotEmpty) b.add(', ${s.container}', italic: true);
+      if (s.volume.isNotEmpty) {
+        b.add(', ${s.volume}');
+        if (s.issue.isNotEmpty) b.add('(${s.issue})');
+      }
+      if (s.pages.isNotEmpty) b.add(', pp. ${s.pages}');
+      b.add('.');
+    case SourceKind.chapter:
+      if (s.editors.isNotEmpty) b.add(', in ${_fullNames(s.editors)} (ed.) ');
+      if (s.container.isNotEmpty) b.add(s.container, italic: true);
+      if (s.place.isNotEmpty || s.publisher.isNotEmpty) {
+        b.add('. ${s.place}${s.place.isNotEmpty && s.publisher.isNotEmpty ? ': ' : ''}${s.publisher}');
+      }
+      if (s.pages.isNotEmpty) b.add(', pp. ${s.pages}');
+      b.add('.');
+    case SourceKind.book:
+    case SourceKind.report:
+    case SourceKind.thesis:
+      if (s.edition.isNotEmpty) b.add(' ${editionLabel(s.edition)}');
+      if (s.place.isNotEmpty || s.publisher.isNotEmpty) {
+        b.add('. ${s.place}${s.place.isNotEmpty && s.publisher.isNotEmpty ? ': ' : ''}${s.publisher}');
+      }
+      b.add('.');
+    case SourceKind.web:
+      b.add('.');
+  }
+
+  if (s.doi.isNotEmpty) {
+    b.add(' doi: ${s.doi.replaceFirst('https://doi.org/', '')}.');
+  } else if (s.url.isNotEmpty) {
+    b.add(' Available at: ${s.url}');
+    if (s.accessDate.isNotEmpty) {
+      b.add(' (Accessed: ${s.accessDate})');
+    }
+    b.add('.');
+  }
+  return _tidy(b);
+}
+
+Ref _chicagoBibliography(CitationSource s) {
+  final b = _Builder();
+  if (s.hasAuthor) {
+    b.addStopped(_chicagoNames(s.authors));
+    b.space();
+  } else if (s.title.isNotEmpty) {
+    b.addStopped(s.title, italic: s.kind != SourceKind.article);
+    b.space();
+  }
+
+  final quoted = s.kind == SourceKind.article || s.kind == SourceKind.chapter;
+  if (s.title.isNotEmpty && s.hasAuthor) {
+    if (quoted) {
+      b.add('"${s.title}."');
+    } else {
+      b.addStopped(s.title, italic: true);
+    }
+    b.space();
+  }
+
+  final year = s.hasYear ? s.year : 'n.d.';
+  switch (s.kind) {
+    case SourceKind.article:
+      if (s.container.isNotEmpty) b.add(s.container, italic: true);
+      if (s.volume.isNotEmpty) b.add(' ${s.volume}');
+      if (s.issue.isNotEmpty) b.add(', no. ${s.issue}');
+      b.add(' ($year)');
+      if (s.pages.isNotEmpty) b.add(': ${s.pages}');
+      b.add('.');
+    case SourceKind.chapter:
+      if (s.container.isNotEmpty) b.add('In ', italic: false);
+      b.add(s.container, italic: true);
+      if (s.editors.isNotEmpty) b.add(', edited by ${_fullNames(s.editors)}');
+      if (s.pages.isNotEmpty) b.add(', ${s.pages}');
+      b.add('.');
+      if (s.place.isNotEmpty || s.publisher.isNotEmpty) {
+        b.add(' ${s.place}${s.place.isNotEmpty && s.publisher.isNotEmpty ? ': ' : ''}${s.publisher},');
+      }
+      b.add(' $year.');
+    case SourceKind.book:
+    case SourceKind.report:
+    case SourceKind.thesis:
+      if (s.edition.isNotEmpty) b.add(' ${editionLabel(s.edition)}');
+      if (s.place.isNotEmpty || s.publisher.isNotEmpty) {
+        b.add('${s.place}${s.place.isNotEmpty && s.publisher.isNotEmpty ? ': ' : ''}${s.publisher},');
+      }
+      b.add(' $year.');
+    case SourceKind.web:
+      if (s.container.isNotEmpty) b.add(s.container);
+      b.add('.');
+      if (s.accessDate.isNotEmpty) b.add(' Accessed ${s.accessDate}.');
+  }
+
+  if (s.link.isNotEmpty) b.add(' ${s.link}.');
+  return _tidy(b);
+}
+
+/// The full first note for Chicago's notes form, which is what a Chicago user
+/// actually pastes into the page rather than into the list at the end.
+Ref chicagoNote(CitationSource s, {int number = 1, String page = ''}) {
+  final b = _Builder();
+  b.add('$number. ');
+  if (s.hasAuthor) {
+    b.add(s.authors.first.naturalFull());
+    if (s.authors.length > 1) b.add(' et al.');
+  }
+  if (s.title.isNotEmpty) {
+    if (s.hasAuthor) b.add(', ');
+    b.add(s.title, italic: s.kind != SourceKind.article);
+  }
+  final year = s.hasYear ? s.year : 'n.d.';
+  if (s.place.isNotEmpty || s.publisher.isNotEmpty) {
+    b.add(' (${s.place}${s.place.isNotEmpty && s.publisher.isNotEmpty ? ': ' : ''}${s.publisher}, $year)');
+  } else {
+    b.add(' ($year)');
+  }
+  if (page.isNotEmpty) b.add(', $page');
+  b.add('.');
+  if (s.link.isNotEmpty) b.add(' ${s.link}.');
+  return _tidy(b);
+}
+
+Ref _ieee(CitationSource s, int number) {
+  final b = _Builder();
+  b.add('[$number] ');
+  if (s.hasAuthor) {
+    b.add('${_ieeeNames(s.authors)}, ');
+  }
+  final quoted = s.kind == SourceKind.article || s.kind == SourceKind.chapter;
+  if (s.title.isNotEmpty) {
+    if (quoted) {
+      b.add('"${s.title},"');
+    } else {
+      b.add(s.title, italic: true);
+      // IEEE closes a book title with a comma only when the edition follows.
+      b.add(s.edition.isNotEmpty ? ',' : '.');
+    }
+    b.space();
+  }
+  final year = s.hasYear ? s.year : 'n.d.';
+  switch (s.kind) {
+    case SourceKind.article:
+      if (s.container.isNotEmpty) b.add('${s.container}, ');
+      if (s.volume.isNotEmpty) b.add('vol. ${s.volume}, ');
+      if (s.issue.isNotEmpty) b.add('no. ${s.issue}, ');
+      if (s.pages.isNotEmpty) b.add('pp. ${s.pages}, ');
+      b.add('$year.');
+    case SourceKind.chapter:
+      if (s.container.isNotEmpty) b.add('in ${s.container}, ');
+      if (s.editors.isNotEmpty) b.add('${_ieeeEditors(s.editors)}, Ed. ');
+      if (s.place.isNotEmpty) b.add('${s.place}: ');
+      if (s.publisher.isNotEmpty) b.add('${s.publisher}, ');
+      b.add(year);
+      if (s.pages.isNotEmpty) b.add(', pp. ${s.pages}');
+      b.add('.');
+    case SourceKind.book:
+    case SourceKind.report:
+    case SourceKind.thesis:
+      if (s.edition.isNotEmpty) b.add('${editionLabel(s.edition)} ');
+      if (s.place.isNotEmpty) b.add('${s.place}: ');
+      if (s.publisher.isNotEmpty) b.add('${s.publisher}, ');
+      b.add('$year.');
+    case SourceKind.web:
+      if (s.container.isNotEmpty) b.add('${s.container}. ');
+      if (s.accessDate.isNotEmpty) b.add('Accessed: ${s.accessDate}. ');
+      b.add('[Online].');
+  }
+
+  if (s.doi.isNotEmpty) {
+    b.add(' doi: ${s.doi.replaceFirst('https://doi.org/', '')}.');
+  } else if (s.url.isNotEmpty) {
+    b.add(' Available: ${s.url}');
+  }
+  return _tidy(b);
+}
+
+String _ieeeEditors(String raw) {
+  final names = parseNames(raw);
+  if (names.isEmpty) return raw;
+  return names.map((n) => n.natural()).join(', ');
+}
+
+/// Collapses the double spaces a dropped field can leave and trims the ends,
+/// then rebuilds the spans so the text and the italics still line up.
+Ref _tidy(_Builder b) {
+  final spans = <RefSpan>[];
+  for (final span in b.build().spans) {
+    var text = span.text.replaceAll(RegExp(r' {2,}'), ' ');
+    if (spans.isEmpty) text = text.replaceFirst(RegExp(r'^ '), '');
+    if (text.isEmpty) continue;
+    spans.add(RefSpan(text, italic: span.italic));
+  }
+  if (spans.isEmpty) return const Ref([RefSpan('')]);
+  final last = spans.removeLast();
+  final trimmed = last.text.replaceFirst(RegExp(r'\s+$'), '');
+  spans.add(RefSpan(trimmed, italic: last.italic));
+  // A span that ends in a space and is followed by a stopped span would print
+  // " ." - move the punctuation instead.
+  final out = <RefSpan>[];
+  for (var i = 0; i < spans.length; i++) {
+    var text = spans[i].text;
+    if (i > 0 && RegExp(r'^[.,;:]').hasMatch(text)) {
+      final prev = out.removeLast();
+      out.add(RefSpan(prev.text.replaceFirst(RegExp(r' $'), ''), italic: prev.italic));
+    }
+    out.add(RefSpan(text, italic: spans[i].italic));
+  }
+  return Ref(List.unmodifiable(out));
+}
+
+// ---------------------------------------------------------------------------
+// In-text citations
+// ---------------------------------------------------------------------------
+
+/// How a source is pointed at inside the sentence. Every style has two forms -
+/// parenthetical and narrative - and the app offers both because a student
+/// switches between them mid-paragraph.
+Ref inTextCitation(
+  CitationSource s,
+  CitationStyle style, {
+  bool narrative = false,
+  String page = '',
+  int number = 1,
+}) {
+  final year = s.hasYear ? s.year : 'n.d.';
+  final family = s.hasAuthor ? s.authors.first.family : s.title;
+  final twoNames = s.authors.length == 2;
+  final threePlus = s.authors.length >= 3;
+  final pagePart = page.trim().isEmpty ? '' : normalisePages(page.trim());
+
+  switch (style) {
+    case CitationStyle.apa:
+      final who = !s.hasAuthor
+          ? family
+          : twoNames
+              ? '${s.authors[0].family} & ${s.authors[1].family}'
+              : threePlus
+                  ? '${s.authors.first.family} et al.'
+                  : s.authors.first.family;
+      final pages = pagePart.isEmpty ? '' : ', p. $pagePart';
+      if (narrative) {
+        final name = !s.hasAuthor
+            ? family
+            : twoNames
+                ? '${s.authors[0].family} and ${s.authors[1].family}'
+                : threePlus
+                    ? '${s.authors.first.family} et al.'
+                    : s.authors.first.family;
+        return Ref.of('$name ($year$pages)');
+      }
+      return Ref.of('($who, $year$pages)');
+    case CitationStyle.mla:
+      final who = !s.hasAuthor
+          ? family
+          : twoNames
+              ? '${s.authors[0].family} and ${s.authors[1].family}'
+              : threePlus
+                  ? '${s.authors.first.family} et al.'
+                  : s.authors.first.family;
+      if (narrative) {
+        return Ref.of(pagePart.isEmpty ? who : '$who ($pagePart)');
+      }
+      return Ref.of(pagePart.isEmpty ? '($who)' : '($who $pagePart)');
+    case CitationStyle.harvard:
+      final who = !s.hasAuthor
+          ? family
+          : twoNames
+              ? '${s.authors[0].family} and ${s.authors[1].family}'
+              : threePlus
+                  ? '${s.authors.first.family} et al.'
+                  : s.authors.first.family;
+      final pages = pagePart.isEmpty ? '' : ', p. $pagePart';
+      if (narrative) {
+        final name = !s.hasAuthor
+            ? family
+            : twoNames
+                ? '${s.authors[0].family} and ${s.authors[1].family}'
+                : threePlus
+                    ? '${s.authors.first.family} et al.'
+                    : s.authors.first.family;
+        return Ref.of('$name ($year$pages)');
+      }
+      return Ref.of('($who, $year$pages)');
+    case CitationStyle.chicago:
+      // Chicago points at a note, not at a bracket: the number is the citation
+      // and the note carries the details.
+      return Ref.of('[$number]');
+    case CitationStyle.ieee:
+      return Ref.of('[$number]');
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The list
+// ---------------------------------------------------------------------------
+
+/// The order a bibliography is printed in. APA, MLA, Harvard and Chicago order
+/// by the first author's family name and then by year; IEEE keeps the order the
+/// sources were first cited, which for this app is the order they were added.
+List<int> bibliographyOrder(List<CitationSource> sources, CitationStyle style) {
+  final indexes = List<int>.generate(sources.length, (i) => i);
+  if (style == CitationStyle.ieee) return indexes;
+  indexes.sort((a, b) {
+    final sa = sources[a];
+    final sb = sources[b];
+    final ka = sa.hasAuthor ? sa.authors.first.sortKey() : sa.title.toLowerCase();
+    final kb = sb.hasAuthor ? sb.authors.first.sortKey() : sb.title.toLowerCase();
+    final byName = ka.compareTo(kb);
+    if (byName != 0) return byName;
+    final ya = int.tryParse(sa.year) ?? 0;
+    final yb = int.tryParse(sb.year) ?? 0;
+    if (ya != yb) return ya.compareTo(yb);
+    return sa.title.toLowerCase().compareTo(sb.title.toLowerCase());
+  });
+  return indexes;
+}
+
+/// The whole list, as one string ready to paste. IEEE numbers its entries; the
+/// other styles leave the number off.
+String bibliographyText(List<CitationSource> sources, CitationStyle style) {
+  final order = bibliographyOrder(sources, style);
+  final lines = <String>[];
+  for (var i = 0; i < order.length; i++) {
+    final source = sources[order[i]];
+    lines.add(
+      referenceText(source, style, number: i + 1).plain,
+    );
+  }
+  return lines.join('\n\n');
+}
+
+/// What a reference is missing, in the words the app shows. A formatter that
+/// stays quiet about a missing year produces a wrong reference silently; this
+/// list is what turns the silence into a line on the screen.
+class CitationWarning {
+  const CitationWarning(this.field, this.en, this.ar);
+  final String field;
+  final String en;
+  final String ar;
+  String text(bool arabic) => arabic ? ar : en;
+}
+
+List<CitationWarning> citationWarnings(CitationSource s) {
+  final out = <CitationWarning>[];
+  if (!s.hasAuthor) {
+    out.add(const CitationWarning(
+      'author',
+      'No author: the title takes the author position.',
+      'بلا مؤلف: ينتقل العنوان إلى موضع المؤلف.',
+    ));
+  }
+  if (!s.hasYear) {
+    out.add(const CitationWarning(
+      'year',
+      'No year: printed as n.d. rather than guessed.',
+      'بلا سنة: تُطبع n.d. بدل التخمين.',
+    ));
+  }
+  if (s.kind == SourceKind.article && s.container.isEmpty) {
+    out.add(const CitationWarning(
+      'journal',
+      'A journal article needs the journal name.',
+      'المقال يحتاج اسم الدورية.',
+    ));
+  }
+  if (s.kind == SourceKind.chapter && s.container.isEmpty) {
+    out.add(const CitationWarning(
+      'journal',
+      'A chapter needs the book title it sits in.',
+      'الفصل يحتاج عنوان الكتاب الذي يضمه.',
+    ));
+  }
+  if (s.kind == SourceKind.web && s.url.isEmpty && s.doi.isEmpty) {
+    out.add(const CitationWarning(
+      'url',
+      'A web page needs its URL.',
+      'صفحة الويب تحتاج رابطها.',
+    ));
+  }
+  if (s.kind == SourceKind.article && s.doi.isEmpty && s.url.isEmpty) {
+    out.add(const CitationWarning(
+      'doi',
+      'No DOI or URL: the article cannot be found from the list.',
+      'لا DOI ولا رابط: لا يمكن الوصول إلى المقال من القائمة.',
+    ));
+  }
+  if (s.url.isNotEmpty && s.doi.isNotEmpty) {
+    out.add(const CitationWarning(
+      'doi',
+      'The DOI replaces the URL.',
+      'الـ DOI يحل محل الرابط.',
+    ));
+  }
+  return out;
+}

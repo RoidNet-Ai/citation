@@ -2,8 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme.dart';
+import '../data/citation.dart';
 import '../data/store.dart';
 import 'figures.dart';
+import 'record_editor.dart';
 import 'seat_class.dart';
 
 /// The one screen an app has and no other does.
@@ -42,10 +44,14 @@ Widget? signatureBlock(AppController c, BuildContext context) {
   }
 }
 
-String _dot(String value) => value.isEmpty ? '' : '$value.';
-
 String _text(Map<String, dynamic> record, String field) =>
     '${record[field] ?? ''}'.trim();
+
+/// Whether a string carries Arabic script. A reference written in Latin
+/// letters has to be laid out left to right even on an Arabic screen: inside a
+/// right-to-left paragraph its closing full stop jumps to the front of the
+/// line, which is a defect the reader sees before they read the citation.
+bool _hasArabic(String value) => RegExp(r'[\u0600-\u06FF]').hasMatch(value);
 
 num _num(Map<String, dynamic> record, String field) {
   final v = record[field];
@@ -860,172 +866,285 @@ class _ReferencePreview extends StatefulWidget {
   State<_ReferencePreview> createState() => _ReferencePreviewState();
 }
 
+/// Citation: the one screen this app is for.
+///
+/// The formatter is the product, so the screen shows its output rather than a
+/// description of it: the reference with its italics in place, the in-text
+/// citation in both forms, and the list it belongs to. The depth - five styles,
+/// six source types, the et al. rules - stays behind one row of chips.
 class _ReferencePreviewState extends State<_ReferencePreview> {
-  int _style = 0;
+  CitationStyle _style = CitationStyle.apa;
+  String? _recordId;
 
-  static const _styles = ['APA 7', 'MLA 9', 'Harvard', 'Chicago', 'IEEE'];
+  List<Map<String, dynamic>> _sources(AppController c) => c.sortedRecords
+      .where((r) => _text(r, 'title').isNotEmpty)
+      .toList();
 
-  String _format(Map<String, dynamic> r, int style) {
-    final author = _text(r, 'author');
-    final title = _text(r, 'title');
-    final year = _text(r, 'year');
-    final publisher = _text(r, 'publisher');
-    final url = _text(r, 'url');
-    final journal = _text(r, 'journal');
-    final pages = _text(r, 'pages');
-    final accessed = _text(r, 'accessed');
-    // A journal article and a web page do not read alike in any style, so the
-    // source type decides where the journal, the pages and the access date sit.
-    final isArticle = journal.isNotEmpty;
-    final isWeb = journal.isEmpty && url.isNotEmpty;
-    switch (style) {
-      case 1: // MLA 9
-        final parts = <String>[
-          if (author.isNotEmpty) '$author.',
-          if (title.isNotEmpty) '"""$title""".',
-          if (publisher.isNotEmpty) '$publisher,',
-          if (year.isNotEmpty) '$year.',
-          if (url.isNotEmpty) '$url.',
-        ];
-        return parts.join(' ');
-      case 3: // Chicago (bibliography form)
-        final parts = <String>[
-          if (author.isNotEmpty) '$author.',
-          _dot(title),
-          if (publisher.isNotEmpty && year.isNotEmpty)
-            '$publisher, $year.'
-          else if (year.isNotEmpty)
-            '$year.',
-          if (url.isNotEmpty) url,
-        ];
-        return parts.join(' ').trim();
-      case 4: // IEEE, numbered in order of appearance
-        final parts = <String>[
-          if (author.isNotEmpty) '$author,',
-          if (title.isNotEmpty) '"$title,"',
-          if (publisher.isNotEmpty) '$publisher,',
-          if (year.isNotEmpty) '$year.',
-          if (url.isNotEmpty) url,
-        ];
-        return parts.join(' ').trim();
-      case 2: // Harvard
-        final parts = <String>[
-          if (author.isNotEmpty) author,
-          if (year.isNotEmpty) '($year)',
-          _dot(title),
-          _dot(publisher),
-          if (url.isNotEmpty) 'Available at: $url',
-        ];
-        return parts.join(' ').trim();
-      default: // APA 7
-        final parts = <String>[
-          if (author.isNotEmpty) author,
-          if (year.isNotEmpty) '($year).',
-          _dot(title),
-          if (isArticle) _dot(journal),
-          if (!isArticle) _dot(publisher),
-          if (pages.isNotEmpty) 'pp. $pages.',
-          if (isWeb) url,
-          if (isWeb && accessed.isNotEmpty) '(Accessed $accessed).',
-        ];
-        return parts.join(' ').trim();
+  Map<String, dynamic>? _current(List<Map<String, dynamic>> sources) {
+    if (sources.isEmpty) return null;
+    final id = _recordId;
+    if (id != null) {
+      for (final r in sources) {
+        if ('${r['id']}' == id) return r;
+      }
     }
+    return sources.first;
+  }
+
+  void _copy(String text, String message) {
+    Clipboard.setData(ClipboardData(text: text));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
     final c = widget.c;
     final arabic = widget.arabic;
-    final p = Palette.of(c.spec, Theme.of(context).brightness);
-    final records = c.sortedRecords
-        .where((r) => _text(r, 'title').isNotEmpty)
-        .toList();
-    if (records.isEmpty) return const SizedBox.shrink();
-    final reference = records.first;
+    final s = c.strings;
+    final theme = Theme.of(context);
+    final p = Palette.of(c.spec, theme.brightness);
+    final sources = _sources(c);
+    final record = _current(sources);
+    if (record == null) {
+      // An empty home is not a first screen. Before this, a new install showed
+      // nothing where the app's whole purpose should be.
+      return _SignatureCard(
+        title: arabic ? 'المرجع كما سيُنسخ' : 'The reference as it will be pasted',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              arabic
+                  ? 'أضف مصدرك الأول: اكتب العنوان والمؤلف والسنة، أو الصق DOI أو ISBN ودع التطبيق يملأ الباقي.'
+                  : 'Add your first source: type the title, author and year, or paste a DOI or an ISBN and let the app fill the rest.',
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const RecordEditorPage()),
+              ),
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(s.t('addFirst')),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final allSources = sources.map(CitationSource.fromRecord).toList();
+    final order = bibliographyOrder(allSources, _style);
+    final currentIndex = sources.indexWhere((r) => r['id'] == record['id']);
+    final number = order.indexOf(currentIndex < 0 ? 0 : currentIndex) + 1;
+    final source = CitationSource.fromRecord(record);
+    final reference = referenceText(source, _style, number: number);
+    final warnings = citationWarnings(source);
+
+    final parenthetical = inTextCitation(
+      source,
+      _style,
+      number: number,
+    ).plain;
+    final narrative = _style == CitationStyle.chicago
+        ? chicagoNote(source, number: number).plain
+        : inTextCitation(source, _style, narrative: true, number: number).plain;
 
     return _SignatureCard(
-      title: arabic
-          ? 'المرجع كما سيُنسخ'
-          : 'The reference as it will be pasted',
-      trailing: Text(
-        _text(reference, 'type').isEmpty ? 'book' : _text(reference, 'type'),
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          color: p.ink.withValues(alpha: 0.6),
-        ),
-      ),
+      title: arabic ? 'المرجع كما سيُنسخ' : 'The reference as it will be pasted',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          // One row of chips carries the whole depth of the app: five styles,
+          // one tap apart, with no menu to open.
+          // All five chips are visible at once. A horizontal scroller hid IEEE
+          // past the edge, which is the one thing this row must never do: the
+          // whole promise of the app is that the fifth style is one tap away.
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Expanded(
-                child: DropdownButtonFormField<int>(
-                  initialValue: _style,
-                  isDense: true,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
-                    ),
+              for (final style in CitationStyle.values)
+                ChoiceChip(
+                  label: Text(styleName(style)),
+                  selected: _style == style,
+                  onSelected: (_) => setState(() => _style = style),
+                  labelStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight:
+                        _style == style ? FontWeight.w800 : FontWeight.w500,
                   ),
-                  items: [
-                    for (var i = 0; i < _styles.length; i++)
-                      DropdownMenuItem(value: i, child: Text(_styles[i])),
-                  ],
-                  onChanged: (v) => setState(() => _style = v ?? 0),
+                  visualDensity: VisualDensity.compact,
                 ),
-              ),
             ],
           ),
+          const SizedBox(height: 6),
+          Text(
+            styleNote(_style, arabic),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: p.ink.withValues(alpha: 0.6),
+            ),
+          ),
+          if (sources.length > 1) ...[
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: '${record['id']}',
+              // Without isExpanded the dropdown lays its selected row out at the
+              // title's full width and overflows the card on a long title.
+              isExpanded: true,
+              isDense: true,
+              decoration: InputDecoration(
+                labelText: s.t('sourceLabel'),
+                border: const OutlineInputBorder(),
+                isDense: true,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              ),
+              items: [
+                for (final r in sources)
+                  DropdownMenuItem(
+                    value: '${r['id']}',
+                    child: Text(
+                      _text(r, 'title'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: (v) => setState(() => _recordId = v),
+            ),
+          ],
           const SizedBox(height: 12),
+          // The reference itself: a hanging indent and real italics, because
+          // that is what the pasted result has to look like.
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
             decoration: BoxDecoration(
               color: p.ink.withValues(alpha: 0.04),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: p.ink.withValues(alpha: 0.08)),
             ),
-            child: Text(
-              _format(reference, _style),
-              style: const TextStyle(fontSize: 14, height: 1.5),
+            child: Padding(
+              padding: EdgeInsets.zero,
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    for (final span in reference.spans)
+                      TextSpan(
+                        text: span.text,
+                        style: TextStyle(
+                          fontStyle:
+                              span.italic ? FontStyle.italic : FontStyle.normal,
+                        ),
+                      ),
+                  ],
+                ),
+                textDirection: _hasArabic(reference.plain)
+                    ? TextDirection.rtl
+                    : TextDirection.ltr,
+                textAlign: _hasArabic(reference.plain)
+                    ? TextAlign.right
+                    : TextAlign.left,
+                style: const TextStyle(fontSize: 14, height: 1.55),
+              ),
             ),
           ),
           const SizedBox(height: 10),
-          Row(
+          // Wrap, not Row: two long labels and their icons do not fit one line
+          // on a 390-point phone, and an overflowing button is a defect a
+          // screenshot shows before a test does.
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
+              FilledButton.icon(
+                onPressed: () => _copy(reference.plain, s.t('copiedReference')),
+                icon: const Icon(Icons.copy, size: 18),
+                label: Text(s.t('copyReference')),
+              ),
               OutlinedButton.icon(
-                onPressed: () {
-                  final all = records.map((r) => _format(r, _style)).toList();
-                  // IEEE numbers references by first citation, so its list keeps
-                  // the record order; every other style sorts alphabetically.
-                  if (_style != 4) {
-                    all.sort(
-                      (a, b) => a.toLowerCase().compareTo(b.toLowerCase()),
-                    );
-                  }
-                  Clipboard.setData(ClipboardData(text: all.join('\n\n')));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        arabic
-                            ? 'نُسخت القائمة كاملة (${all.length})'
-                            : 'Copied the whole list (${all.length})',
+                onPressed: () => _copy(
+                  _style == CitationStyle.chicago ? narrative : parenthetical,
+                  s.t('copiedInText'),
+                ),
+                icon: const Icon(Icons.format_quote, size: 18),
+                label: Text(s.t('copyInText')),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          // Both in-text forms, because a student switches between them
+          // mid-paragraph and the bracket is not always the one they need.
+          _InTextLine(
+            label: _style == CitationStyle.chicago
+                ? s.t('chicagoNoteLabel')
+                : s.t('inTextParenthetical'),
+            value: _style == CitationStyle.chicago ? narrative : parenthetical,
+            arabic: arabic,
+            p: p,
+            onTap: () => _copy(
+              _style == CitationStyle.chicago ? narrative : parenthetical,
+              s.t('copiedInText'),
+            ),
+          ),
+          if (_style != CitationStyle.chicago && _style != CitationStyle.ieee) ...[
+            const SizedBox(height: 6),
+            _InTextLine(
+              label: s.t('inTextNarrative'),
+              value: narrative,
+              arabic: arabic,
+              p: p,
+              onTap: () => _copy(narrative, s.t('copiedInText')),
+            ),
+          ],
+          if (warnings.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            for (final warning in warnings)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(bottom: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      size: 14,
+                      color: p.accent.withValues(alpha: 0.9),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        warning.text(arabic),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: p.ink.withValues(alpha: 0.7),
+                        ),
                       ),
                     ),
-                  );
-                },
-                icon: const Icon(Icons.copy_all, size: 18),
-                label: Text(arabic ? 'انسخ القائمة' : 'Copy list'),
+                  ],
+                ),
+              ),
+          ],
+          const Divider(height: 22),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    final text = bibliographyText(allSources, _style);
+                    _copy(
+                      text,
+                      arabic
+                          ? 'نُسخت القائمة كاملة (${allSources.length})'
+                          : 'Copied the whole list (${allSources.length})',
+                    );
+                  },
+                  icon: const Icon(Icons.copy_all, size: 18),
+                  label: Text(s.t('copyList')),
+                ),
               ),
               const SizedBox(width: 10),
               Text(
-                arabic
-                    ? '${records.length} مصدر'
-                    : '${records.length} ${records.length == 1 ? 'source' : 'sources'}',
+                s.tn('recordsCount', sources.length),
                 style: TextStyle(
                   color: p.ink.withValues(alpha: 0.6),
                   fontSize: 12,
@@ -1034,6 +1153,65 @@ class _ReferencePreviewState extends State<_ReferencePreview> {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One line of the in-text citation: a label, the citation, and a tap to copy.
+class _InTextLine extends StatelessWidget {
+  const _InTextLine({
+    required this.label,
+    required this.value,
+    required this.arabic,
+    required this.p,
+    required this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final bool arabic;
+  final Palette p;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 108,
+              child: Text(
+                label,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: p.ink.withValues(alpha: 0.6),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Text(
+                value,
+                textDirection: _hasArabic(value)
+                    ? TextDirection.rtl
+                    : TextDirection.ltr,
+                textAlign: _hasArabic(value)
+                    ? TextAlign.right
+                    : (arabic ? TextAlign.right : TextAlign.left),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Icon(Icons.copy, size: 13, color: p.ink.withValues(alpha: 0.35)),
+          ],
+        ),
       ),
     );
   }
