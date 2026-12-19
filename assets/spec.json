@@ -727,5 +727,6 @@
    "url": "https://example.org/levels",
    "checked": false
   }
- ]
+ ],
+ "lookup": "citation"
 }
