@@ -379,7 +379,16 @@ class _Builder {
 }
 
 /// The five styles, in the order the app offers them.
-enum CitationStyle { apa, mla, harvard, chicago, ieee }
+enum CitationStyle {
+  apa,
+  mla,
+  harvard,
+  chicago,
+  ieee,
+  ama,
+  vancouver,
+  turabian,
+}
 
 const citationStyleNames = <CitationStyle, String>{
   CitationStyle.apa: 'APA 7',
@@ -387,6 +396,9 @@ const citationStyleNames = <CitationStyle, String>{
   CitationStyle.harvard: 'Harvard',
   CitationStyle.chicago: 'Chicago',
   CitationStyle.ieee: 'IEEE',
+  CitationStyle.ama: 'AMA 11',
+  CitationStyle.vancouver: 'Vancouver',
+  CitationStyle.turabian: 'Turabian',
 };
 
 const citationStyleNotes = <CitationStyle, String>{
@@ -395,6 +407,9 @@ const citationStyleNotes = <CitationStyle, String>{
   CitationStyle.harvard: 'Author, year, title. In-text (Smith, 2021, p. 45)',
   CitationStyle.chicago: 'Notes and bibliography. In-text a note number',
   CitationStyle.ieee: 'Numbered by first citation. In-text [1]',
+  CitationStyle.ama: 'Numbered by first citation. In-text a superscript number',
+  CitationStyle.vancouver: 'Numbered by first citation. In-text (1)',
+  CitationStyle.turabian: 'Author, year, title. In-text (Smith 2021, 45)',
 };
 
 /// The one-line rule under the chips, in the reader's language. An English
@@ -406,6 +421,9 @@ const citationStyleNotesAr = <CitationStyle, String>{
   CitationStyle.harvard: 'المؤلف والسنة والعنوان. في المتن (سميث، ٢٠٢١، ص. ٤٥)',
   CitationStyle.chicago: 'حواشٍ وببليوغرافيا. في المتن رقم الحاشية',
   CitationStyle.ieee: 'مرقّم بترتيب أول استشهاد. في المتن [١]',
+  CitationStyle.ama: 'مرقّم بترتيب أول استشهاد. في المتن رقم مرتفع',
+  CitationStyle.vancouver: 'مرقّم بترتيب أول استشهاد. في المتن (١)',
+  CitationStyle.turabian: 'المؤلف والسنة والعنوان. في المتن (سميث ٢٠٢١، ٤٥)',
 };
 
 String styleName(CitationStyle s) => citationStyleNames[s]!;
@@ -481,6 +499,147 @@ String _ieeeNames(List<PersonName> names) {
 // References
 // ---------------------------------------------------------------------------
 
+/// The words Chicago keeps lowercase in a headline unless they carry the
+/// emphasis: articles, the coordinating conjunctions, and every preposition,
+/// however long. "Off", "via" and "versus" are as lowercase as "of".
+const Set<String> _headlineSmall = {
+  'a', 'an', 'the',
+  'and', 'but', 'for', 'nor', 'or', 'so', 'yet',
+  'about', 'above', 'across', 'after', 'against', 'along', 'amid', 'among',
+  'around', 'as', 'at', 'before', 'behind', 'below', 'beneath', 'beside',
+  'besides', 'between', 'beyond', 'by', 'despite', 'down', 'during', 'except',
+  'from', 'in', 'inside', 'into', 'like', 'near', 'of', 'off', 'on', 'onto',
+  'out', 'outside', 'over', 'past', 'per', 'since', 'than', 'through',
+  'throughout', 'till', 'to', 'toward', 'towards', 'under', 'underneath',
+  'unless', 'unlike', 'until', 'up', 'upon', 'versus', 'via', 'with',
+  'within', 'without',
+};
+
+bool _hasLatin(String w) => RegExp(r'[A-Za-z]').hasMatch(w);
+
+String _lead(String w) => RegExp(r'^[^A-Za-z]*').firstMatch(w)!.group(0)!;
+String _trail(String w) => RegExp(r'[^A-Za-z]*$').firstMatch(w)!.group(0)!;
+String _core(String w) =>
+    w.substring(_lead(w).length, w.length - _trail(w).length);
+
+/// A word that already carries its own capitals - an acronym, a name like
+/// McDonald, a product like iPhone - is left exactly as it was typed. A
+/// capitalising rule that "fixes" HIV into Hiv has broken the reference.
+bool _fixedCaps(String core) {
+  if (core.isEmpty) return false;
+  if (RegExp(r'[A-Z]').hasMatch(core.substring(1))) return true;
+  return core.length > 1 && core == core.toUpperCase();
+}
+
+String _raise(String w) {
+  final core = _core(w);
+  if (core.isEmpty) return w;
+  return '${_lead(w)}${core[0].toUpperCase()}${core.substring(1).toLowerCase()}'
+      '${_trail(w)}';
+}
+
+String _drop(String w) {
+  final core = _core(w);
+  if (core.isEmpty) return w;
+  return '${_lead(w)}${core.toLowerCase()}${_trail(w)}';
+}
+
+/// One part of a hyphenated compound. [edge] is true for the first and last
+/// words of the title, which keep their capital whatever they are.
+String _hyphenPart(String part, {required bool edge, required bool afterBreak}) {
+  if (!_hasLatin(part)) return part;
+  if (_fixedCaps(_core(part))) return part;
+  final core = _core(part).toLowerCase();
+  if (!edge && !afterBreak && _headlineSmall.contains(core)) return _drop(part);
+  return _raise(part);
+}
+
+/// Chicago and Turabian headline style, and AMA's title case for a whole work.
+///
+/// The first and last words are always capitalised, so is the first word after
+/// a colon or a full stop, and the small words above stay down everywhere else.
+/// A hyphenated compound is decided part by part, which is why "Follow-Up" comes
+/// out as "Follow-up": "up" is a preposition. Arabic, numbers and acronyms pass
+/// through untouched.
+String headlineCase(String raw) {
+  final text = raw.trim();
+  if (text.isEmpty) return text;
+  final words = text.split(' ');
+  final out = <String>[];
+  for (var i = 0; i < words.length; i++) {
+    final w = words[i];
+    if (!_hasLatin(w)) {
+      out.add(w);
+      continue;
+    }
+    final edge = i == 0 || i == words.length - 1;
+    final afterBreak =
+        i > 0 && RegExp(r'[:.?!]["\u201D\u2019]?$').hasMatch(words[i - 1]);
+    if (w.contains('-')) {
+      final parts = w.split('-');
+      final rebuilt = <String>[];
+      for (var j = 0; j < parts.length; j++) {
+        // Only the first part of a compound can be the title's first word.
+        // The parts after it are decided by the small-word list alone, which is
+        // why the last word of a title prints "State-of-the-Art" but
+        // "Follow-up": "art" is a noun and "up" is a preposition.
+        rebuilt.add(_hyphenPart(
+          parts[j],
+          edge: edge && j == 0,
+          afterBreak: afterBreak,
+        ));
+      }
+      out.add(rebuilt.join('-'));
+      continue;
+    }
+    if (_fixedCaps(_core(w))) {
+      out.add(w);
+      continue;
+    }
+    if (!edge && !afterBreak && _headlineSmall.contains(_core(w).toLowerCase())) {
+      out.add(_drop(w));
+    } else {
+      out.add(_raise(w));
+    }
+  }
+  return out.join(' ');
+}
+
+/// True when a title is written in title case, which is what an AMA article
+/// title must not be. The check is deliberately generous: a false alarm costs a
+/// glance, a missed one ships a reference the marker will circle.
+bool looksTitleCased(String raw) {
+  final words = raw.trim().split(' ');
+  if (words.length < 2) return false;
+  for (var i = 1; i < words.length; i++) {
+    final core = _core(words[i]);
+    if (core.isEmpty || !_hasLatin(core)) continue;
+    if (_fixedCaps(core)) continue;
+    if (_headlineSmall.contains(core.toLowerCase())) continue;
+    if (RegExp(r'^[A-Z]').hasMatch(core)) return true;
+  }
+  return false;
+}
+
+/// The digits of a number as superscript characters, for AMA's in-text form.
+/// A plain text field cannot carry a raised style, so the characters
+/// themselves are raised and stay raised wherever the sentence is pasted.
+String superscriptNumber(int number) {
+  const map = {
+    '0': '\u2070',
+    '1': '\u00B9',
+    '2': '\u00B2',
+    '3': '\u00B3',
+    '4': '\u2074',
+    '5': '\u2075',
+    '6': '\u2076',
+    '7': '\u2077',
+    '8': '\u2078',
+    '9': '\u2079',
+  };
+  return '$number'.split('').map((c) => map[c] ?? c).join();
+}
+
 /// One reference in one style. [number] is the IEEE number, ignored elsewhere.
 Ref referenceText(CitationSource s, CitationStyle style, {int number = 1}) {
   switch (style) {
@@ -494,6 +653,12 @@ Ref referenceText(CitationSource s, CitationStyle style, {int number = 1}) {
       return _chicagoBibliography(s);
     case CitationStyle.ieee:
       return _ieee(s, number);
+    case CitationStyle.ama:
+      return _ama(s, number);
+    case CitationStyle.vancouver:
+      return _vancouver(s, number);
+    case CitationStyle.turabian:
+      return _turabian(s);
   }
 }
 
@@ -670,6 +835,30 @@ Ref _mla(CitationSource s) {
   return _tidy(b);
 }
 
+/// NLM drops the repeated leading digits of a page range: 284-287 prints as
+/// 284-7, while 331A-333A keeps both ends because the letters are in the way.
+/// Only a range of plain numbers of equal length is shortened.
+String _nlmPages(String raw) {
+  final text = raw.trim();
+  final parts = text.split(RegExp(r'[\u2013\u2014-]'));
+  if (parts.length != 2) return text;
+  final a = parts[0].trim();
+  final b = parts[1].trim();
+  if (a.isEmpty || b.isEmpty) return text;
+  if (!RegExp(r'^\d+$').hasMatch(a) || !RegExp(r'^\d+$').hasMatch(b)) {
+    return text;
+  }
+  if (a.length != b.length || a.length < 2) return text;
+  var shared = 0;
+  while (shared < a.length - 1 && a[shared] == b[shared]) {
+    shared++;
+  }
+  if (shared == 0) return text;
+  final tail = b.substring(shared);
+  if (tail.isEmpty) return text;
+  return '$a\u2013$tail';
+}
+
 String _fullNames(String raw) {
   final names = parseNames(raw);
   if (names.isEmpty) return raw;
@@ -742,16 +931,16 @@ Ref _chicagoBibliography(CitationSource s) {
     b.addStopped(_chicagoNames(s.authors));
     b.space();
   } else if (s.title.isNotEmpty) {
-    b.addStopped(s.title, italic: s.kind != SourceKind.article);
+    b.addStopped(headlineCase(s.title), italic: s.kind != SourceKind.article);
     b.space();
   }
 
   final quoted = s.kind == SourceKind.article || s.kind == SourceKind.chapter;
   if (s.title.isNotEmpty && s.hasAuthor) {
     if (quoted) {
-      b.add('"${s.title}."');
+      b.add('"${headlineCase(s.title)}."');
     } else {
-      b.addStopped(s.title, italic: true);
+      b.addStopped(headlineCase(s.title), italic: true);
     }
     b.space();
   }
@@ -804,7 +993,9 @@ Ref chicagoNote(CitationSource s, {int number = 1, String page = ''}) {
   }
   if (s.title.isNotEmpty) {
     if (s.hasAuthor) b.add(', ');
-    b.add(s.title, italic: s.kind != SourceKind.article);
+    // The note is a title too: if the bibliography entry carries headline case
+    // and the note above it does not, the card contradicts itself.
+    b.add(headlineCase(s.title), italic: s.kind != SourceKind.article);
   }
   final year = s.hasYear ? s.year : 'n.d.';
   if (s.place.isNotEmpty || s.publisher.isNotEmpty) {
@@ -884,7 +1075,13 @@ Ref _tidy(_Builder b) {
   final spans = <RefSpan>[];
   for (final span in b.build().spans) {
     var text = span.text.replaceAll(RegExp(r' {2,}'), ' ');
-    if (spans.isEmpty) text = text.replaceFirst(RegExp(r'^ '), '');
+    if (spans.isEmpty) {
+      text = text.replaceFirst(RegExp(r'^ '), '');
+    } else if (spans.last.text.endsWith(' ') && text.startsWith(' ')) {
+      // Two spans that each end and start with a space meet in the middle and
+      // print as a double space, which a pasted reference would carry along.
+      text = text.replaceFirst(RegExp(r'^ +'), '');
+    }
     if (text.isEmpty) continue;
     spans.add(RefSpan(text, italic: span.italic));
   }
@@ -904,6 +1101,254 @@ Ref _tidy(_Builder b) {
     out.add(RefSpan(text, italic: spans[i].italic));
   }
   return Ref(List.unmodifiable(out));
+}
+
+/// AMA 11: family name then initials, no full stops, comma separated. Six names
+/// are all listed; from seven the first three carry an et al.
+String _amaNames(List<PersonName> names) {
+  if (names.isEmpty) return '';
+  String one(PersonName n) {
+    final i = n.initials().replaceAll('.', '').replaceAll(' ', '');
+    return i.isEmpty ? n.family : '${n.family} $i';
+  }
+
+  if (names.length <= 6) return names.map(one).join(', ');
+  return '${names.take(3).map(one).join(', ')}, et al';
+}
+
+/// Vancouver: the same shape as AMA, but the first six are listed before et al.
+String _vancouverNames(List<PersonName> names) {
+  if (names.isEmpty) return '';
+  String one(PersonName n) {
+    final i = n.initials().replaceAll('.', '').replaceAll(' ', '');
+    return i.isEmpty ? n.family : '${n.family} $i';
+  }
+
+  if (names.length <= 6) return names.map(one).join(', ');
+  return '${names.take(6).map(one).join(', ')}, et al';
+}
+
+/// AMA 11. Numbered in the order of first citation, so the reference itself
+/// carries no number here: the list numbers it.
+///
+/// Article: Author. Title of article. Journal. Year;volume(issue):pages. doi:
+/// Book: Author. Title. Edition. Place: Publisher; Year.
+/// Chapter: Author. Chapter. In: Editor, ed. Book. Place: Publisher; Year:pages.
+Ref _ama(CitationSource s, int number) {
+  final b = _Builder();
+  b.add('$number. ');
+  if (s.hasAuthor) {
+    b.addStopped(_amaNames(s.authors));
+    b.space();
+  } else if (s.title.isNotEmpty) {
+    b.addStopped(s.title);
+    b.space();
+  }
+  final year = s.hasYear ? s.year : 'n.d.';
+  switch (s.kind) {
+    case SourceKind.article:
+      if (s.title.isNotEmpty) {
+        b.addStopped(s.title);
+        b.space();
+      }
+      if (s.container.isNotEmpty) {
+        b.addStopped(s.container, italic: true);
+        b.space();
+      }
+      b.add(year);
+      if (s.volume.isNotEmpty) {
+        b.add(';${s.volume}');
+        if (s.issue.isNotEmpty) b.add('(${s.issue})');
+      }
+      if (s.pages.isNotEmpty) b.add(':${s.pages}');
+      b.add('.');
+    case SourceKind.chapter:
+      if (s.title.isNotEmpty) {
+        b.addStopped(s.title);
+        b.space();
+      }
+      if (s.container.isNotEmpty) {
+        b.add('In: ');
+        if (s.editors.isNotEmpty) {
+          b.add('${_amaNames(parseNames(s.editors))}, ed. ');
+        }
+        b.addStopped(s.container, italic: true);
+        b.space();
+      }
+      if (s.place.isNotEmpty || s.publisher.isNotEmpty) {
+        b.add('${s.place}${s.place.isNotEmpty && s.publisher.isNotEmpty ? ': ' : ''}${s.publisher}');
+      }
+      b.add('; $year');
+      if (s.pages.isNotEmpty) b.add(':${s.pages}');
+      b.add('.');
+    case SourceKind.book:
+    case SourceKind.report:
+    case SourceKind.thesis:
+      if (s.title.isNotEmpty) {
+        // AMA capitalises the title of a whole work and leaves an article title
+        // in sentence case. That split is what a student misses.
+        b.addStopped(headlineCase(s.title), italic: true);
+        b.space();
+      }
+      if (s.edition.isNotEmpty) b.add('${editionLabel(s.edition)} ');
+      if (s.place.isNotEmpty || s.publisher.isNotEmpty) {
+        b.add('${s.place}${s.place.isNotEmpty && s.publisher.isNotEmpty ? ': ' : ''}${s.publisher}');
+      }
+      b.add('; $year.');
+    case SourceKind.web:
+      if (s.title.isNotEmpty) {
+        b.addStopped(s.title);
+        b.space();
+      }
+      if (s.container.isNotEmpty) {
+        b.addStopped(s.container);
+        b.space();
+      }
+      if (s.accessDate.isNotEmpty) b.add('Accessed ${s.accessDate}. ');
+      if (s.url.isNotEmpty) b.add(s.url);
+  }
+  if (s.doi.isNotEmpty) {
+    b.add(' doi: ${s.doi.replaceFirst('https://doi.org/', '')}');
+  }
+  return _tidy(b);
+}
+
+/// Vancouver, the ICMJE/NLM form the medical journals ask for.
+///
+/// Article: Author. Title of article. Journal. Year;volume(issue):pages.
+/// Book: Author. Title. Edition. Place: Publisher; Year.
+Ref _vancouver(CitationSource s, int number) {
+  final b = _Builder();
+  b.add('$number. ');
+  if (s.hasAuthor) {
+    b.addStopped(_vancouverNames(s.authors));
+    b.space();
+  } else if (s.title.isNotEmpty) {
+    b.addStopped(s.title);
+    b.space();
+  }
+  final year = s.hasYear ? s.year : 'n.d.';
+  switch (s.kind) {
+    case SourceKind.article:
+      if (s.title.isNotEmpty) {
+        b.addStopped(s.title);
+        b.space();
+      }
+      if (s.container.isNotEmpty) {
+        b.addStopped(s.container, italic: true);
+        b.space();
+      }
+      b.add(year);
+      if (s.volume.isNotEmpty) {
+        b.add(';${s.volume}');
+        if (s.issue.isNotEmpty) b.add('(${s.issue})');
+      }
+      if (s.pages.isNotEmpty) b.add(':${_nlmPages(s.pages)}');
+      b.add('.');
+    case SourceKind.chapter:
+      if (s.title.isNotEmpty) {
+        b.addStopped(s.title);
+        b.space();
+      }
+      if (s.container.isNotEmpty) {
+        b.add('In: ');
+        if (s.editors.isNotEmpty) {
+          b.add('${_vancouverNames(parseNames(s.editors))}, editors. ');
+        }
+        b.addStopped(s.container);
+        b.space();
+      }
+      if (s.place.isNotEmpty || s.publisher.isNotEmpty) {
+        b.add('${s.place}${s.place.isNotEmpty && s.publisher.isNotEmpty ? ': ' : ''}${s.publisher}');
+      }
+      b.add('; $year');
+      if (s.pages.isNotEmpty) b.add(': ${_nlmPages(s.pages)}');
+      b.add('.');
+    case SourceKind.book:
+    case SourceKind.report:
+    case SourceKind.thesis:
+      if (s.title.isNotEmpty) {
+        b.addStopped(s.title);
+        b.space();
+      }
+      if (s.edition.isNotEmpty) b.add('${editionLabel(s.edition)} ');
+      if (s.place.isNotEmpty || s.publisher.isNotEmpty) {
+        b.add('${s.place}${s.place.isNotEmpty && s.publisher.isNotEmpty ? ': ' : ''}${s.publisher}');
+      }
+      b.add('; $year.');
+    case SourceKind.web:
+      if (s.title.isNotEmpty) {
+        b.addStopped(s.title);
+        b.space();
+      }
+      if (s.container.isNotEmpty) {
+        b.addStopped(s.container);
+        b.space();
+      }
+      if (s.accessDate.isNotEmpty) b.add('Accessed ${s.accessDate}. ');
+      if (s.url.isNotEmpty) b.add(s.url);
+  }
+  if (s.doi.isNotEmpty) {
+    b.add(' doi: ${s.doi.replaceFirst('https://doi.org/', '')}');
+  }
+  return _tidy(b);
+}
+
+/// Turabian author-date: the Chicago bibliography with the year moved up behind
+/// the author, which is the whole difference a student has to get right.
+///
+/// Book: Family, Given. Year. Title. Place: Publisher.
+/// Article: Family, Given. Year. "Title." Journal Volume (Issue): pages.
+Ref _turabian(CitationSource s) {
+  final b = _Builder();
+  final year = s.hasYear ? s.year : 'n.d.';
+  if (s.hasAuthor) {
+    b.addStopped(_chicagoNames(s.authors));
+    b.space();
+  } else if (s.title.isNotEmpty) {
+    b.addStopped(s.title, italic: s.kind != SourceKind.article);
+    b.space();
+  }
+  b.add('$year.');
+  b.space();
+  final quoted = s.kind == SourceKind.article || s.kind == SourceKind.chapter;
+  if (s.title.isNotEmpty && s.hasAuthor) {
+    if (quoted) {
+      b.add('"${headlineCase(s.title)}."');
+    } else {
+      b.addStopped(headlineCase(s.title), italic: true);
+    }
+    b.space();
+  }
+  switch (s.kind) {
+    case SourceKind.article:
+      if (s.container.isNotEmpty) b.add(s.container, italic: true);
+      if (s.volume.isNotEmpty) b.add(' ${s.volume}');
+      if (s.issue.isNotEmpty) b.add(' (${s.issue})');
+      if (s.pages.isNotEmpty) b.add(': ${s.pages}');
+      b.add('.');
+    case SourceKind.chapter:
+      if (s.container.isNotEmpty) b.add('In ');
+      b.add(s.container, italic: true);
+      if (s.editors.isNotEmpty) b.add(', edited by ${_fullNames(s.editors)}');
+      if (s.pages.isNotEmpty) b.add(', ${s.pages}');
+      b.add('.');
+      if (s.place.isNotEmpty || s.publisher.isNotEmpty) {
+        b.add(' ${s.place}${s.place.isNotEmpty && s.publisher.isNotEmpty ? ': ' : ''}${s.publisher}.');
+      }
+    case SourceKind.book:
+    case SourceKind.report:
+    case SourceKind.thesis:
+      if (s.edition.isNotEmpty) b.add(' ${editionLabel(s.edition)}');
+      if (s.place.isNotEmpty || s.publisher.isNotEmpty) {
+        b.add(' ${s.place}${s.place.isNotEmpty && s.publisher.isNotEmpty ? ': ' : ''}${s.publisher}.');
+      }
+    case SourceKind.web:
+      if (s.container.isNotEmpty) b.add('${s.container}.');
+      if (s.accessDate.isNotEmpty) b.add(' Accessed ${s.accessDate}.');
+  }
+  if (s.link.isNotEmpty) b.add(' ${s.link}.');
+  return _tidy(b);
 }
 
 // ---------------------------------------------------------------------------
@@ -985,6 +1430,27 @@ Ref inTextCitation(
       return Ref.of('[$number]');
     case CitationStyle.ieee:
       return Ref.of('[$number]');
+    case CitationStyle.ama:
+      // AMA puts a superscript number where the words are, so the reference
+      // rides along with the sentence instead of interrupting it.
+      if (narrative) {
+        return Ref.of('$family${superscriptNumber(number)}');
+      }
+      return Ref.of(superscriptNumber(number));
+    case CitationStyle.vancouver:
+      if (narrative) return Ref.of('$family ($number)');
+      return Ref.of('($number)');
+    case CitationStyle.turabian:
+      final who = !s.hasAuthor
+          ? family
+          : twoNames
+              ? '${s.authors[0].family} and ${s.authors[1].family}'
+              : threePlus
+                  ? '${s.authors.first.family} et al.'
+                  : s.authors.first.family;
+      final pages = pagePart.isEmpty ? '' : ', $pagePart';
+      if (narrative) return Ref.of('$who ($year$pages)');
+      return Ref.of('($who $year$pages)');
   }
 }
 
@@ -997,7 +1463,13 @@ Ref inTextCitation(
 /// sources were first cited, which for this app is the order they were added.
 List<int> bibliographyOrder(List<CitationSource> sources, CitationStyle style) {
   final indexes = List<int>.generate(sources.length, (i) => i);
-  if (style == CitationStyle.ieee) return indexes;
+  // A numbered style keeps the order the sources came in, because the number is
+  // the order of first citation. Sorting them would renumber the essay.
+  if (style == CitationStyle.ieee ||
+      style == CitationStyle.ama ||
+      style == CitationStyle.vancouver) {
+    return indexes;
+  }
   indexes.sort((a, b) {
     final sa = sources[a];
     final sb = sources[b];
@@ -1038,7 +1510,10 @@ class CitationWarning {
   String text(bool arabic) => arabic ? ar : en;
 }
 
-List<CitationWarning> citationWarnings(CitationSource s) {
+List<CitationWarning> citationWarnings(
+  CitationSource s, {
+  CitationStyle? style,
+}) {
   final out = <CitationWarning>[];
   if (!s.hasAuthor) {
     out.add(const CitationWarning(
@@ -1052,6 +1527,18 @@ List<CitationWarning> citationWarnings(CitationSource s) {
       'year',
       'No year: printed as n.d. rather than guessed.',
       'بلا سنة: تُطبع n.d. بدل التخمين.',
+    ));
+  }
+  if (style == CitationStyle.ama &&
+      (s.kind == SourceKind.article || s.kind == SourceKind.chapter) &&
+      looksTitleCased(s.title)) {
+    out.add(const CitationWarning(
+      'titlecase',
+      'AMA prints an article title in sentence case: a capital on the first '
+          'word and on proper nouns only, and none after the colon. Check this '
+          'title.',
+      'AMA تطبع عنوان المقال بحروف صغيرة: حرف كبير في أول كلمة وفي أسماء '
+          'الأعلام فقط، ولا حرف كبير بعد النقطتين. راجع هذا العنوان.',
     ));
   }
   if (s.kind == SourceKind.article && s.container.isEmpty) {

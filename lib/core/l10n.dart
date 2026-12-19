@@ -228,6 +228,10 @@ const Map<String, Map<String, String>> baseStrings = {
     'inTextParenthetical': 'In brackets',
     'inTextNarrative': 'In the sentence',
     'chicagoNoteLabel': 'The note',
+    // AMA's in-text form is a raised number, so the label must not say
+    // "in brackets": a student reading it would put the number in the wrong
+    // place and never know why the mark came back.
+    'inTextRaised': 'In the text, raised',
     'inLibrary': 'Open the library',
     'yourRecords': 'Your records',
     'homeThisWeek': 'This week',
@@ -390,6 +394,7 @@ const Map<String, Map<String, String>> baseStrings = {
     'inTextParenthetical': 'بين قوسين',
     'inTextNarrative': 'داخل الجملة',
     'chicagoNoteLabel': 'الحاشية',
+    'inTextRaised': 'في المتن، رقم مرتفع',
     'inLibrary': 'افتح المكتبة',
     'yourRecords': 'سجلاتك',
     'homeThisWeek': 'هذا الأسبوع',

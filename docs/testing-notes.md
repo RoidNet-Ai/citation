@@ -20,6 +20,29 @@ from a 60-second hang to three consecutive passes in about a second. So the
 trigger is the second asset load in one isolate, not the size of the asset or the
 test itself.
 
-Run the files individually, or in small groups. A whole-directory hang is this
-flake, not a regression. If it ever shows up in CI, try `--concurrency=1` and a
-fixed asset order before looking at the app.
+### Corrected on 20 December: the trigger is 50 KB, not the second load
+
+The paragraph above is wrong about the cause, and it cost an hour, so it stays
+here struck through by this one. Measured:
+
+- `rootBundle.loadString` keeps the work in this isolate for anything under
+  50 KB and hands anything larger to `compute`, which starts an isolate. The
+  threshold is in the Flutter SDK itself, `services/asset_bundle.dart`, with the
+  comment "50 KB of data should take 2-3 ms to parse on a Moto G4".
+- An isolate started from `compute` never reports back under `flutter_test`, so
+  the load future never completes and the test dies with "did not complete".
+- It is deterministic, not a flake, once the asset is over the line:
+  `assets/content.json` at 49,250 bytes loaded in under a second; the same file
+  at 58,923 bytes - the library growing from 44 entries to 50 - hung every time,
+  three runs out of three, at the `loadString` await and nowhere else.
+- It is not the second load, and it is not the test: one `loadString` call on its
+  own, in a widget test that does nothing else, hung on the larger file.
+
+The fix is in `AppController._readJson`: read the bytes with `rootBundle.load`
+and decode them with `utf8.decode` in this isolate. That takes the size of the
+library back to being a content decision. With it, `app_test` boots and taps all
+eight styles in 18 seconds.
+
+A whole-directory run still prints its files one at a time, so run them one at a
+time; a hang on a test that never reaches its first `expect` is worth checking
+against the asset sizes before anything else.

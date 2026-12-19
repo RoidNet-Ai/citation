@@ -311,7 +311,7 @@ void main() {
       );
       expect(
         referenceText(s, CitationStyle.chicago).plain,
-        'Smith, John. Memory and the classroom. London: Routledge, 2021.',
+        'Smith, John. Memory and the Classroom. London: Routledge, 2021.',
       );
     });
 
@@ -328,7 +328,7 @@ void main() {
       );
       expect(
         referenceText(s, CitationStyle.chicago).plain,
-        'Smith, John. "Retrieval practice." Journal of Learning 12, no. 3 (2023): '
+        'Smith, John. "Retrieval Practice." Journal of Learning 12, no. 3 (2023): '
         '45\u201352.',
       );
     });
@@ -343,7 +343,7 @@ void main() {
       );
       expect(
         chicagoNote(s, number: 1, page: '45').plain,
-        '1. John Smith, Memory and the classroom (London: Routledge, 2021), 45.',
+        '1. John Smith, Memory and the Classroom (London: Routledge, 2021), 45.',
       );
     });
 
@@ -392,6 +392,342 @@ void main() {
     });
   });
 
+  group('AMA 11', () {
+    test('a book: initials with no full stops, place, publisher, year', () {
+      final s = _source(
+        author: 'Smith, John',
+        title: 'Memory and the classroom',
+        year: '2021',
+        place: 'London',
+        publisher: 'Routledge',
+      );
+      expect(
+        referenceText(s, CitationStyle.ama, number: 1).plain,
+        '1. Smith J. Memory and the Classroom. London: Routledge; 2021.',
+      );
+    });
+
+    test('an article: year, volume, issue and pages run together, then the DOI',
+        () {
+      final s = _source(
+        author: 'Smith, John',
+        title: 'Retrieval practice in the classroom',
+        year: '2023',
+        type: 'article',
+        journal: 'Journal of Learning',
+        volume: '12',
+        issue: '3',
+        pages: '45-52',
+        doi: '10.1002/abc',
+      );
+      expect(
+        referenceText(s, CitationStyle.ama, number: 2).plain,
+        '2. Smith J. Retrieval practice in the classroom. Journal of Learning. '
+        '2023;12(3):45\u201352. doi: 10.1002/abc',
+      );
+    });
+
+    test('seven authors list the first three, then et al', () {
+      final s = _source(
+        author: 'One, A.; Two, B.; Three, C.; Four, D.; Five, E.; Six, F.; '
+            'Seven, G.',
+        title: 'A long study',
+        year: '2020',
+        type: 'article',
+        journal: 'Journal of Learning',
+      );
+      final text = referenceText(s, CitationStyle.ama, number: 3).plain;
+      expect(text, startsWith('3. One A, Two B, Three C, et al. '));
+      expect(text.contains('Four D'), isFalse);
+    });
+
+    test('the journal is the italic part, the article title is not', () {
+      final s = _source(
+        author: 'Smith, John',
+        title: 'Retrieval practice',
+        year: '2023',
+        type: 'article',
+        journal: 'Journal of Learning',
+      );
+      final spans = referenceText(s, CitationStyle.ama).spans;
+      final italic = spans.where((s) => s.italic).map((s) => s.text).join();
+      expect(italic.trim(), 'Journal of Learning.');
+      expect(spans.any((s) => s.italic && s.text.contains('Retrieval')), isFalse);
+    });
+
+    test('the in-text form is a raised number, not a bracket', () {
+      final s = _source(author: 'Smith, John', title: 'Memory', year: '2021');
+      expect(inTextCitation(s, CitationStyle.ama, number: 3).plain, '\u00B3');
+      expect(inTextCitation(s, CitationStyle.ama, number: 12).plain, '\u00B9\u00B2');
+    });
+  });
+
+  group('Vancouver', () {
+    test('an article: the ICMJE shape, initials with no full stops', () {
+      final s = _source(
+        author: 'Halpern, S. D.; Ubel, P. A.; Caplan, A. L.',
+        title: 'Solid organ transplantation in HIV infected patients',
+        year: '2002',
+        type: 'article',
+        journal: 'N Engl J Med',
+        volume: '347',
+        issue: '4',
+        pages: '284-287',
+      );
+      expect(
+        referenceText(s, CitationStyle.vancouver, number: 1).plain,
+        '1. Halpern SD, Ubel PA, Caplan AL. Solid organ transplantation in HIV '
+        'infected patients. N Engl J Med. 2002;347(4):284\u20137.',
+      );
+    });
+
+    test('seven authors list the first six, then et al', () {
+      final s = _source(
+        author: 'One, A.; Two, B.; Three, C.; Four, D.; Five, E.; Six, F.; '
+            'Seven, G.',
+        title: 'A long study',
+        year: '2020',
+        type: 'article',
+        journal: 'N Engl J Med',
+      );
+      final text = referenceText(s, CitationStyle.vancouver, number: 4).plain;
+      expect(
+        text,
+        startsWith('4. One A, Two B, Three C, Four D, Five E, Six F, et al. '),
+      );
+      expect(text.contains('Seven G'), isFalse);
+    });
+
+    test('a page range drops the repeated digits, a lettered one keeps both ends',
+        () {
+      final plain = _source(
+        author: 'Smith, John',
+        title: 'Retrieval practice',
+        year: '2023',
+        type: 'article',
+        journal: 'N Engl J Med',
+        pages: '6015-6026',
+      );
+      expect(
+        referenceText(plain, CitationStyle.vancouver).plain,
+        contains(':6015\u201326.'),
+      );
+      final lettered = _source(
+        author: 'Smith, John',
+        title: 'Retrieval practice',
+        year: '2023',
+        type: 'article',
+        journal: 'N Engl J Med',
+        pages: '331A-333A',
+      );
+      expect(
+        referenceText(lettered, CitationStyle.vancouver).plain,
+        contains(':331A\u2013333A.'),
+      );
+    });
+
+    test('the in-text form is the number in brackets', () {
+      final s = _source(author: 'Smith, John', title: 'Memory', year: '2021');
+      expect(inTextCitation(s, CitationStyle.vancouver, number: 2).plain, '(2)');
+    });
+  });
+
+  group('Turabian', () {
+    test('a book: the year moves up behind the author', () {
+      final s = _source(
+        author: 'Kitamura, Katie',
+        title: 'A Separation',
+        year: '2017',
+        place: 'New York',
+        publisher: 'Riverhead Books',
+      );
+      expect(
+        referenceText(s, CitationStyle.turabian).plain,
+        'Kitamura, Katie. 2017. A Separation. New York: Riverhead Books.',
+      );
+    });
+
+    test('two authors take an and, the second one the right way round', () {
+      final s = _source(
+        author: 'Sassler, Sharon; Miller, Amanda Jayne',
+        title: 'Cohabitation Nation',
+        year: '2017',
+        place: 'Oakland',
+        publisher: 'University of California Press',
+      );
+      expect(
+        referenceText(s, CitationStyle.turabian).plain,
+        'Sassler, Sharon, and Amanda Jayne Miller. 2017. Cohabitation Nation. '
+        'Oakland: University of California Press.',
+      );
+    });
+
+    test('a chapter is quoted, its book italic, its editors named', () {
+      final s = _source(
+        author: 'Rowlandson, Mary',
+        title: 'The Narrative of My Captivity',
+        year: '2016',
+        type: 'chapter',
+        journal: 'The Making of the American Essay',
+        editors: "John D'Agata",
+        pages: '19-56',
+        place: 'Minneapolis',
+        publisher: 'Graywolf Press',
+      );
+      expect(
+        referenceText(s, CitationStyle.turabian).plain,
+        'Rowlandson, Mary. 2016. "The Narrative of My Captivity." In The Making '
+        "of the American Essay, edited by John D'Agata, 19\u201356. Minneapolis: "
+        'Graywolf Press.',
+      );
+    });
+
+    test('an article prints volume and issue after the journal', () {
+      final s = _source(
+        author: 'Smith, John',
+        title: 'Retrieval practice',
+        year: '2023',
+        type: 'article',
+        journal: 'Journal of Learning',
+        volume: '12',
+        issue: '3',
+        pages: '45-52',
+      );
+      expect(
+        referenceText(s, CitationStyle.turabian).plain,
+        'Smith, John. 2023. "Retrieval Practice." Journal of Learning 12 (3): '
+        '45\u201352.',
+      );
+    });
+
+    test('the in-text form is author, year, page, with no comma after the name',
+        () {
+      final s = _source(
+          author: 'Kitamura, Katie', title: 'A Separation', year: '2017');
+      expect(
+        inTextCitation(s, CitationStyle.turabian, page: '25').plain,
+        '(Kitamura 2017, 25)',
+      );
+      expect(
+        inTextCitation(s, CitationStyle.turabian, page: '25', narrative: true)
+            .plain,
+        'Kitamura (2017, 25)',
+      );
+    });
+  });
+
+  group('the style list says what each one does', () {
+    test('eight styles, each with a name and a note in both languages', () {
+      expect(CitationStyle.values.length, 8);
+      for (final style in CitationStyle.values) {
+        expect(styleName(style).trim(), isNotEmpty);
+        expect(styleNote(style, false).trim(), isNotEmpty);
+        expect(styleNote(style, true).trim(), isNotEmpty);
+      }
+      expect(styleName(CitationStyle.ama), 'AMA 11');
+      expect(styleName(CitationStyle.vancouver), 'Vancouver');
+      expect(styleName(CitationStyle.turabian), 'Turabian');
+    });
+  });
+
+  group('headline case, which Chicago and Turabian ask for', () {
+    test('the small words stay down, the first and last come up', () {
+      expect(
+        headlineCase('the state of the art in the classroom'),
+        'The State of the Art in the Classroom',
+      );
+    });
+
+    test('the word after a colon is capitalised', () {
+      expect(
+        headlineCase('a study of learning: evidence from schools'),
+        'A Study of Learning: Evidence from Schools',
+      );
+    });
+
+    test('a preposition stays down however long it is', () {
+      expect(
+        headlineCase('assessment without levels: a guide for teachers'),
+        'Assessment without Levels: A Guide for Teachers',
+      );
+    });
+
+    test('a hyphenated compound is decided part by part', () {
+      expect(
+        headlineCase('self-report and follow-up'),
+        'Self-Report and Follow-up',
+      );
+    });
+
+    test('an acronym and a name with its own capitals are left alone', () {
+      expect(
+        headlineCase('HIV and AIDS in the classroom'),
+        'HIV and AIDS in the Classroom',
+      );
+      expect(
+        headlineCase('McDonald and the iPhone study'),
+        'McDonald and the iPhone Study',
+      );
+    });
+
+    test('Arabic and numbers pass through untouched', () {
+      expect(headlineCase('المراجع في البحث'), 'المراجع في البحث');
+      expect(headlineCase('3 ways to cite'), '3 Ways to Cite');
+    });
+  });
+
+  group('AMA prints an article title in sentence case', () {
+    test('a title-case article title is flagged, in both languages', () {
+      final s = _source(
+        author: 'Smith, John',
+        title: 'Retrieval Practice in the Classroom',
+        year: '2023',
+        type: 'article',
+        journal: 'Journal of Learning',
+      );
+      final warnings = citationWarnings(s, style: CitationStyle.ama);
+      expect(warnings.any((w) => w.field == 'titlecase'), isTrue);
+      expect(
+        warnings.firstWhere((w) => w.field == 'titlecase').text(false),
+        contains('sentence case'),
+      );
+      expect(
+        warnings.firstWhere((w) => w.field == 'titlecase').text(true),
+        contains('بحروف صغيرة'),
+      );
+    });
+
+    test('a sentence-case article title is not flagged', () {
+      final s = _source(
+        author: 'Smith, John',
+        title: 'Retrieval practice in the classroom',
+        year: '2023',
+        type: 'article',
+        journal: 'Journal of Learning',
+      );
+      expect(
+        citationWarnings(s, style: CitationStyle.ama)
+            .any((w) => w.field == 'titlecase'),
+        isFalse,
+      );
+    });
+
+    test('another style never shows the AMA flag', () {
+      final s = _source(
+        author: 'Smith, John',
+        title: 'Retrieval Practice in the Classroom',
+        year: '2023',
+        type: 'article',
+        journal: 'Journal of Learning',
+      );
+      expect(
+        citationWarnings(s, style: CitationStyle.apa)
+            .any((w) => w.field == 'titlecase'),
+        isFalse,
+      );
+    });
+  });
+
   group('the list', () {
     final sources = [
       _source(author: 'Idris, S.', title: 'Retrieval practice', year: '2023', type: 'article', journal: 'Journal of Learning'),
@@ -406,8 +742,28 @@ void main() {
       expect(order, [3, 0, 2, 1]);
     });
 
-    test('IEEE keeps the order the sources were added', () {
+    test('a numbered style keeps the order the sources were added', () {
       expect(bibliographyOrder(sources, CitationStyle.ieee), [0, 1, 2, 3]);
+      expect(bibliographyOrder(sources, CitationStyle.ama), [0, 1, 2, 3]);
+      expect(bibliographyOrder(sources, CitationStyle.vancouver), [0, 1, 2, 3]);
+    });
+
+    test('AMA and Vancouver number their list, Turabian does not', () {
+      final ama = bibliographyText(sources, CitationStyle.ama).split('\n\n');
+      expect(ama.first, startsWith('1. '));
+      expect(ama.last, startsWith('4. '));
+      final van =
+          bibliographyText(sources, CitationStyle.vancouver).split('\n\n');
+      expect(van.first, startsWith('1. '));
+      final tur = bibliographyText(sources, CitationStyle.turabian);
+      // Turabian's year is not a list number, so no entry opens with one.
+      for (final entry in tur.split('\n\n')) {
+        expect(entry, isNot(matches(RegExp(r'^\d+\. '))));
+      }
+      expect(
+        tur.split('\n\n').first,
+        startsWith('Assessment without levels. 2019.'),
+      );
     });
 
     test('the pasted list is one block per entry, numbered only for IEEE', () {

@@ -174,14 +174,28 @@ class AppController extends ChangeNotifier {
   bool examplesActive = false;
   Map<String, bool> taskState = {};
 
+  /// Reads a bundled JSON file and decodes it here, in this isolate.
+  ///
+  /// `rootBundle.loadString` hands anything over 50 KB to `compute`, which
+  /// starts an isolate. In a widget test that isolate never reports back, so
+  /// the app hangs on its own content the moment content.json crosses 50 KB -
+  /// which it did when the library grew to fifty entries. Decoding the bytes
+  /// ourselves keeps the size of the library a content decision.
+  static Future<Map<String, dynamic>> _readJson(String path) async {
+    final data = await rootBundle.load(path);
+    final text = utf8.decode(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+    );
+    return (jsonDecode(text) as Map).cast<String, dynamic>();
+  }
+
   static Future<AppController> load() async {
-    final specJson = jsonDecode(await rootBundle.loadString('assets/spec.json'));
-    final contentJson =
-        jsonDecode(await rootBundle.loadString('assets/content.json'));
+    final specJson = await _readJson('assets/spec.json');
+    final contentJson = await _readJson('assets/content.json');
     final prefs = await SharedPreferences.getInstance();
     final controller = AppController._(
-      AppSpec.fromJson((specJson as Map).cast<String, dynamic>()),
-      ContentPack.fromJson((contentJson as Map).cast<String, dynamic>()),
+      AppSpec.fromJson(specJson),
+      ContentPack.fromJson(contentJson),
       prefs,
     );
     controller.language = prefs.getString('language') ?? 'system';
