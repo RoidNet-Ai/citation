@@ -2,10 +2,10 @@
   "chapters": [
     {
       "id": "styles",
-      "titleEn": "The five styles people actually ask for",
-      "titleAr": "الأنماط الخمسة التي تُطلب فعلاً",
-      "subtitleEn": "Same source, five orders, one rule: follow the one your course names",
-      "subtitleAr": "المصدر نفسه بخمسة ترتيبات، والقاعدة واحدة: اتبع ما يسميه مقررك",
+      "titleEn": "The styles people actually ask for",
+      "titleAr": "الأنماط التي تُطلب فعلاً",
+      "subtitleEn": "Same source, eight orders, one rule: follow the one your course names",
+      "subtitleAr": "المصدر نفسه بثمانية ترتيبات، والقاعدة واحدة: اتبع ما يسميه مقررك",
       "items": [
         {
           "id": "apa",
@@ -79,6 +79,73 @@
               "id": "t1",
               "en": "Number by first citation, then never reorder the list",
               "ar": "رقّم حسب أول استشهاد ثم لا تعد ترتيب القائمة"
+            }
+          ]
+        },
+        {
+          "id": "ama",
+          "titleEn": "AMA 11: numbered, the list medicine sets",
+          "titleAr": "AMA 11: مرقّم، القائمة التي يطلبها الطب",
+          "bodyEn": "AMA numbers the list in the order the sources are first cited, and in the text it puts a raised number where the words are instead of a bracket, as in Smith showed. Names are the family name and initials with no full stops and no spaces (Smith J), six authors are listed, and from seven the first three carry et al. A journal article reads: Smith J. Title in sentence case. Journal Abbrev. 2023;12(3):45-52. doi: 10.1002/abc. The year leads, the volume and issue follow a semicolon, and no full stop comes after the DOI.",
+          "bodyAr": "يرقّم AMA القائمة بترتيب أول استشهاد، ويضع في المتن رقماً مرتفعاً في موضع الكلام لا بين قوسين، كما أظهر سميث. والاسم اسم العائلة ثم الحروف الأولى دون نقاط ودون فراغات (Smith J)، وتُذكر ستة أسماء، ومن سبعة يُذكر أول ثلاثة ثم «et al». والمقال المحكّم يُقرأ: Smith J. العنوان بحروف صغيرة. اسم الدورية المختصر. ٢٠٢٣؛١٢(٣):٤٥-٥٢. doi: 10.1002/abc. السنة أولاً، ثم المجلد والعدد بعد فاصلة منقوطة، ولا نقطة بعد الـ DOI.",
+          "tasks": [
+            {
+              "id": "t1",
+              "en": "Number the list in the order you first cite, not alphabetically",
+              "ar": "رقّم القائمة بترتيب أول استشهاد لا أبجدياً"
+            },
+            {
+              "id": "t2",
+              "en": "Write the author as family name then initials, with no full stops",
+              "ar": "اكتب المؤلف باسم العائلة ثم الحروف الأولى دون نقاط"
+            },
+            {
+              "id": "t3",
+              "en": "Put a raised number in the text, not a bracket",
+              "ar": "ضع رقماً مرتفعاً في المتن لا بين قوسين"
+            }
+          ]
+        },
+        {
+          "id": "vancouver",
+          "titleEn": "Vancouver: the list medicine and nursing use",
+          "titleAr": "فانكوفر: القائمة التي تستخدمها الطب والتمريض",
+          "bodyEn": "Vancouver is the ICMJE form the medical journals share. It is numbered in the order of first citation, and the number in the text sits in round brackets: (1). Up to six authors are all listed, and from seven the first six are listed then et al. Names are the family name and two initials with no full stops (Halpern SD). A journal article reads: Halpern SD, Ubel PA, Caplan AL. Title. N Engl J Med. 2002;347(4):284-7. The page range drops the repeated digits, 284-7 rather than 284-287, and a DOI or a URL ends the entry with no full stop after it.",
+          "bodyAr": "فانكوفر هي صيغة ICMJE التي تشترك فيها المجلات الطبية. ترقّم بترتيب أول استشهاد، والرقم في المتن بين قوسين هلاليين: (١). وتُذكر الأسماء الستة كلها، ومن سبعة يُذكر أول ستة ثم «et al». والاسم اسم العائلة ثم حرفان أولان دون نقاط (Halpern SD). والمقال المحكّم يُقرأ: Halpern SD, Ubel PA, Caplan AL. العنوان. N Engl J Med. ٢٠٠٢؛٣٤٧(٤):٢٨٤-٧. ويُختصر نطاق الصفحات بحذف الأرقام المكررة، ٢٨٤-٧ لا ٢٨٤-٢٨٧، وينتهي المدخل بالـ DOI أو الرابط دون نقطة بعده.",
+          "tasks": [
+            {
+              "id": "t1",
+              "en": "List the first six authors before et al., not three",
+              "ar": "اذكر أول ستة أسماء قبل «et al» لا ثلاثة"
+            },
+            {
+              "id": "t2",
+              "en": "Shorten 284-287 to 284-7",
+              "ar": "اختصر ٢٨٤-٢٨٧ إلى ٢٨٤-٧"
+            },
+            {
+              "id": "t3",
+              "en": "Put the number in the text in round brackets",
+              "ar": "ضع الرقم في المتن بين قوسين هلاليين"
+            }
+          ]
+        },
+        {
+          "id": "turabian",
+          "titleEn": "Turabian: Chicago written for a student paper",
+          "titleAr": "تورابيان: شيكاغو مكتوبة لورقة الطالب",
+          "bodyEn": "Turabian is Chicago for student papers, and its author-date form moves the year up behind the author: Smith, John. 2021. Memory and the classroom. 2nd ed. London: Routledge. In the text it is (Smith 2021, 45): the name, the year, then the page after a comma, and no comma between the name and the year. The notes-and-bibliography form is the Chicago entry above. Pick the one your department names, because the two do not mix in one paper.",
+          "bodyAr": "تورابيان هي شيكاغو المكتوبة لورقة الطالب، وصيغة المؤلف-السنة فيها تُقدّم السنة بعد المؤلف مباشرة: Smith, John. ٢٠٢١. Memory and the classroom. 2nd ed. London: Routledge. وفي المتن (سميث ٢٠٢١، ٤٥): الاسم ثم السنة ثم الصفحة بعد فاصلة، ولا فاصلة بين الاسم والسنة. وصيغة الحواشي والمراجع هي مدخل شيكاغو أعلاه. اختر ما يسميه قسمك، فالصيغتان لا تختلطان في ورقة واحدة.",
+          "tasks": [
+            {
+              "id": "t1",
+              "en": "Put the year after the author, before the title",
+              "ar": "ضع السنة بعد المؤلف قبل العنوان"
+            },
+            {
+              "id": "t2",
+              "en": "Write (Smith 2021, 45): no comma between the name and the year",
+              "ar": "اكتب (سميث ٢٠٢١، ٤٥): دون فاصلة بين الاسم والسنة"
             }
           ]
         }
@@ -402,10 +469,10 @@
     },
     {
       "id": "oneinfive",
-      "titleEn": "One source, five styles",
-      "titleAr": "مصدر واحد بخمسة أنماط",
-      "subtitleEn": "The same book, printed five ways, so the differences are visible side by side",
-      "subtitleAr": "الكتاب نفسه مطبوعاً خمس مرات، لترى الفروق جنباً إلى جنب",
+      "titleEn": "One source, eight styles",
+      "titleAr": "مصدر واحد بثمانية أنماط",
+      "subtitleEn": "The same book, printed eight ways, so the differences are visible side by side",
+      "subtitleAr": "الكتاب نفسه مطبوعاً ثماني مرات، لترى الفروق جنباً إلى جنب",
       "items": [
         {
           "id": "apa",
@@ -483,11 +550,53 @@
           ]
         },
         {
+          "id": "ama",
+          "titleEn": "AMA 11 prints it like this",
+          "titleAr": "وهكذا يطبعها AMA 11",
+          "bodyEn": "1. Smith J. Memory and the classroom. 2nd ed. London: Routledge; 2021. AMA numbers the entry, gives the initials with no full stops, puts the edition after the title, and joins the place and publisher with a colon and the year with a semicolon. On a journal article it parts company with Vancouver: AMA leads with the year, then the volume, issue and pages run together after a semicolon.",
+          "bodyAr": "1. Smith J. Memory and the classroom. 2nd ed. London: Routledge; ٢٠٢١. يرقّم AMA المدخل، ويكتب الحروف الأولى دون نقاط، ويضع الطبعة بعد العنوان، ويصل المكان بالناشر بنقطتين والسنة بفاصلة منقوطة. وفي المقال المحكّم يفترق عن فانكوفر: AMA تبدأ بالسنة ثم يجري بعد الفاصلة المنقوطة المجلد والعدد والصفحات.",
+          "tasks": [
+            {
+              "id": "t1",
+              "en": "Number the entry, and put a semicolon before the year",
+              "ar": "رقّم المدخل وضع فاصلة منقوطة قبل السنة"
+            }
+          ]
+        },
+        {
+          "id": "vancouver",
+          "titleEn": "Vancouver prints it like this",
+          "titleAr": "وهكذا تطبعها فانكوفر",
+          "bodyEn": "1. Smith J. Memory and the classroom. 2nd ed. London: Routledge; 2021. On a book Vancouver and AMA look almost the same, which is why the two get mixed up. They part company on an article: Vancouver keeps the year, volume, issue and pages together as 2021;12(3):45-52, and it shortens the page range.",
+          "bodyAr": "1. Smith J. Memory and the classroom. 2nd ed. London: Routledge; ٢٠٢١. في الكتاب تتشابه فانكوفر وAMA تقريباً، ولهذا يُخلط بينهما. وهما تفترقان في المقال: فانكوفر تجمع السنة والمجلد والعدد والصفحات في ٢٠٢١؛١٢(٣):٤٥-٥٢، وتختصر نطاق الصفحات.",
+          "tasks": [
+            {
+              "id": "t1",
+              "en": "Keep year;volume(issue):pages together, with no spaces",
+              "ar": "اجمع السنة؛المجلد(العدد):الصفحات دون فراغات"
+            }
+          ]
+        },
+        {
+          "id": "turabian",
+          "titleEn": "Turabian prints it like this",
+          "titleAr": "وهكذا تطبعها تورابيان",
+          "bodyEn": "Smith, John. 2021. Memory and the classroom. 2nd ed. London: Routledge. The full given name comes back, the year sits alone after the author, and the place and publisher close the entry after a colon. In the text: (Smith 2021, 45).",
+          "bodyAr": "Smith, John. ٢٠٢١. Memory and the classroom. 2nd ed. London: Routledge. يعود الاسم الأول كاملاً، وتقع السنة وحدها بعد المؤلف، وينتهي المدخل بالمكان والناشر بعد نقطتين. وفي المتن: (سميث ٢٠٢١، ٤٥).",
+          "tasks": [
+            {
+              "id": "t1",
+              "en": "Put the year alone after the author, with a full stop",
+              "ar": "ضع السنة وحدها بعد المؤلف بنقطة"
+            }
+          ]
+        },
+        {
           "id": "samefacts",
           "titleEn": "What changes and what never does",
           "titleAr": "ما يتغير وما لا يتغير",
-          "bodyEn": "Every one of the five keeps the same facts: who wrote it, when, what it is called, and who published it. What changes is the order, the punctuation, and which part is italic. That is why one record can feed all five, and why a missing fact cannot be fixed by a style.",
-          "bodyAr": "الأنماط الخمسة كلها تحفظ الوقائع نفسها: من كتبه ومتى وما عنوانه ومن نشره. والذي يتغير هو الترتيب وعلامات الترقيم وأي جزء يكون مائلاً. ولذلك يغذي سجل واحد الأنماط الخمسة، ولذلك لا يصلح نمطٌ معلومةً ناقصة.",
+          "bodyEn": "Every one of the eight keeps the same facts: who wrote it, when, what it is called, and who published it. What changes is the order, the punctuation, and which part is italic. That is why one record can feed all five, and why a missing fact cannot be fixed by a style.",
+          "bodyAr": "الأنماط الثمانية كلها تحفظ الوقائع نفسها: من كتبه ومتى وما عنوانه ومن نشره. والذي يتغير هو الترتيب وعلامات الترقيم وأي جزء يكون مائلاً. ولذلك يغذي سجل واحد الأنماط الخمسة، ولذلك لا يصلح نمطٌ معلومةً ناقصة.",
           "tasks": [
             {
               "id": "t1",
