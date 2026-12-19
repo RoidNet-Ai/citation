@@ -46,3 +46,18 @@ eight styles in 18 seconds.
 A whole-directory run still prints its files one at a time, so run them one at a
 time; a hang on a test that never reaches its first `expect` is worth checking
 against the asset sizes before anything else.
+
+## The goldens are reproducible only on the pinned Flutter version
+
+The shot tests load the app's own bundled fonts through `FontLoader`
+(`assets/fonts/noto`, `assets/fonts/almarai`, MaterialIcons) before the first
+frame, so a machine without those fonts cannot quietly produce a baseline of its
+own - there is no system font for the renderer to fall back to, and wrong text
+would be visible in the image.
+
+What does change the pixels is the Flutter version, because the renderer is the
+test renderer and not a device. The repo pins 3.50.3 in `ci.yml` and in the SDK
+constraint. That pin is load-bearing: bumping Flutter will fail these goldens
+for reasons that have nothing to do with the app, and the right response is to
+regenerate them in the same change that bumps the version, after reading the new
+images - not to delete the tests.

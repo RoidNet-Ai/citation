@@ -24,7 +24,10 @@ class SettingsPage extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
       children: [
-        PageHeader(kicker: s.t('tabSettings'), title: s.t('tabSettings')),
+        // The kicker used to repeat the title word for word, so the biggest
+        // text on the page was printed twice, one above the other. The export
+        // tab already drops its kicker; this page does the same.
+        PageHeader(title: s.t('tabSettings')),
         const SizedBox(height: 16),
         SectionCard(
           title: arabic ? 'اللغة والعملة' : 'Language and currency',
