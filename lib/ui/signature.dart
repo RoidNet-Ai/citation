@@ -1161,9 +1161,11 @@ class _ReferencePreviewState extends State<_ReferencePreview> {
               Text(
                 // The count is in this app's own noun: "3 sources", not "3
                 // records", because the app calls them sources everywhere else.
-                arabic
-                    ? '${sources.length} ${c.spec.record.many(true)}'
-                    : '${sources.length} ${c.spec.record.many(false).toLowerCase()}',
+                // It is a counted phrase, so it takes the form the count asks
+                // for: "1 source", and in Arabic "مصدر واحد" for one, "مصدران"
+                // for two, and the plural forms above ten. Printed with the
+                // plural every time, it read "1 مصادر".
+                s.tn('sourcesCount', sources.length),
                 style: TextStyle(
                   color: p.ink.withValues(alpha: 0.6),
                   fontSize: 12,

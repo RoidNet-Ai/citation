@@ -39,6 +39,14 @@ void main() {
     expect(ar.tn('dueIn', 3), 'بعد 3 أيام');
     expect(ar.tn('dueIn', 12), 'بعد 12 يوماً');
     expect(ar.tn('itemsCount', 2), 'عنصران');
+    // The preview's count line is a counted phrase too: it used to print the
+    // plural for every count, so one source read "1 مصادر".
+    expect(en.tn('sourcesCount', 1), '1 source');
+    expect(en.tn('sourcesCount', 3), '3 sources');
+    expect(ar.tn('sourcesCount', 1), 'مصدر واحد');
+    expect(ar.tn('sourcesCount', 2), 'مصدران');
+    expect(ar.tn('sourcesCount', 3), '3 مصادر');
+    expect(ar.tn('sourcesCount', 12), '12 مصدراً');
   });
 
   // One boot for the whole widget test. Loading the app twice in one isolate is
