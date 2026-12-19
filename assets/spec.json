@@ -728,5 +728,15 @@
    "checked": false
   }
  ],
- "lookup": "citation"
+ "lookup": "citation",
+ "strings": {
+  "en": {
+   "exportTitle": "Export the list",
+   "exportBody": "One file with every source you cited, its style and its link. CSV opens in a spreadsheet; PDF is the one you print."
+  },
+  "ar": {
+   "exportTitle": "تصدير القائمة",
+   "exportBody": "ملف واحد فيه كل مصدر استشهدت به وأسلوبه ورابطه. CSV يفتح في جدول، وPDF هو ما تطبعه."
+  }
+ }
 }
