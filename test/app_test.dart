@@ -66,16 +66,7 @@ void main() {
     expect(find.byType(Scaffold), findsWidgets);
     expect(tester.takeException(), isNull);
 
-    for (final style in [
-      'MLA 9',
-      'Harvard',
-      'Chicago',
-      'IEEE',
-      'APA 7',
-      'AMA 11',
-      'Vancouver',
-      'Turabian',
-    ]) {
+    for (final style in ['MLA 9', 'Harvard', 'Chicago', 'IEEE', 'APA 7']) {
       await tester.tap(find.text(style).first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));

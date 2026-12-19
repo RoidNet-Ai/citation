@@ -1079,9 +1079,7 @@ class _ReferencePreviewState extends State<_ReferencePreview> {
           _InTextLine(
             label: _style == CitationStyle.chicago
                 ? s.t('chicagoNoteLabel')
-                : _style == CitationStyle.ama
-                    ? s.t('inTextRaised')
-                    : s.t('inTextParenthetical'),
+                : s.t('inTextParenthetical'),
             value: _style == CitationStyle.chicago ? narrative : parenthetical,
             arabic: arabic,
             p: p,
@@ -1090,12 +1088,7 @@ class _ReferencePreviewState extends State<_ReferencePreview> {
               s.t('copiedInText'),
             ),
           ),
-          // A numbered style has no narrative form: the number is the whole
-          // citation, so there is no sentence to build around a name.
-          if (_style != CitationStyle.chicago &&
-              _style != CitationStyle.ieee &&
-              _style != CitationStyle.ama &&
-              _style != CitationStyle.vancouver) ...[
+          if (_style != CitationStyle.chicago && _style != CitationStyle.ieee) ...[
             const SizedBox(height: 6),
             _InTextLine(
               label: s.t('inTextNarrative'),
