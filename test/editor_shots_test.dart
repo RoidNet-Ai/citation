@@ -76,7 +76,8 @@ void _size(WidgetTester tester) {
 
 Future<void> _shell(WidgetTester tester, AppController controller) async {
   await tester.pumpWidget(RoidApp(controller: controller));
-  await tester.pump(const Duration(milliseconds: 200));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
 }
 
 /// A single page in the app's own theme and scope, so a capture does not depend
@@ -122,9 +123,18 @@ void main() {
     );
     // Nothing filled: Next must refuse and say which field is missing.
     await tester.tap(find.text('Next: where it appeared'));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
     // ignore: avoid_print
     print('ERRTEXT ' + find.text('This field is required').evaluate().length.toString());
+    final err = find.text('This field is required');
+    final w = tester.widget<Text>(err.first);
+    // ignore: avoid_print
+    print('STYLE ' + (w.style?.color?.toString() ?? 'null') + ' size=' + (w.style?.fontSize?.toString() ?? 'null') + ' inherit=' + (w.style?.inherit.toString() ?? 'null'));
+    final r = tester.getRect(err.first);
+    // ignore: avoid_print
+    print('RECT ' + r.toString() + ' screen=' + tester.view.physicalSize.toString());
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/editor3.png'),
@@ -133,7 +143,8 @@ void main() {
     await tester.enterText(find.byType(TextField).at(2), 'Booth, Wayne C.');
     await tester.enterText(find.byType(TextField).at(3), '2016');
     await tester.tap(find.text('Next: where it appeared'));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     // ignore: avoid_print
     print('STEP2 ' + (find.text('Step 2 of 2').evaluate().isEmpty ? 'no' : 'yes'));
     await expectLater(
