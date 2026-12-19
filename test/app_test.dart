@@ -41,17 +41,41 @@ void main() {
     expect(ar.tn('itemsCount', 2), 'عنصران');
   });
 
-  testWidgets('the app opens with its own spec and content', (tester) async {
+  // One boot for the whole widget test. Loading the app twice in one isolate is
+  // what the runner's asset hang shows up on (see docs/testing-notes.md): the
+  // first load returns, the second never does. Everything a screen test needs
+  // therefore runs off the one controller.
+  testWidgets('the app opens, and every style renders without overflow', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final controller = await AppController.load();
     expect(controller.spec.id.isNotEmpty, isTrue);
     expect(controller.spec.fields.isNotEmpty, isTrue);
     expect(controller.content.chapters.isNotEmpty, isTrue);
     expect(controller.content.taskCount > 0, isTrue);
+
+    tester.view.physicalSize = const Size(1170, 4800);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(RoidApp(controller: controller));
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(Scaffold), findsWidgets);
     expect(tester.takeException(), isNull);
+
+    for (final style in ['MLA 9', 'Harvard', 'Chicago', 'IEEE', 'APA 7']) {
+      await tester.tap(find.text(style).first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'the $style surface threw while laying out',
+      );
+    }
   });
 
   test('term weight split counts each assignment once and splits partial terms', () {
@@ -66,29 +90,5 @@ void main() {
     expect(split.decided, 30);
     expect(split.remaining, 70);
     expect(split.decided / (split.decided + split.remaining) * 100, 30);
-  });
-
-  testWidgets('every style renders on a phone width without overflow', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({});
-    final controller = await AppController.load();
-    tester.view.physicalSize = const Size(1170, 4800);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(RoidApp(controller: controller));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    for (final style in ['MLA 9', 'Harvard', 'Chicago', 'IEEE', 'APA 7']) {
-      await tester.tap(find.text(style).first);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(
-        tester.takeException(),
-        isNull,
-        reason: 'the $style surface threw while laying out',
-      );
-    }
   });
 }

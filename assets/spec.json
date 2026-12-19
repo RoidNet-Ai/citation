@@ -52,11 +52,11 @@
     },
     {
       "id": "year",
-      "type": "number",
+      "type": "text",
       "labelEn": "Year",
       "labelAr": "السنة",
-      "hintEn": "Leave empty for n.d. - never guess a year",
-      "hintAr": "اتركها فارغة لتُطبع n.d. ولا تخمّن سنة"
+      "hintEn": "2021, or 2021a for a second work by the same author in one year. Empty prints n.d.",
+      "hintAr": "٢٠٢١، أو ٢٠٢١أ لعمل ثانٍ للمؤلف نفسه في السنة نفسها. والفراغ يُطبع n.d."
     },
     {
       "id": "type",
@@ -201,116 +201,7 @@
       "hintAr": "ما أخذته منه"
     }
   ],
-  "tools": [
-    {
-      "id": "per1000",
-      "titleEn": "Sources per 1,000 words",
-      "titleAr": "مصادر لكل ١٠٠٠ كلمة",
-      "bodyEn": "How many sources an assignment actually carries.",
-      "bodyAr": "كم مصدراً يحمله البحث فعلاً.",
-      "inputs": [
-        {
-          "id": "sources",
-          "labelEn": "Sources",
-          "labelAr": "المصادر",
-          "type": "number"
-        },
-        {
-          "id": "words",
-          "labelEn": "Words",
-          "labelAr": "الكلمات",
-          "type": "number"
-        }
-      ],
-      "formula": "yield",
-      "resultLabelEn": "Per 1,000 words",
-      "resultLabelAr": "لكل ١٠٠٠ كلمة",
-      "unit": "number",
-      "noteEn": "Density is not quality: one source used well beats ten name-dropped.",
-      "noteAr": "الكثافة ليست جودة: مصدر واحد مستخدم جيداً أفضل من عشرة مذكورة."
-    },
-    {
-      "id": "wordsper",
-      "titleEn": "Words per source",
-      "titleAr": "كلمات لكل مصدر",
-      "bodyEn": "The length of the assignment divided by the sources it cites.",
-      "bodyAr": "طول البحث مقسوماً على مصادره.",
-      "inputs": [
-        {
-          "id": "words",
-          "labelEn": "Words",
-          "labelAr": "الكلمات",
-          "type": "number"
-        },
-        {
-          "id": "sources",
-          "labelEn": "Sources",
-          "labelAr": "المصادر",
-          "type": "number"
-        }
-      ],
-      "formula": "divide",
-      "resultLabelEn": "Words each",
-      "resultLabelAr": "كلمات لكل مصدر",
-      "unit": "number",
-      "noteEn": "Under 150 words a source usually means the source is decoration.",
-      "noteAr": "أقل من ١٥٠ كلمة للمصدر تعني عادة أن المصدر زينة."
-    },
-    {
-      "id": "age",
-      "titleEn": "Years since publication",
-      "titleAr": "سنوات منذ النشر",
-      "bodyEn": "Current year minus the year of publication.",
-      "bodyAr": "السنة الحالية ناقص سنة النشر.",
-      "inputs": [
-        {
-          "id": "now",
-          "labelEn": "Current year",
-          "labelAr": "السنة الحالية",
-          "type": "number"
-        },
-        {
-          "id": "year",
-          "labelEn": "Published",
-          "labelAr": "سنة النشر",
-          "type": "number"
-        }
-      ],
-      "formula": "subtract",
-      "resultLabelEn": "Years",
-      "resultLabelAr": "سنوات",
-      "unit": "number",
-      "noteEn": "A ten-year-old source is fine for a definition, not for a statistic.",
-      "noteAr": "مصدر عمره عشر سنوات مناسب لتعريف، لا لإحصاء."
-    },
-    {
-      "id": "reading",
-      "titleEn": "Pages to read",
-      "titleAr": "صفحات للقراءة",
-      "bodyEn": "Pages per source times the number of sources.",
-      "bodyAr": "الصفحات لكل مصدر مضروبة في عدد المصادر.",
-      "inputs": [
-        {
-          "id": "pages",
-          "labelEn": "Pages each",
-          "labelAr": "صفحات لكل مصدر",
-          "type": "number"
-        },
-        {
-          "id": "sources",
-          "labelEn": "Sources",
-          "labelAr": "المصادر",
-          "type": "number"
-        }
-      ],
-      "formula": "multiply",
-      "resultLabelEn": "Pages",
-      "resultLabelAr": "صفحات",
-      "unit": "number",
-      "noteEn": "Plan the reading before the writing, not after.",
-      "noteAr": "خطط للقراءة قبل الكتابة لا بعدها."
-    }
-  ],
+  "tools": [],
   "tabs": [
     {
       "id": "home",

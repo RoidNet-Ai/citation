@@ -16,3 +16,6 @@ flutter pub get
 flutter analyze
 flutter test
 ```
+
+`flutter test` on the whole directory can hang while loading an asset in some
+sandboxes; the files pass one at a time. See `docs/testing-notes.md`.

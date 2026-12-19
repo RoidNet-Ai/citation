@@ -12,43 +12,53 @@ as it stands; nothing here is a translation of a block that will be rewritten.
 
 ### Short description (limit 80)
 
-    EN  Type a source once, paste it in five citation styles.
-    AR  اكتب المصدر مرة، والصقه بخمسة أنماط للمراجع.
+    EN  A reference, an in-text citation and a list, in five styles.
+    AR  مرجع واستشهاد في المتن وقائمة، بخمسة أنماط.
 
 ### Full description (limit 4000)
 
 English:
 
-Citation Builder holds the sources of a paper once and shows them in APA 7, MLA 9, Harvard, Chicago or IEEE.
+Citation Builder turns a source into the three things a paper needs: the reference, the in-text citation, and the list at the end, in APA 7, MLA 9, Harvard, Chicago or IEEE.
 
-Each source is a record: author, year, title, type, publisher, journal, pages, URL and the date you accessed it. Change the style and every reference changes with it, the list keeps the order IEEE needs, and the whole bibliography copies in one tap.
+Type the source once - author, year, title, type, journal, volume, issue, pages, publisher, place, edition, DOI, URL - or paste a DOI or an ISBN and let the app fill the record from Crossref or OpenLibrary. It tells you what it could not find instead of leaving a gap you will not notice.
 
-Six chapters cover how each style orders a reference, how the common source types differ, what to do with no author or no date, and how to check a list before submitting.
+The formatter does the part that is easy to get wrong. Names are inverted and initials taken the way each style wants them, et al. starts where that style starts it, the title of a whole work is italic and the title of an article is not, page ranges take an en dash, the DOI replaces the URL, a missing year prints n.d. instead of a guess, and a source with no author moves its title into the author's place. Every reference comes with its in-text citation in both forms - in brackets and inside the sentence - and Chicago with its full note.
 
-No account, no server, no analytics, and it works offline.
+The list sorts itself by family name and year, numbers itself in the order of first citation for IEEE, and copies in one tap.
 
-- One record per source, five styles out of it
-- In-text and list rules for each style
-- A list that sorts itself and copies in one tap
-- A checklist before you submit
+Nine chapters and forty-four entries cover the five styles side by side on one source, the source types you actually cite, in-text rules, Arabic sources in a paper, the cases that go wrong, and how to check a list before you submit, with a checklist for each.
+
+No account, no server, no analytics. The formatter and the library work offline; only a DOI or ISBN lookup touches the network.
+
+- The reference, the in-text citation and the list, in five styles
+- A DOI or an ISBN fills the record, and says what it could not fill
+- Italics, initials and et al. done per style, not approximated
+- A list that sorts itself and numbers itself for IEEE
+- Nine chapters with a checklist before you submit
 - Arabic and English, offline
 
 The app holds up to 15 sources as it stands. The one-time Pro unlock removes the ads and lifts that limit.
 
 Arabic:
 
-يحفظ منشئ المراجع مصادر البحث مرة واحدة ويعرضها بنمط APA 7 أو MLA 9 أو هارفارد أو شيكاغو أو IEEE.
+يحوّل منشئ المراجع المصدر إلى ما يحتاجه البحث: المرجع، والاستشهاد في المتن، والقائمة في النهاية، بنمط APA 7 أو MLA 9 أو هارفارد أو شيكاغو أو IEEE.
 
-كل مصدر سجل: المؤلف والسنة والعنوان والنوع والناشر والدورية والصفحات والرابط وتاريخ الاطلاع. غيّر النمط فتتغير معه كل المراجع، ويحفظ الترتيب الذي يطلبه IEEE، وتُنسخ القائمة كاملة بلمسة واحدة.
+اكتب المصدر مرة - المؤلف والسنة والعنوان والنوع والدورية والمجلد والعدد والصفحات والناشر ومكان النشر والطبعة والـ DOI والرابط - أو الصق DOI أو ISBN ليملأ التطبيق السجل من Crossref أو OpenLibrary، ويخبرك بما لم يجده بدل أن يترك فراغاً لا تنتبه إليه.
 
-وتشرح ستة فصول كيف يرتب كل نمط المرجع، وكيف تختلف أنواع المصادر الشائعة، وما يُفعل عند غياب المؤلف أو التاريخ، وكيف تُراجع القائمة قبل التسليم.
+ويصنع المنسّق ما يسهل الخطأ فيه: يُقلب الاسم وتُؤخذ الحروف الأولى كما يطلب كل نمط، ويبدأ «وآخرون» حيث يبدأه ذلك النمط، ويكون عنوان العمل الكامل مائلاً وعنوان المقال غير مائل، وتأخذ نطاقات الصفحات شرطة قصيرة، ويحل الـ DOI محل الرابط، وتُطبع السنة الغائبة n.d. بدل تخمينها، وينتقل العنوان إلى موضع المؤلف عند غيابه. ويأتي مع كل مرجع استشهاده في المتن بصيغتيه - بين قوسين وداخل الجملة - ومع شيكاغو حاشيته الكاملة.
 
-لا حساب، ولا خادم، ولا تحليلات، ويعمل دون إنترنت.
+وترتب القائمة نفسها باسم العائلة والسنة، وترقّم نفسها بترتيب أول استشهاد في IEEE، وتُنسخ بلمسة واحدة.
 
-- سجل واحد لكل مصدر، وخمسة أنماط منه
-- قواعد الإحالة داخل النص والقائمة لكل نمط
-- قائمة ترتب نفسها وتُنسخ بلمسة واحدة
-- قائمة تحقق قبل التسليم
+وتشرح تسعة فصول وأربعة وأربعون مدخلاً الأنماط الخمسة على مصدر واحد جنباً إلى جنب، وأنواع المصادر التي تُستشهد فعلاً، وقواعد الإحالة في المتن، والمصادر العربية في بحث، والحالات التي يُخطئ فيها، وكيف تُراجع القائمة قبل التسليم، مع قائمة تحقق لكل مدخل.
+
+لا حساب، ولا خادم، ولا تحليلات. المنسّق والمكتبة يعملان دون إنترنت، ولا يلمس الشبكة إلا البحث بالـ DOI أو الـ ISBN.
+
+- المرجع والاستشهاد في المتن والقائمة بخمسة أنماط
+- الـ DOI أو الـ ISBN يملأ السجل ويقول ما لم يملأه
+- المائل والحروف الأولى و«وآخرون» كما يطلب كل نمط لا تقريباً
+- قائمة ترتب نفسها وترقّم نفسها في IEEE
+- تسعة فصول مع قائمة تحقق قبل التسليم
 - العربية والإنجليزية، دون إنترنت
 
 يحفظ التطبيق ما يصل إلى 15 مصدراً كما هو. وفتح Pro لمرة واحدة يزيل الإعلانات ويرفع هذا الحد.

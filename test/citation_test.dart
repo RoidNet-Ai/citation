@@ -480,6 +480,26 @@ void main() {
     });
   });
 
+  group('one author, two works, one year', () {
+    test('a year with a letter prints as written, in the list and in the text', () {
+      final s = _source(author: 'Smith, J.', title: 'Memory', year: '2021a');
+      expect(
+        referenceText(s, CitationStyle.apa).plain,
+        'Smith, J. (2021a). Memory.',
+      );
+      expect(inTextCitation(s, CitationStyle.apa).plain, '(Smith, 2021a)');
+      expect(inTextCitation(s, CitationStyle.harvard).plain, '(Smith, 2021a)');
+      expect(referenceText(s, CitationStyle.mla).plain, contains('2021a'));
+    });
+
+    test('two works by one author sort by the letter, then the title', () {
+      final a = _source(author: 'Smith, J.', title: 'Attention', year: '2021a');
+      final b = _source(author: 'Smith, J.', title: 'Memory', year: '2021b');
+      final order = bibliographyOrder([b, a], CitationStyle.apa);
+      expect(order, [1, 0]);
+    });
+  });
+
   test('a page range is printed with an en dash however it was typed', () {
     expect(normalisePages('45-52'), '45\u201352');
     expect(normalisePages('45 - 52'), '45\u201352');
