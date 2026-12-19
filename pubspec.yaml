@@ -1,5 +1,5 @@
 name: citation
-description: "A rent ledger for landlords with one to ten units: payments, deposits, repairs and a statement per unit. Offline, no account, Arabic and English."
+description: "Type a source once and paste it as APA 7, MLA 9, Harvard, Chicago or IEEE."
 publish_to: 'none'
 version: 1.0.0+1
 
