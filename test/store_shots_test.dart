@@ -1,0 +1,423 @@
+// Store-art captures, not regression goldens.
+//
+// These frames feed store/screenshots/tools/render.py. Every frame is the app's
+// own widget tree drawn at phone size and written straight to PNG: nothing is
+// compared by the suite, nothing is painted into the image.
+//
+//   flutter test test/store_shots_test.dart
+//
+// Records are seeded through the same prefs keys the app reads, so every screen
+// shows filled, believable sources. The fonts come from store/fonts, because
+// this app ships no font assets and a widget test draws boxes without them.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:citation/app.dart';
+import 'package:citation/core/theme.dart';
+import 'package:citation/data/store.dart';
+import 'package:citation/ui/library_page.dart';
+import 'package:citation/ui/record_editor.dart';
+
+const _sourcesEn = [
+  {
+    'id': '1',
+    'author': 'Idris, S.; Rahman, A.',
+    'title': 'Retrieval practice in secondary science',
+    'year': '2024',
+    'type': 'article',
+    'journal': 'Journal of Learning',
+    'volume': '12',
+    'issue': '3',
+    'pages': '45-67',
+    'doi': '10.1000/jl.2024.45',
+    'publisher': '',
+    'place': '',
+    'edition': '',
+    'editors': '',
+    'url': '',
+    'accessed': '',
+    'checked': true,
+    'notes': '',
+  },
+  {
+    'id': '2',
+    'author': 'Smith, J.',
+    'title': 'Memory and the classroom',
+    'year': '2023',
+    'type': 'book',
+    'journal': '',
+    'volume': '',
+    'issue': '',
+    'pages': '',
+    'doi': '',
+    'publisher': 'Routledge',
+    'place': 'London',
+    'edition': '2nd',
+    'editors': '',
+    'url': '',
+    'accessed': '',
+    'checked': true,
+    'notes': '',
+  },
+  {
+    'id': '3',
+    'author': 'Okonkwo, N.',
+    'title': 'Assessment without levels',
+    'year': '2022',
+    'type': 'chapter',
+    'journal': 'Rethinking the curriculum',
+    'volume': '',
+    'issue': '',
+    'pages': '88-104',
+    'doi': '',
+    'publisher': 'Routledge',
+    'place': 'London',
+    'edition': '',
+    'editors': 'Hill, M.',
+    'url': '',
+    'accessed': '',
+    'checked': false,
+    'notes': '',
+  },
+  {
+    'id': '4',
+    'author': 'Hassan, A.',
+    'title': 'The reading list that works',
+    'year': '2021',
+    'type': 'web',
+    'journal': 'Education Review',
+    'volume': '',
+    'issue': '',
+    'pages': '',
+    'doi': '',
+    'publisher': '',
+    'place': '',
+    'edition': '',
+    'editors': '',
+    'url': 'https://example.org/reading-list',
+    'accessed': '2026-12-01',
+    'checked': true,
+    'notes': '',
+  },
+  {
+    'id': '5',
+    'author': 'Farah, L.',
+    'title': 'Vocabulary retention in bilingual classrooms',
+    'year': '2020',
+    'type': 'thesis',
+    'journal': '',
+    'volume': '',
+    'issue': '',
+    'pages': '',
+    'doi': '',
+    'publisher': 'University of Leeds',
+    'place': 'Leeds',
+    'edition': '',
+    'editors': '',
+    'url': '',
+    'accessed': '',
+    'checked': false,
+    'notes': '',
+  },
+];
+
+// The same paper's sources written in Arabic: an Arabic screen carries Arabic
+// titles and Arabic author names, never a Latin reference sitting in an
+// otherwise Arabic page.
+const _sourcesAr = [
+  {
+    'id': '1',
+    'author': 'إدريس, س.; رحمن, أ.',
+    'title': 'أثر المراجعة المتباعدة في تعلم العلوم',
+    'year': '2024',
+    'type': 'article',
+    'journal': 'مجلة التعلم',
+    'volume': '12',
+    'issue': '3',
+    'pages': '45-67',
+    'doi': '10.1000/jl.2024.45',
+    'publisher': '',
+    'place': '',
+    'edition': '',
+    'editors': '',
+    'url': '',
+    'accessed': '',
+    'checked': true,
+    'notes': '',
+  },
+  {
+    'id': '2',
+    'author': 'سميث, ج.',
+    'title': 'الذاكرة والصف الدراسي',
+    'year': '2023',
+    'type': 'book',
+    'journal': '',
+    'volume': '',
+    'issue': '',
+    'pages': '',
+    'doi': '',
+    'publisher': 'دار النشر الجامعي',
+    'place': 'لندن',
+    'edition': 'الثانية',
+    'editors': '',
+    'url': '',
+    'accessed': '',
+    'checked': true,
+    'notes': '',
+  },
+  {
+    'id': '3',
+    'author': 'أوكونكو, ن.',
+    'title': 'التقويم بلا مستويات',
+    'year': '2022',
+    'type': 'chapter',
+    'journal': 'إعادة التفكير في المنهج',
+    'volume': '',
+    'issue': '',
+    'pages': '88-104',
+    'doi': '',
+    'publisher': 'دار النشر الجامعي',
+    'place': 'لندن',
+    'edition': '',
+    'editors': 'هيل, م.',
+    'url': '',
+    'accessed': '',
+    'checked': false,
+    'notes': '',
+  },
+  {
+    'id': '4',
+    'author': 'حسن, ع.',
+    'title': 'قائمة القراءة التي تنفع',
+    'year': '2021',
+    'type': 'web',
+    'journal': 'مراجعة التعليم',
+    'volume': '',
+    'issue': '',
+    'pages': '',
+    'doi': '',
+    'publisher': '',
+    'place': '',
+    'edition': '',
+    'editors': '',
+    'url': 'https://example.org/reading-list',
+    'accessed': '2026-12-01',
+    'checked': true,
+    'notes': '',
+  },
+  {
+    'id': '5',
+    'author': 'فرح, ل.',
+    'title': 'احتفاظ المفردات في الصفوف ثنائية اللغة',
+    'year': '2020',
+    'type': 'thesis',
+    'journal': '',
+    'volume': '',
+    'issue': '',
+    'pages': '',
+    'doi': '',
+    'publisher': 'جامعة ليدز',
+    'place': 'ليدز',
+    'edition': '',
+    'editors': '',
+    'url': '',
+    'accessed': '',
+    'checked': false,
+    'notes': '',
+  },
+];
+
+// A learner a few weeks in: part of the checklist answered, so the library's
+// progress bars are not all at zero.
+const _tasks = <String, bool>{
+  's1-1': true, 's1-2': true, 's1-3': true,
+  's2-1': true, 's2-2': true,
+  's3-1': true,
+  's4-1': true, 's4-2': true, 's4-3': true, 's4-4': true,
+  's6-1': true, 's6-2': true,
+  's7-1': true, 's7-2': true, 's7-3': true,
+};
+
+/// Where the frames go, found from wherever the test runner starts: the first
+/// ancestor that holds a store/ directory. Keeps the captures out of test/.
+String captureDir() {
+  var d = Directory.current;
+  for (var i = 0; i < 4; i++) {
+    if (Directory('${d.path}/store').existsSync()) return '${d.path}/store/captures';
+    d = d.parent;
+  }
+  return 'store/captures';
+}
+
+Future<ByteData> _fontBytes(String name) async {
+  final bytes = await File('store/fonts/$name').readAsBytes();
+  return ByteData.view(Uint8List.fromList(bytes).buffer);
+}
+
+Future<void> _loadFonts() async {
+  final en = FontLoader('Noto Sans')
+    ..addFont(_fontBytes('NotoSans-Regular.ttf'))
+    ..addFont(_fontBytes('NotoSans-Bold.ttf'));
+  await en.load();
+  final ar = FontLoader('Almarai')
+    ..addFont(_fontBytes('Almarai-Regular.ttf'))
+    ..addFont(_fontBytes('Almarai-Bold.ttf'))
+    ..addFont(_fontBytes('Almarai-ExtraBold.ttf'));
+  await ar.load();
+  final icons = FontLoader('MaterialIcons')
+    ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+  await icons.load();
+}
+
+Future<AppController> _boot({required bool arabic}) async {
+  // Every capture is its own pump, and the app is booted again for each
+  // language. Without the reset the second boot hangs on a getInstance() whose
+  // completer the previous boot already completed.
+  SharedPreferences.resetStatic();
+  SharedPreferences.setMockInitialValues({
+    'records': jsonEncode(arabic ? _sourcesAr : _sourcesEn),
+    'tasks': jsonEncode(_tasks),
+    'examples_seeded': true,
+    'intro_seen': true,
+    'language': arabic ? 'ar' : 'en',
+    'currency': 'USD',
+  });
+  return AppController.load();
+}
+
+Future<void> _shoot(WidgetTester tester, GlobalKey key, String name) async {
+  final path = '${captureDir()}/$name.png';
+  if (File(path).existsSync()) return;
+  final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  await tester.runAsync(() async {
+    final image = await boundary.toImage(pixelRatio: 3.0);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    File(path).writeAsBytesSync(bytes!.buffer.asUint8List());
+    image.dispose();
+  });
+}
+
+/// The app's own theme and scope around one page, so a capture does not depend
+/// on tapping through an animated shell.
+Future<void> _pumpPage(
+  WidgetTester tester,
+  AppController controller,
+  GlobalKey key,
+  Widget page,
+) async {
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: key,
+      child: AppScope(
+        controller: controller,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.build(controller.spec, Brightness.light,
+              arabic: controller.arabic),
+          locale: controller.arabic ? const Locale('ar') : const Locale('en'),
+          supportedLocales: const [Locale('en'), Locale('ar')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: page,
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+}
+
+void main() {
+  // The test renderer draws shadows as solid shapes by default, which turns a
+  // soft card shadow into a black ring. Draw the real shadow.
+  debugDisableShadows = false;
+
+  setUpAll(() async {
+    Directory(captureDir()).createSync(recursive: true);
+    await _loadFonts();
+  });
+
+  // One test, two boots: a second test in the same file hangs on the prefs
+  // instance the first one completed. Verified on the app this harness is
+  // copied from; the rule travels with the harness.
+  testWidgets('capture en and ar frames', (tester) async {
+    debugDisableShadows = false;
+    addTearDown(() => debugDisableShadows = true);
+    tester.view.physicalSize = const Size(1170, 2900);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    for (final arabic in [false, true]) {
+      final suffix = arabic ? '_ar' : '';
+      final controller = await _boot(arabic: arabic);
+      final key = GlobalKey();
+      await tester.pumpWidget(
+        RepaintBoundary(key: key, child: RoidApp(controller: controller)),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+
+      // The home tab: the reference as it will be pasted, with the five styles.
+      await _shoot(tester, key, 'tab_home$suffix');
+
+      // The same reference in a second style, so a frame can show the depth
+      // behind the chips without a second screen.
+      await tester.tap(find.widgetWithText(ChoiceChip, 'IEEE'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await _shoot(tester, key, 'home_ieee$suffix');
+
+      // Down the home page: the counts, the list link and the recent sources.
+      await tester.drag(find.byType(ListView).first, const Offset(0, -620));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await _shoot(tester, key, 'home_list$suffix');
+
+      // The two other tabs of this app's own bar.
+      await tester.tap(find.byType(NavigationDestination).at(1));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      await _shoot(tester, key, 'tab_records$suffix');
+      await tester.tap(find.byType(NavigationDestination).at(2));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      await _shoot(tester, key, 'tab_settings$suffix');
+
+      // The library: nine chapters with their checklist progress.
+      final libKey = GlobalKey();
+      await _pumpPage(tester, controller, libKey, const LibraryPage());
+      await _shoot(tester, libKey, 'library$suffix');
+
+      // One source open in the editor: every field filled, the way a source
+      // looks once it is in.
+      final editorKey = GlobalKey();
+      await _pumpPage(
+        tester,
+        controller,
+        editorKey,
+        RecordEditorPage(
+          record: Map<String, dynamic>.from(
+            (arabic ? _sourcesAr : _sourcesEn)[1],
+          ),
+        ),
+      );
+      await _shoot(tester, editorKey, 'editor$suffix');
+
+      // The empty editor, where a DOI or an ISBN fills the form.
+      final newKey = GlobalKey();
+      await _pumpPage(tester, controller, newKey, const RecordEditorPage());
+      await _shoot(tester, newKey, 'editor_new$suffix');
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    }
+  }, timeout: const Timeout(Duration(seconds: 240)));
+}
