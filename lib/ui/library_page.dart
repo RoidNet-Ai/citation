@@ -28,7 +28,10 @@ class LibraryPage extends StatelessWidget {
                   kicker: s.t('reference'),
                   title: s.t('tabLibrary'),
                   trailing: Pill(
-                    text: s.tn('itemsCount', c.content.itemCount),
+                    // The header counts the same thing the cards count on
+                    // their left: the entries in the library, so 62 is the sum
+                    // of the nine sections and not a separate figure.
+                    text: s.tn('entriesCount', c.content.itemCount),
                     tone: PillTone.quiet,
                   ),
                 ),
@@ -77,14 +80,20 @@ class LibraryPage extends StatelessWidget {
                           Row(
                             children: [
                               Text(
-                                s.tn('itemsCount', chapter.items.length),
+                                // Two measures, each named: the entries the
+                                // section holds, and the checklist steps inside
+                                // them. Unnamed, they read as one number that
+                                // does not add up, because a section where every
+                                // entry carries one step shows the same figure
+                                // twice.
+                                s.tn('entriesCount', chapter.items.length),
                                 style: theme.textTheme.bodySmall,
                               ),
                               const Spacer(),
                               Text(
                                 s.t('tasksDone', {
                                   'done': '${c.chapterDone(chapter)}',
-                                  'total': '${chapter.taskCount}',
+                                  'steps': s.tn('stepsCount', chapter.taskCount),
                                 }),
                                 style: theme.textTheme.bodySmall,
                               ),
