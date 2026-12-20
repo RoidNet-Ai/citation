@@ -432,7 +432,29 @@ class AppController extends ChangeNotifier {
             sum + item.tasks.where((t) => taskDone(t.id)).length,
       );
 
-  int get totalDone => taskState.values.where((v) => v).length;
+  /// How many steps are ticked, counting only steps the library still has.
+  ///
+  /// Progress used to be keyed by ids that every chapter shared - t1, t2, t3 -
+  /// so ticking one step ticked the same step in all nine sections. The ids are
+  /// unique now. A map written before that fix can still hold the old keys, and
+  /// a bare t1 cannot be attributed to any one section, so those keys are left
+  /// where they are and ignored: the app shows no progress rather than a guess,
+  /// and nothing of the reader's is destroyed.
+  int get totalDone => taskState.entries
+      .where((e) => e.value && isKnownTaskId(e.key))
+      .length;
+
+  /// Whether a stored key names a step the bundled library actually has.
+  bool isKnownTaskId(String id) {
+    for (final chapter in content.chapters) {
+      for (final item in chapter.items) {
+        for (final task in item.tasks) {
+          if (task.id == id) return true;
+        }
+      }
+    }
+    return false;
+  }
 
   Future<void> markChapter(ChapterSpec chapter, bool done) async {
     for (final item in chapter.items) {
