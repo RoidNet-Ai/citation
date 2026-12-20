@@ -73,7 +73,7 @@
           "titleEn": "IEEE: numbered, in order of appearance",
           "titleAr": "IEEE: مرقّم بترتيب الظهور",
           "bodyEn": "IEEE numbers sources in the order they are first cited, and the reference list follows that numbering rather than the alphabet. In text the number sits in square brackets: [1], or [2], [5] for two. A reference reads: J. Smith, \"Title of paper,\" Journal Name, vol. 12, no. 3, pp. 45-52, 2021.",
-          "bodyAr": "يرقّم IEEE المصادر بترتيب ذكرها أول مرة، وتتبع قائمة المراجع هذا الترقيم لا الأبجدية. وفي المتن يوضع الرقم بين قوسين معقوفين: [١] أو [٢]، [٥] لاثنين. ويُقرأ المرجع: ج. سميث، «عنوان الورقة»، اسم المجلة، مج. ١٢، ع. ٣، ص. ٤٥-٥٢، ٢٠٢١.",
+          "bodyAr": "يرقّم IEEE المصادر بترتيب ذكرها أول مرة، وتتبع قائمة المراجع هذا الترقيم لا الأبجدية. وفي المتن يوضع الرقم بين قوسين معقوفين: [١] أو [٢] و[٥] لمصدرين. ويُقرأ المرجع: ج. سميث، «عنوان الورقة»، اسم المجلة، مج. ١٢، ع. ٣، ص. ٤٥-٥٢، ٢٠٢١.",
           "tasks": [
             {
               "id": "styles-5-1",
@@ -87,7 +87,7 @@
           "titleEn": "AMA 11: numbered, the list medicine sets",
           "titleAr": "AMA 11: مرقّم، القائمة التي يطلبها الطب",
           "bodyEn": "AMA numbers the list in the order the sources are first cited, and in the text it puts a raised number where the words are instead of a bracket, as in Smith showed. Names are the family name and initials with no full stops and no spaces (Smith J), six authors are listed, and from seven the first three carry et al. A journal article reads: Smith J. Title in sentence case. Journal Abbrev. 2023;12(3):45-52. doi: 10.1002/abc. The year leads, the volume and issue follow a semicolon, and no full stop comes after the DOI.",
-          "bodyAr": "يرقّم AMA القائمة بترتيب أول استشهاد، ويضع في المتن رقماً مرتفعاً في موضع الكلام لا بين قوسين، كما أظهر سميث. والاسم اسم العائلة ثم الحروف الأولى دون نقاط ودون فراغات (Smith J)، وتُذكر ستة أسماء، ومن سبعة يُذكر أول ثلاثة ثم «et al». والمقال المحكّم يُقرأ: Smith J. العنوان بحروف صغيرة. اسم الدورية المختصر. ٢٠٢٣؛١٢(٣):٤٥-٥٢. doi: 10.1002/abc. السنة أولاً، ثم المجلد والعدد بعد فاصلة منقوطة، ولا نقطة بعد الـ DOI.",
+          "bodyAr": "يرقّم AMA القائمة بترتيب أول استشهاد، ويضع في المتن رقماً مرتفعاً في موضع الكلام لا بين قوسين، كما في «أظهر سميث¹». والاسم اسم العائلة ثم الحروف الأولى دون نقاط ودون فراغات (Smith J)، وتُذكر ستة أسماء، ومن سبعة يُذكر أول ثلاثة ثم «et al». والمقال المحكّم يُقرأ: Smith J. العنوان بحروف صغيرة. اسم الدورية المختصر. ٢٠٢٣؛١٢(٣):٤٥-٥٢. doi: 10.1002/abc. السنة أولاً، ثم المجلد والعدد بعد فاصلة منقوطة، ولا نقطة بعد الـ DOI.",
           "tasks": [
             {
               "id": "styles-6-1",
@@ -109,7 +109,7 @@
         {
           "id": "vancouver",
           "titleEn": "Vancouver: the list medicine and nursing use",
-          "titleAr": "فانكوفر: القائمة التي تستخدمها الطب والتمريض",
+          "titleAr": "فانكوفر: القائمة التي يستخدمها الطب والتمريض",
           "bodyEn": "Vancouver is the ICMJE form the medical journals share. It is numbered in the order of first citation, and the number in the text sits in round brackets: (1). Up to six authors are all listed, and from seven the first six are listed then et al. Names are the family name and two initials with no full stops (Halpern SD). A journal article reads: Halpern SD, Ubel PA, Caplan AL. Title. N Engl J Med. 2002;347(4):284-7. The page range drops the repeated digits, 284-7 rather than 284-287, and a DOI or a URL ends the entry with no full stop after it.",
           "bodyAr": "فانكوفر هي صيغة ICMJE التي تشترك فيها المجلات الطبية. ترقّم بترتيب أول استشهاد، والرقم في المتن بين قوسين هلاليين: (١). وتُذكر الأسماء الستة كلها، ومن سبعة يُذكر أول ستة ثم «et al». والاسم اسم العائلة ثم حرفان أولان دون نقاط (Halpern SD). والمقال المحكّم يُقرأ: Halpern SD, Ubel PA, Caplan AL. العنوان. N Engl J Med. ٢٠٠٢؛٣٤٧(٤):٢٨٤-٧. ويُختصر نطاق الصفحات بحذف الأرقام المكررة، ٢٨٤-٧ لا ٢٨٤-٢٨٧، وينتهي المدخل بالـ DOI أو الرابط دون نقطة بعده.",
           "tasks": [
@@ -555,7 +555,7 @@
           "titleEn": "APA 7 prints it like this",
           "titleAr": "هكذا يطبعها APA 7",
           "bodyEn": "Smith, J. (2021). Memory and the classroom (2nd ed.). Routledge. The year is in brackets directly after the author, the title is italic, the edition sits inside the title's bracket, and the publisher closes the entry. In text: (Smith, 2021).",
-          "bodyAr": "المؤلف ثم السنة بين قوسين مباشرة، ثم العنوان بالمائل، ثم الطبعة بين قوسين داخل عنوان العمل، ثم الناشر في النهاية. وفي المتن: (سميث، ٢٠٢١).",
+          "bodyAr": "Smith, J. (2021). Memory and the classroom (2nd ed.). Routledge. السنة بين قوسين مباشرة بعد المؤلف، والعنوان بالمائل، والطبعة بين قوسين داخل عنوان العمل، والناشر يغلق المدخل. وفي المتن: (سميث، ٢٠٢١).",
           "tasks": [
             {
               "id": "oneinfive-1-1",
@@ -574,7 +574,7 @@
           "titleEn": "MLA 9 prints it like this",
           "titleAr": "وهكذا يطبعها MLA 9",
           "bodyEn": "Smith, John. Memory and the Classroom. 2nd ed., Routledge, 2021. MLA prints the full given name, the title in italics with capitals on the main words, then edition, publisher and year separated by commas. In text: (Smith 45) - author and page, no year, no comma.",
-          "bodyAr": "الاسم الأول كاملاً ثم اسم العائلة، ثم العنوان بالمائل وبأحرف كبيرة في الكلمات الرئيسية، ثم الطبعة والناشر والسنة بفواصل. وفي المتن: (سميث ٤٥): المؤلف والصفحة دون سنة ودون فاصلة.",
+          "bodyAr": "Smith, John. Memory and the Classroom. 2nd ed., Routledge, 2021. الاسم الأول كاملاً ثم اسم العائلة، والعنوان بالمائل وبأحرف كبيرة في الكلمات الرئيسية، ثم الطبعة والناشر والسنة بفواصل. وفي المتن: (سميث ٤٥): المؤلف والصفحة دون سنة ودون فاصلة.",
           "tasks": [
             {
               "id": "oneinfive-2-1",
@@ -588,7 +588,7 @@
           "titleEn": "Harvard prints it like this",
           "titleAr": "وهكذا يطبعها هارفارد",
           "bodyEn": "Smith, J. (2021) Memory and the classroom. 2nd edn. London: Routledge. Harvard puts the year in brackets after the name with no full stop before it, writes the edition as 2nd edn., and keeps the place of publication before the publisher. In text: (Smith, 2021, p. 45).",
-          "bodyAr": "السنة بين قوسين بعد الاسم دون نقطة قبلها، والطبعة بصيغة 2nd edn.، ومكان النشر قبل الناشر. وفي المتن: (سميث، ٢٠٢١، ص. ٤٥).",
+          "bodyAr": "Smith, J. (2021) Memory and the classroom. 2nd edn. London: Routledge. السنة بين قوسين بعد الاسم دون نقطة قبلها، والطبعة بصيغة 2nd edn.، ومكان النشر قبل الناشر. وفي المتن: (سميث، ٢٠٢١، ص. ٤٥).",
           "tasks": [
             {
               "id": "oneinfive-3-1",
@@ -602,7 +602,7 @@
           "titleEn": "Chicago prints it two ways",
           "titleAr": "وشيكاغو تطبعها مرتين",
           "bodyEn": "The note: 1. John Smith, Memory and the Classroom, 2nd ed. (London: Routledge, 2021), 45. The bibliography: Smith, John. Memory and the Classroom. 2nd ed. London: Routledge, 2021. The note is the full form with the page; the bibliography inverts the name and drops the brackets.",
-          "bodyAr": "الحاشية: الرقم ثم الاسم الطبيعي ثم العنوان بالمائل ثم الطبعة بين قوسين ثم المدينة والناشر والسنة ثم الصفحة. والببليوغرافيا: العائلة أولاً ثم الاسم، ودون أقواس حول بيانات النشر.",
+          "bodyAr": "الحاشية: 1. John Smith, Memory and the Classroom, 2nd ed. (London: Routledge, 2021), 45. والببليوغرافيا: Smith, John. Memory and the Classroom. 2nd ed. London: Routledge, 2021. الحاشية هي الصيغة الكاملة بالصفحة، والببليوغرافيا تقلب الاسم وتحذف الأقواس حول بيانات النشر.",
           "tasks": [
             {
               "id": "oneinfive-4-1",
@@ -616,7 +616,7 @@
           "titleEn": "IEEE prints it like this",
           "titleAr": "وهكذا يطبعها IEEE",
           "bodyEn": "[1] J. Smith, Memory and the Classroom, 2nd ed. London: Routledge, 2021. IEEE puts the initials before the family name, numbers the entry, and keeps the place and publisher with a colon between them. In text: [1], and the number is the order the source first appears in your paper.",
-          "bodyAr": "الحروف الأولى قبل اسم العائلة، ثم رقم المدخل بين معقوفين، ثم المدينة والناشر بينهما نقطتان. وفي المتن: [١]، والرقم هو ترتيب ظهور المصدر أول مرة في بحثك.",
+          "bodyAr": "[1] J. Smith, Memory and the Classroom, 2nd ed. London: Routledge, 2021. الحروف الأولى قبل اسم العائلة، ورقم المدخل بين معقوفين، والمدينة والناشر بينهما نقطتان. وفي المتن: [١]، والرقم هو ترتيب ظهور المصدر أول مرة في بحثك.",
           "tasks": [
             {
               "id": "oneinfive-5-1",
@@ -808,8 +808,8 @@
           "id": "samefacts",
           "titleEn": "What changes and what never does",
           "titleAr": "ما يتغير وما لا يتغير",
-          "bodyEn": "Every one of the eight keeps the same facts: who wrote it, when, what it is called, and who published it. What changes is the order, the punctuation, and which part is italic. That is why one record can feed all five, and why a missing fact cannot be fixed by a style.",
-          "bodyAr": "الأنماط الثمانية كلها تحفظ الوقائع نفسها: من كتبه ومتى وما عنوانه ومن نشره. والذي يتغير هو الترتيب وعلامات الترقيم وأي جزء يكون مائلاً. ولذلك يغذي سجل واحد الأنماط الخمسة، ولذلك لا يصلح نمطٌ معلومةً ناقصة.",
+          "bodyEn": "Every one of the eight keeps the same facts: who wrote it, when, what it is called, and who published it. What changes is the order, the punctuation, and which part is italic. That is why one record can feed all eight, and why a missing fact cannot be fixed by a style.",
+          "bodyAr": "الأنماط الثمانية كلها تحفظ الوقائع نفسها: من كتبه ومتى وما عنوانه ومن نشره. والذي يتغير هو الترتيب وعلامات الترقيم وأي جزء يكون مائلاً. ولذلك يغذي سجل واحد الأنماط الثمانية، ولذلك لا يصلح نمطٌ معلومةً ناقصة.",
           "tasks": [
             {
               "id": "oneinfive-17-1",
@@ -939,7 +939,7 @@
           "titleEn": "When the style wants a transliteration",
           "titleAr": "حين يطلب النمط نقحرة",
           "bodyEn": "Some departments want the Arabic title followed by a translation in square brackets: the transliterated or translated title first, the original in brackets after it. Follow your department, and keep the same choice through the whole list.",
-          "bodyAr": "بعض الأقسام تطلب العنوان العربي يتبعه ترجمة بين قوسين معقوفين، وبعضها يطلب النقحرة أولاً ثم الأصل بين قوسين. اتبع قسمك والتزم الخيار نفسه في القائمة كلها.",
+          "bodyAr": "بعض الأقسام تطلب العنوان منقحراً أو مترجماً أولاً ثم الأصل بين قوسين معقوفين، وبعضها يطلب العنوان العربي يتبعه ترجمة بين قوسين معقوفين. اتبع قسمك والتزم الخيار نفسه في القائمة كلها.",
           "tasks": [
             {
               "id": "arabic-3-1",
