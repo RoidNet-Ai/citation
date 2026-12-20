@@ -105,6 +105,10 @@ class _RecordsPageState extends State<RecordsPage> {
                 if (choiceField != null)
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
+                    // The row ends inside the card. Without this the last chip
+                    // stopped exactly at the scroll edge and read as cut off,
+                    // which is what cost this screen its store frame.
+                    padding: const EdgeInsetsDirectional.only(end: 20),
                     child: Row(
                       children: [
                         _FilterChip(
