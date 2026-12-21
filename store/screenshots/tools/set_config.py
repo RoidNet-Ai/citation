@@ -1,0 +1,73 @@
+# -*- coding: utf-8 -*-
+"""The Citation Builder store set, frame by frame.
+
+Every frame is a real capture from store/captures, written by the app's own
+widget test (test/store_shots_test.dart). Nothing here draws an app screen: if a
+capture is missing the frame cannot be built, which is the point.
+
+`offset` moves the capture up inside the card, in capture pixels (the captures
+are 1170 wide, three device pixels to the logical point). It is used to drop the
+in-card header, which repeats the app name printed above the headline, and to
+open a frame on the block the caption is about. Every number below was measured
+on this app's own captures, never copied from another app's set.
+"""
+
+APP = {
+    "name_en": "Citation Builder: Five Styles",
+    "name_ar": "منشئ المراجع: خمسة أنماط",
+    "palette": dict(primary="#2B3A67", paper="#F7F5F1", accent="#B5651D", ink="#1B1B1F"),
+    "motif": "quotes",
+    # Captures live here, not in test/goldens: they are store art, not
+    # regression goldens.
+    "captures_dir": "store/captures",
+    "captures_commit": "PENDING",
+    # The card's bottom edge is a profile number (2580 on Apple, 1760 on Play) so
+    # every frame in the set lines up; the offset below each screen is solved so
+    # the cut still lands in a band with no card pixel and no ink.
+    "phone_bottom": True,
+}
+
+# capture, offset (en, ar), caption en, caption ar
+APPLE = [
+    # Offsets put the crop in the blank band above the card, so the app's own
+    # name is not printed twice on one frame. Bottoms measured at 954893e:
+    # bottom = 660 + (gap_end - offset) * 0.98974, each inside a real gap.
+    ("tab_home", (434, 336), "Five styles, and the italics where they belong",
+                             "خمسة أنماط، والمائل في موضعه", None, (2692, 2648)),
+    ("home_ieee", (375, 165), "The same source in IEEE: volume, issue, pages, DOI",
+                              "المصدر نفسه في IEEE: المجلد والعدد والصفحات ومعرّف DOI", None, (2648, 2705)),
+    ("editor_new", (250, 245), "Paste a DOI, and the reference fills itself",
+                               "ألصق معرّف DOI فيمتلئ المرجع", None, (2310, 2317)),
+    ("library", (0, 0), "Every chapter, and the steps inside it",
+                        "كل فصل، والخطوات داخله", None, (2684, 2482)),
+]
+
+# Not in the set, and why:
+# - `tab_records`: its filter chip row is a horizontal scroll with no trailing
+#   space, so the next chip is cut in half at the card's edge. A frame of that
+#   screen is a frame of the bug, and at the anchored card height no offset gets
+#   past the chips. It carries the export buttons, so the set loses them until
+#   the app pads the row's end.
+# - `tab_settings`: the export rows are there too, but at the anchored height the
+#   two languages cannot open on the same block (English only solves at 202-243,
+#   Arabic only at 571-585), and a pair of frames that show different things is
+#   worse than a frame that is missing.
+
+# Play is empty: this repo's harness shoots one size, the Apple one, and has no
+# 9:16 pass, so there is no Play capture at this head to build a frame from. The
+# two Play frames committed earlier are removed rather than left looking current.
+PLAY = []
+
+SEARCH = {
+    "capture": "tab_home",
+    "claim_en": "One source, five references",
+    "claim_ar": "مصدر واحد، خمسة مراجع",
+    "phone_top": 1080,
+    "headline_size": 124,
+}
+
+FEATURE = {
+    "capture": "tab_home",
+    "promise_en": "Type the source once. Paste it as APA, MLA, Harvard, Chicago or IEEE.",
+    "promise_ar": "اكتب المصدر مرة. الصقه بـ APA أو MLA أو هارفارد أو شيكاغو أو IEEE.",
+}
