@@ -296,9 +296,7 @@ class _RegisterGridState extends State<_RegisterGrid> {
                 onPressed: startToday,
                 icon: const Icon(Icons.done_all, size: 18),
                 label: Text(
-                  arabic
-                      ? 'ابدأ سجل اليوم (${missing.length} غائب عن السجل)'
-                      : "Start today's register (${missing.length} not on it)",
+                  c.strings.tn('registerMissing', missing.length),
                 ),
               ),
             ),
@@ -694,25 +692,6 @@ class _WeekGridState extends State<_WeekGrid> {
 
 /// Study planner: today's plan as a timeline, with the countdown beside it.
 /// Days as a person writes them: one day, two days, and the Arabic four forms.
-String _enDays(int n) => n == 1 ? '1 day' : '$n days';
-String _arTopics(int n) {
-  if (n == 1) return 'موضوع واحد متبقٍ';
-  if (n == 2) return 'موضوعان متبقيان';
-  if (n <= 10) return '$n مواضيع متبقية';
-  return '$n موضوعاً متبقياً';
-}
-String _arDays(int n) {
-  if (n == 1) return 'يوم واحد';
-  if (n == 2) return 'يومين';
-  if (n <= 10) return '$n أيام';
-  return '$n يوماً';
-}
-
-String _arEveryDays(int n) {
-  if (n == 2) return 'جلسة كل يومين';
-  if (n <= 10) return 'جلسة كل $n أيام';
-  return 'جلسة كل $n يوماً';
-}
 
 class _PlanTimeline extends StatelessWidget {
   const _PlanTimeline({required this.c, required this.arabic});
@@ -785,9 +764,10 @@ class _PlanTimeline extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            arabic
-                ? '${_arTopics(records.length)} · ${_arDays(daysLeft)} حتى أقرب جلسة'
-                : '${records.length} topics left · ${_enDays(daysLeft)} to the nearest session',
+            c.strings.t('nearestSession', {
+              'topics': c.strings.tn('topicsLeft', records.length),
+              'days': c.strings.tn('daysUntil', daysLeft),
+            }),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -812,8 +792,14 @@ class _PlanTimeline extends StatelessWidget {
                       ),
                       Text(
                         arabic
-                            ? '${(row['hours'] as double).toStringAsFixed(1)} ساعة · ${_arDays(row['days'] as int)}'
-                            : '${(row['hours'] as double).toStringAsFixed(1)} h · ${_enDays(row['days'] as int)}',
+                            ? c.strings.t('hoursDays', {
+                                'h': (row['hours'] as double).toStringAsFixed(1),
+                                'days': c.strings.tn('daysUntil', row['days'] as int),
+                              })
+                            : c.strings.t('hoursDays', {
+                                'h': (row['hours'] as double).toStringAsFixed(1),
+                                'days': c.strings.tn('daysUntil', row['days'] as int),
+                              }),
                         style: TextStyle(
                           fontSize: 12,
                           color: p.ink.withValues(alpha: 0.6),
@@ -824,12 +810,8 @@ class _PlanTimeline extends StatelessWidget {
                 ),
                 Text(
                   (row['everyDays'] as int) > 1
-                      ? (arabic
-                          ? _arEveryDays(row['everyDays'] as int)
-                          : '1 session every ${row['everyDays']} days')
-                      : (arabic
-                          ? '${row['sessions']} جلسة/يوم'
-                          : '${row['sessions']} session${(row['sessions'] as int) == 1 ? '' : 's'}/day'),
+                      ? c.strings.tn('everyDays', row['everyDays'] as int)
+                      : c.strings.tn('sessionsPerDay', row['sessions'] as int),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -1441,9 +1423,11 @@ class _CountdownDial extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  arabic
-                      ? '$hours ساعة على $topics موضوعاً · ${perTopic.toStringAsFixed(1)} ساعة لكل موضوع'
-                      : '$hours h across $topics topics · ${perTopic.toStringAsFixed(1)} h each',
+                  c.strings.t('hoursAcrossTopics', {
+                    'h': '$hours',
+                    'topics': c.strings.tn('topicsCount', topics.round()),
+                    'each': perTopic.toStringAsFixed(1),
+                  }),
                   style: TextStyle(
                     fontSize: 12,
                     height: 1.4,
@@ -1717,8 +1701,8 @@ class _CardStack extends StatelessWidget {
       title: arabic ? 'المجموعة' : 'The stack',
       trailing: Text(
         arabic
-            ? '${cards.length} بطاقة'
-            : '${cards.length} ${cards.length == 1 ? 'card' : 'cards'}',
+            ? c.strings.tn('cardsCount', cards.length)
+            : c.strings.tn('cardsCount', cards.length),
         style: TextStyle(fontWeight: FontWeight.w800, color: p.primary),
       ),
       child: SizedBox(
