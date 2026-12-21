@@ -15,3 +15,7 @@ ios/Flutter/flutter_export_environment.sh
 .idea/
 .DS_Store
 test/failures/
+
+# Harness runs leave bytecode next to the tools
+__pycache__/
+*.pyc
