@@ -94,54 +94,6 @@ PLAY = [
                              "صدّر القائمة CSV أو PDF، أو احفظ نسخة احتياطية", None, 1920),
 ]
 
-SEARCH = {
-    "capture": "tab_home",
-    # The claim has to be true of the crop, not of the app. It used to count
-    # eight references, and the crop cannot show eight of anything: the eight
-    # style chips sit 700 rows above the box this graphic opens on, and the
-    # card has no room to grow that far without running off the canvas. So the
-    # claim now names what the picture actually shows: the source, its
-    # formatted reference, and the copy buttons under it. The eight styles are
-    # still said in words on the feature graphic, which lists all of them.
-    # The Arabic break is written in, not left to the wrapper: at 124px the
-    # natural break put «للصق» alone on the second line, which is the orphan the
-    # chapter title had. The English line happens to break in the same place on
-    # its own, so both languages show two full lines.
-    "claim_en": "One source, ready to paste",
-    "claim_ar": "مصدر واحد،\nجاهز للصق",
-    # The card opens under the headline, not two thirds down the canvas. At 1080
-    # the two-line headline ended at 520 and left 560px of empty navy between the
-    # claim and the card, which is a third of the graphic doing nothing. 700 is
-    # 180px under the headline's last line, and the crop below now runs to the
-    # bottom of the capture, so the card fills the canvas to within 180px of its
-    # foot as well.
-    "phone_top": 700,
-    "headline_size": 124,
-    # The card opens on the reference box, not on the app's own title - the
-    # kicker above it already says the name - and it ends in the blank band
-    # after the in-text rows, so it finishes inside the graphic instead of
-    # running past the edge and cutting the copy button in half. Both numbers
-    # are capture rows, measured on this app's own captures at 1170 wide: the
-    # box fill is (244,243,242) and the page is (247,245,241), so the top is
-    # the first row of the box and the bottom sits inside the page gap.
-    # (top, bottom, left, right), all capture rows and columns. The side crop
-    # takes the page card's own border out of the frame, so what shows is the
-    # reference box and the rows under it, not a slice of a wider page.
-    # Ink in these rows runs from column 60 to 1109, so the side crop sits just
-    # outside it: the whole row is inside the frame and the page card's own
-    # border is not.
-    # The window runs from 20 rows above the reference box to the last row of the
-    # capture, so the card carries the reference block, the copy buttons and the
-    # rest of the screen rather than a slice with a band of nothing over it.
-    # Measured again after the source caption became a line of its own: the field
-    # under it grew by 25 points, so the reference box moved from 1143 to 1218 in
-    # Arabic and from 1233 to 1308 in English. Each top is 20 rows above the box.
-    # Both languages open on the same capture row: the English reference runs to
-    # one more line, which pushed the page down 30 points, so the capture is
-    # taken with the English page scrolled to the same place. Same rows in, same
-    # page out, and neither language shows less of the screen than the other.
-    "window": {"en": (1198, 2900, 48, 1122), "ar": (1198, 2900, 48, 1122)},
-}
 
 FEATURE = {
     "capture": "tab_home",

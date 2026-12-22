@@ -155,33 +155,12 @@ h1{font-size:%dpx;font-weight:800;line-height:1.24;letter-spacing:-.01em;max-wid
         icon(MOTIFS.get(cfg.APP["motif"], "list"), 26, "#fff"), name, promise)
     shot(html, os.path.join(out_dir, lang, "feature.png"), (1024, 500))
 
-    claim = cfg.SEARCH["claim_en"] if lang == "en" else cfg.SEARCH["claim_ar"]
-    top, bottom, left, right = cfg.SEARCH["window"][lang]
-    # The crop fills the card's width, so the element is as large as the canvas
-    # allows and no page border shows at the sides.
-    k = 396.0 / (right - left)
-    h_css = (bottom - top) * k
-    # The image is the whole 1170-wide capture at the crop's own scale, moved up
-    # and across inside a box the size of the crop.
-    # The box is laid out left-to-right whatever the page direction. Left to the
-    # page's own direction, the RTL pass right-aligned the oversized image in the
-    # box, which slid the crop a whole `left` across: the Arabic graphic opened
-    # on column 96 instead of 48 and cut the left of every row - the "5 مصادر"
-    # count came out pressed against the card's edge with no margin because half
-    # of it was outside the crop. The position is absolute and the offset is a
-    # transform, so neither the direction nor a margin can move it.
-    inner = ("<div dir='ltr' style='direction:ltr;position:relative;line-height:0;"
-             "overflow:hidden;width:396px;height:%.2fpx'>"
-             "<img src='file://%s' style='position:absolute;left:0;top:0;display:block;"
-             "width:%.2fpx;transform:translate(-%.2fpx,-%.2fpx)'>"
-             "</div>" % (h_css, src, 1170 * k, left * k, top * k))
-    scale = canvas2.PROFILES["apple"]["phone_scale"]
-    html = canvas2.canvas_html(p, lang, name, claim, "", inner, motif=cfg.APP["motif"],
-                               phone_top=cfg.SEARCH["phone_top"],
-                               headline_size=cfg.SEARCH["headline_size"],
-                               phone_h=int(h_css * scale) + 2,
-                               min_h=100)
-    shot(html, os.path.join(out_dir, lang, "search.png"), (1290, 2796))
+    # No search graphic. A 1290x2796 image under graphics/<locale>/ is a phone
+    # frame in the feature-graphic folder, and the store tree takes exactly the
+    # 1024x500 feature graphic there (roidnet-workflows/checks/store-tree-schema.md).
+    # Uploaded, it becomes the feature graphic. It has no listing slot either: it
+    # is text-led, and Apple 2.3.3 wants a screenshot of the app in use. Removed
+    # here, not only from the tree.
 
 
 def main():
