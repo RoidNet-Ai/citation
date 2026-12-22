@@ -11,7 +11,6 @@
 // this app ships no font assets and a widget test draws boxes without them.
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -30,7 +29,10 @@ const _sourcesEn = [
   {
     'id': '1',
     'author': 'Idris, S.; Rahman, A.',
-    'title': 'Retrieval practice in secondary science',
+    // Short enough to print whole in the source dropdown: the app ellipsises a
+    // long title, and on the frame a person looks at first an ellipsis reads as
+    // a broken word rather than as the app's own truncation.
+    'title': 'Retrieval practice in science',
     'year': '2024',
     'type': 'article',
     'journal': 'Journal of Learning',
@@ -247,13 +249,15 @@ const _tasks = <String, bool>{
 
 /// Where the frames go, found from wherever the test runner starts: the first
 /// ancestor that holds a store/ directory. Keeps the captures out of test/.
+const String _captureSubdir = String.fromEnvironment('CAPTURE_SUBDIR', defaultValue: 'captures');
+
 String captureDir() {
   var d = Directory.current;
   for (var i = 0; i < 4; i++) {
-    if (Directory('${d.path}/store').existsSync()) return '${d.path}/store/captures';
+    if (Directory('${d.path}/store').existsSync()) return '${d.path}/store/$_captureSubdir';
     d = d.parent;
   }
-  return 'store/captures';
+  return 'store/$_captureSubdir';
 }
 
 Future<ByteData> _fontBytes(String name) async {
@@ -349,7 +353,8 @@ void main() {
   testWidgets('capture en and ar frames', (tester) async {
     debugDisableShadows = false;
     addTearDown(() => debugDisableShadows = true);
-    tester.view.physicalSize = const Size(1170, 2900);
+    final parts = const String.fromEnvironment('SHOT_SIZE', defaultValue: '1170x2900').split('x');
+    tester.view.physicalSize = Size(double.parse(parts[0]), double.parse(parts[1]));
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -365,6 +370,15 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
 
       // The home tab: the reference as it will be pasted, with the five styles.
+      // The English reference runs to one more line than the Arabic one, which
+      // pushes the whole card down by 30 points and leaves the library row under
+      // the body's bottom edge. Both languages open on the same row so the pair
+      // of frames - and the graphic built from them - show the same page.
+      if (!arabic) {
+        await tester.drag(find.byType(ListView).first, const Offset(0, -30));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+      }
       await _shoot(tester, key, 'tab_home$suffix');
 
       // The same reference in a second style, so a frame can show the depth
@@ -410,9 +424,24 @@ void main() {
       );
       await _shoot(tester, editorKey, 'editor$suffix');
 
-      // The empty editor, where a DOI or an ISBN fills the form.
+      // The editor with a DOI in it and the fields the DOI returns already in
+      // place. The caption promises the form fills itself, so the frame shows it
+      // filled: an empty form under that caption is a promise the picture does
+      // not keep. The values are Crossref's own for that DOI (American
+      // Psychologist 59(1), 29-40, 2004), not invented ones.
       final newKey = GlobalKey();
       await _pumpPage(tester, controller, newKey, const RecordEditorPage());
+      await tester.enterText(
+        find.byType(TextField).first,
+        '10.1037/0003-066X.59.1.29',
+      );
+      await tester.pump();
+      final forms = find.byType(TextFormField);
+      await tester.enterText(forms.at(0), arabic ? 'كيف يجرح العقل الجسد ويشفيه' : 'How the Mind Hurts and Heals the Body');
+      await tester.enterText(forms.at(1), arabic ? 'راي، أوكلي' : 'Ray, Oakley');
+      await tester.enterText(forms.at(2), '2004');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       await _shoot(tester, newKey, 'editor_new$suffix');
 
       await tester.pumpWidget(const SizedBox.shrink());

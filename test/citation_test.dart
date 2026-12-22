@@ -104,7 +104,8 @@ void main() {
       expect(
         referenceText(s, CitationStyle.apa).plain,
         'Idris, S. (2023). Retrieval practice in secondary science. '
-        'Journal of Learning, 12(3), 45\u201352. https://doi.org/10.1000/xyz123.',
+        // APA 7 stops at the link: no full stop after a DOI or a URL.
+        'Journal of Learning, 12(3), 45\u201352. https://doi.org/10.1000/xyz123',
       );
     });
 
@@ -666,9 +667,59 @@ void main() {
         publisher: 'Routledge',
       );
       final mixedText = referenceText(mixed, CitationStyle.chicago).plain;
-      // The reference is the unit: one Arabic string makes the whole line Arabic.
-      expect(mixedText, contains('\u060C'));
-      expect(mixedText.contains(','), isFalse, reason: mixedText);
+      // A mark takes the script of the words on either side of it. The commas
+      // inside "Smith, John." and "Routledge, 2021" are Latin field runs and
+      // stay Latin; an Arabic word's own comma turns. One rule for the whole
+      // line would put an Arabic comma inside a Latin name.
+      expect(mixedText, contains('Smith, John.'));
+      expect(mixedText, contains('Routledge, 2021.'));
+    });
+
+    test('an Arabic word keeps its comma beside a Latin field', () {
+      final s = _source(
+        author: 'سميث، جون',
+        title: 'المراجع في البحث العربي',
+        year: '2020',
+        type: 'article',
+        journal: 'مجلة البحث',
+        volume: '12',
+        issue: '3',
+        pages: '45-67',
+      );
+      final apa = referenceText(s, CitationStyle.apa).plain;
+      // The comma after the Arabic journal name turns; the commas inside the
+      // volume and page run do not. The range carries its own isolate so the
+      // paragraph's direction cannot lay 67 to the left of 45.
+      expect(apa, contains('مجلة البحث\u060C 12(3), \u206645\u201367\u2069'),
+          reason: apa);
+      // IEEE is all Latin field labels, so none of its commas turn, and the
+      // Arabic sentence that follows still gets its own.
+      final ieee = referenceText(s, CitationStyle.ieee).plain;
+      expect(ieee, contains('vol. 12, no. 3, pp. 45\u201367'), reason: ieee);
+      expect(ieee, isNot(contains('12\u060C')), reason: ieee);
+    });
+
+    test('a page range keeps its written order in an Arabic reference', () {
+      final s = _source(
+        author: 'إدريس، س',
+        title: 'المراجع في البحث العربي',
+        year: '2024',
+        type: 'article',
+        journal: 'مجلة التعلم',
+        volume: '12',
+        issue: '3',
+        pages: '45-67',
+        doi: '10.1000/jl.2024.45',
+      );
+      final apa = referenceText(s, CitationStyle.apa).plain;
+      // "45–67" is two numbers with a neutral between them: in an Arabic line the
+      // second was laid to the left of the first and the range read backwards, in
+      // the frame and in the pasted reference. The isolate holds the order.
+      expect(apa, contains('\u206645\u201367\u2069'), reason: apa);
+      // The DOI is one run and takes no isolates: a link with invisible
+      // characters inside it is a link that does not open.
+      expect(apa, contains('https://doi.org/10.1000/jl.2024.45'), reason: apa);
+      expect(apa, isNot(contains('\u206610.1000')), reason: apa);
     });
 
     test('a DOI keeps its own punctuation', () {
@@ -1099,5 +1150,65 @@ void main() {
     expect(headlineCase('2023'), '2023');
     expect(headlineCase('(2023)'), '(2023)');
     expect(headlineCase('Smith 2023'), 'Smith 2023');
+  });
+
+  // The Arabic build transliterates its authors, so the word that joins them is
+  // Arabic too: one citation is one language. «و» attaches to the name it
+  // introduces, so it carries no space after it and no comma of its own before
+  // a pair.
+  group('the word between two authors follows the script of the names', () {
+    final arabic = _source(
+      author: 'إدريس, س.; رحمن, أ.',
+      title: 'المراجع في البحث العربي',
+      year: '2024',
+    );
+    final arabicThree = _source(
+      author: 'إدريس, س.; رحمن, أ.; سميث, ج.',
+      title: 'المراجع في البحث العربي',
+      year: '2024',
+    );
+    final latin = _source(
+      author: 'Idris, S.; Rahman, A.',
+      title: 'References in Arabic research',
+      year: '2024',
+    );
+
+    test('two Arabic authors join with «و», in the text and in the list', () {
+      final narrative =
+          inTextCitation(arabic, CitationStyle.apa, narrative: true).plain;
+      final bracketed = inTextCitation(arabic, CitationStyle.apa).plain;
+      final list = referenceText(arabic, CitationStyle.apa).plain;
+      expect(narrative, startsWith('إدريس ورحمن'));
+      expect(narrative, isNot(contains('and')));
+      expect(bracketed, '(إدريس ورحمن، 2024)');
+      expect(list, isNot(contains('&')));
+      expect(list, isNot(contains('and')));
+      expect(list, contains('ورحمن'));
+    });
+
+    test('three Arabic authors keep the comma and put «و» on the last', () {
+      final list = referenceText(arabicThree, CitationStyle.apa).plain;
+      final harvard = referenceText(arabicThree, CitationStyle.harvard).plain;
+      // APA prints the serial comma, so the last name is introduced by «، و»;
+      // Harvard does not, and keeps its own shape with « و».
+      expect(list, contains('، وسميث'));
+      for (final text in [list, harvard]) {
+        expect(text, isNot(contains('and')));
+        expect(text, isNot(contains('&')));
+        expect(text, contains('وسميث'));
+      }
+    });
+
+    test('Latin names keep the words APA asks for', () {
+      expect(
+        inTextCitation(latin, CitationStyle.apa, narrative: true).plain,
+        'Idris and Rahman (2024)',
+      );
+      expect(inTextCitation(latin, CitationStyle.apa).plain, '(Idris & Rahman, 2024)');
+      expect(
+        referenceText(latin, CitationStyle.apa).plain,
+        startsWith('Idris, S., & Rahman, A. (2024).'),
+      );
+    });
   });
 }

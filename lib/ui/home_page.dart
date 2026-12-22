@@ -117,7 +117,7 @@ class HomePage extends StatelessWidget {
                     child: _HomeLink(
                       icon: Icons.menu_book_outlined,
                       title: s.t('tabLibrary'),
-                      subtitle: s.tn('itemsCount', c.content.itemCount),
+                      subtitle: s.tn('entriesCount', c.content.itemCount),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => const LibraryPage(),

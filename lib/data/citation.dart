@@ -1,4 +1,4 @@
-/// The five styles, done properly.
+/// The eight styles, done properly.
 ///
 /// A citation app is only worth what its formatter is worth: a string joined
 /// with commas looks like a reference and fails a marker. This file holds the
@@ -423,7 +423,7 @@ class _Builder {
   String toString() => _plain.join();
 }
 
-/// The five styles, in the order the app offers them.
+/// The eight styles, in the order the app offers them.
 enum CitationStyle {
   apa,
   mla,
@@ -461,14 +461,14 @@ const citationStyleNotes = <CitationStyle, String>{
 /// rule printed on an Arabic page is the mixing the store rules forbid, so the
 /// notes are localised rather than left as English.
 const citationStyleNotesAr = <CitationStyle, String>{
-  CitationStyle.apa: 'المؤلف والسنة والعنوان. في المتن (سميث، ٢٠٢١)',
-  CitationStyle.mla: 'المؤلف والعنوان والحاوية. في المتن (سميث ٤٥)',
-  CitationStyle.harvard: 'المؤلف والسنة والعنوان. في المتن (سميث، ٢٠٢١، ص. ٤٥)',
+  CitationStyle.apa: 'المؤلف والسنة والعنوان. في المتن (سميث، 2021)',
+  CitationStyle.mla: 'المؤلف والعنوان والحاوية. في المتن (سميث 45)',
+  CitationStyle.harvard: 'المؤلف والسنة والعنوان. في المتن (سميث، 2021، ص. 45)',
   CitationStyle.chicago: 'حواشٍ وببليوغرافيا. في المتن رقم الحاشية',
-  CitationStyle.ieee: 'مرقّم بترتيب أول استشهاد. في المتن [١]',
+  CitationStyle.ieee: 'مرقّم بترتيب أول استشهاد. في المتن [1]',
   CitationStyle.ama: 'مرقّم بترتيب أول استشهاد. في المتن رقم مرتفع',
-  CitationStyle.vancouver: 'مرقّم بترتيب أول استشهاد. في المتن (١)',
-  CitationStyle.turabian: 'المؤلف والسنة والعنوان. في المتن (سميث ٢٠٢١، ٤٥)',
+  CitationStyle.vancouver: 'مرقّم بترتيب أول استشهاد. في المتن (1)',
+  CitationStyle.turabian: 'المؤلف والسنة والعنوان. في المتن (سميث 2021، 45)',
 };
 
 String styleName(CitationStyle s) => citationStyleNames[s]!;
@@ -479,15 +479,28 @@ String styleNote(CitationStyle s, bool arabic) =>
 // Names, per style
 // ---------------------------------------------------------------------------
 
+/// The word that introduces the last name in a list, in the script those names
+/// are written in. The Arabic build transliterates its authors, so an Arabic
+/// list takes «و», which attaches to the name it introduces and carries no
+/// space of its own: «إدريس، ورحمن». A Latin list keeps the style's own word,
+/// "and " in a sentence and "& " in a reference list.
+///
+/// The choice follows the names rather than a locale, so one citation stays one
+/// language: a source typed in Latin letters keeps its Latin connector even
+/// inside the Arabic build.
+String _lastJoin(List<String> names, {String latin = 'and '}) =>
+    names.any(_isArabic) ? 'و' : latin;
+
 /// APA 7: up to twenty names, "&" before the last one, initials.
 String _apaNames(List<PersonName> names) {
   if (names.isEmpty) return '';
   final inverted = names.map((n) => n.inverted()).toList();
   if (inverted.length == 1) return inverted.first;
-  if (inverted.length == 2) return '${inverted[0]}, & ${inverted[1]}';
+  final amp = _lastJoin(inverted, latin: '& ');
+  if (inverted.length == 2) return '${inverted[0]}, $amp${inverted[1]}';
   if (inverted.length <= 20) {
     final head = inverted.sublist(0, inverted.length - 1).join(', ');
-    return '$head, & ${inverted.last}';
+    return '$head, $amp${inverted.last}';
   }
   final head = inverted.take(19).join(', ');
   return '$head, . . . ${inverted.last}';
@@ -499,7 +512,9 @@ String _mlaNames(List<PersonName> names) {
   if (names.isEmpty) return '';
   if (names.length == 1) return names.first.invertedFull();
   if (names.length == 2) {
-    return '${names[0].invertedFull()}, and ${names[1].naturalFull()}';
+    final a = names[0].invertedFull();
+    final b = names[1].naturalFull();
+    return '$a, ${_lastJoin([a, b])}$b';
   }
   return '${names.first.invertedFull()}, et al.';
 }
@@ -509,9 +524,10 @@ String _harvardNames(List<PersonName> names) {
   if (names.isEmpty) return '';
   final inverted = names.map((n) => n.inverted()).toList();
   if (inverted.length == 1) return inverted.first;
-  if (inverted.length == 2) return '${inverted[0]} and ${inverted[1]}';
+  final and = _lastJoin(inverted);
+  if (inverted.length == 2) return '${inverted[0]} $and${inverted[1]}';
   if (inverted.length == 3) {
-    return '${inverted[0]}, ${inverted[1]} and ${inverted[2]}';
+    return '${inverted[0]}, ${inverted[1]} $and${inverted[2]}';
   }
   return '${inverted.first} et al.';
 }
@@ -523,9 +539,10 @@ String _chicagoNames(List<PersonName> names) {
   final first = names.first.invertedFull();
   if (names.length == 1) return first;
   final rest = names.sublist(1).map((n) => n.naturalFull()).toList();
-  if (names.length == 2) return '$first, and ${rest.first}';
+  final and = _lastJoin(rest);
+  if (names.length == 2) return '$first, $and${rest.first}';
   if (names.length <= 10) {
-    return '$first, ${rest.sublist(0, rest.length - 1).join(', ')}, and ${rest.last}';
+    return '$first, ${rest.sublist(0, rest.length - 1).join(', ')}, $and${rest.last}';
   }
   final head = rest.take(6).join(', ');
   return '$first, $head, et al.';
@@ -536,7 +553,9 @@ String _ieeeNames(List<PersonName> names) {
   if (names.isEmpty) return '';
   final natural = names.map((n) => n.natural()).toList();
   if (natural.length == 1) return natural.first;
-  if (natural.length == 2) return '${natural[0]} and ${natural[1]}';
+  if (natural.length == 2) {
+    return '${natural[0]} ${_lastJoin(natural)}${natural[1]}';
+  }
   return '${natural.first} et al.';
 }
 
@@ -709,12 +728,77 @@ String superscriptNumber(int number) {
 ///
 /// Colons are left alone: a URL and a DOI carry them, and an Arabic colon inside
 /// a link would break the link.
-String _toArabicPunctuation(String text) => text
-    .replaceAll(',', '\u060C')
-    .replaceAll(';', '\u061B')
-    .replaceAll('?', '\u061F');
+/// Whether the nearest non-space character on one side of a mark is Arabic.
+bool _arabicNeighbour(List<String> chars, int from, int step) {
+  for (var i = from + step; i >= 0 && i < chars.length; i += step) {
+    if (chars[i].trim().isEmpty) continue;
+    return _isArabic(chars[i]);
+  }
+  return false;
+}
+
+/// A comma, semicolon or question mark takes the script of the words around it.
+/// An Arabic sentence gets the Arabic mark, and a run of Latin field labels
+/// keeps its own: "vol. 12, no. 3, pp. 45-67" is one Latin sequence inside an
+/// Arabic reference, and an Arabic comma in the middle of it belongs to neither
+/// language. A mark with Arabic on either side turns, which is what carries the
+/// comma after an Arabic word into a Latin volume number.
+String _toArabicPunctuation(String text) {
+  const arabic = {',': '\u060C', ';': '\u061B', '?': '\u061F'};
+  final chars = text.split('');
+  for (var i = 0; i < chars.length; i++) {
+    final mark = arabic[chars[i]];
+    if (mark == null) continue;
+    if (_arabicNeighbour(chars, i, -1) || _arabicNeighbour(chars, i, 1)) {
+      chars[i] = mark;
+    }
+  }
+  return chars.join();
+}
 
 bool _isArabic(String text) => RegExp(r'[\u0600-\u06FF]').hasMatch(text);
+
+/// A page range in an Arabic reference: "45–67" is two numbers with a neutral
+/// between them, and a neutral between two numbers takes the paragraph's own
+/// direction, so in an Arabic line the second number is laid to the left of the
+/// first and the range reads "67–45" - in the frame and in whatever the user
+/// pastes. One isolate keeps the range in the order it was written.
+///
+/// The range is left alone when the text it sits in is a Latin run: "pp. 45–67"
+/// inside IEEE's Latin field labels is surrounded by letters, the neutral takes
+/// their direction, and the range already prints in order - an isolate there
+/// would put invisible characters inside a Latin sequence for nothing. Only the
+/// dash-joined pair is touched, so a DOI in the same reference is copied clean.
+final RegExp _pageRange = RegExp('\\d+[\u2013\u2014]\\d+');
+
+String _bidiRanges(String full, int from, int to) => full
+    .substring(from, to)
+    .replaceAllMapped(
+      _pageRange,
+      (m) {
+        // The neighbour is read from the whole reference, not from the span:
+        // the character before a range can sit in the span before it.
+        final before = _strongBefore(full, from + m.start!);
+        final isolate = before.isEmpty ||
+            _isArabic(before) ||
+            RegExp(r'\d').hasMatch(before);
+        return isolate ? '\u2066${m[0]}\u2069' : m[0]!;
+      },
+    );
+
+/// The nearest letter or digit to the left, skipping the spaces and the marks
+/// between. A digit counts as right-to-left here because that is how the bidi
+/// algorithm weighs it against a neutral.
+String _strongBefore(String text, int index) {
+  for (var i = index - 1; i >= 0; i--) {
+    final ch = text[i];
+    if (RegExp(r'[\s.,;:\-–—()\[\]/"\u060C\u061B\u061F]').hasMatch(ch)) {
+      continue;
+    }
+    return ch;
+  }
+  return '';
+}
 
 /// The decision is made once, on the whole reference, and then applied to every
 /// span of it. Deciding per span was the first attempt and it split a reference
@@ -722,10 +806,20 @@ bool _isArabic(String text) => RegExp(r'[\u0600-\u06FF]').hasMatch(text);
 /// comma turned, which is the half-translated line this rule exists to prevent.
 Ref _inScript(Ref r) {
   if (!_isArabic(r.plain)) return r;
-  return Ref([
-    for (final span in r.spans)
-      RefSpan(_toArabicPunctuation(span.text), italic: span.italic),
-  ]);
+  // The marks are decided on the whole line and then cut back into the spans:
+  // a comma at the edge of an italic title still has to see the Arabic word on
+  // the other side of the span boundary.
+  final marked = _toArabicPunctuation(r.plain);
+  final spans = <RefSpan>[];
+  var offset = 0;
+  for (final span in r.spans) {
+    final end = offset + span.text.length;
+    // The isolates go in after the cut, because they add characters and the
+    // offsets above are the ones the cut needs.
+    spans.add(RefSpan(_bidiRanges(marked, offset, end), italic: span.italic));
+    offset = end;
+  }
+  return Ref(spans);
 }
 
 /// One reference in one style. [number] is the IEEE number, ignored elsewhere.
@@ -858,12 +952,15 @@ Ref _apa(CitationSource s) {
   }
 
   if (s.link.isNotEmpty) {
+    // APA 7 prints a DOI or a URL and stops: no full stop after the link, in
+    // either language. A period there is a character the reader would paste
+    // into their document, and in Arabic it also lands to the left of "https"
+    // where it reads as a typo rather than as punctuation.
     if (s.isWeb && s.accessDate.isNotEmpty) {
       b.add('Retrieved ${s.accessDate}, from ${s.link}');
     } else {
       b.add(s.link);
     }
-    b.add('.');
   }
   return _tidy(b);
 }
@@ -875,8 +972,9 @@ String _apaEditors(String raw) {
   if (natural.length == 1) return natural.first;
   // Two editors take no comma before the ampersand; three or more do, which is
   // APA's own split between a pair and a list.
-  if (natural.length == 2) return '${natural.first} & ${natural.last}';
-  return '${natural.sublist(0, natural.length - 1).join(', ')}, & ${natural.last}';
+  final amp = _lastJoin(natural, latin: '& ');
+  if (natural.length == 2) return '${natural.first} $amp${natural.last}';
+  return '${natural.sublist(0, natural.length - 1).join(', ')}, $amp${natural.last}';
 }
 
 Ref _mla(CitationSource s) {
@@ -983,8 +1081,9 @@ String _fullNames(String raw) {
   if (full.length == 1) return full.first;
   // "edited by Janet Metcalfe and Arthur Shimamura": a comma between two names
   // here reads as a list of three, which is what the twenty-source paper showed.
-  if (full.length == 2) return '${full.first} and ${full.last}';
-  return '${full.sublist(0, full.length - 1).join(', ')}, and ${full.last}';
+  if (full.length == 2) return '${full.first} ${_lastJoin(full)}${full.last}';
+  return '${full.sublist(0, full.length - 1).join(', ')}, '
+      '${_lastJoin(full)}${full.last}';
 }
 
 Ref _harvard(CitationSource s) {
@@ -1514,19 +1613,48 @@ Ref inTextCitation(
   int number = 1,
   String letter = '',
 }) {
+  return _inScript(_inTextCitation(
+    s,
+    style,
+    narrative: narrative,
+    page: page,
+    number: number,
+    letter: letter,
+  ));
+}
+
+/// The in-text forms, in the style's own punctuation. The caller above puts the
+/// result into the script of the names, so a bracket around Arabic authors
+/// carries the Arabic comma: «(إدريس ورحمن، 2024)».
+Ref _inTextCitation(
+  CitationSource s,
+  CitationStyle style, {
+  bool narrative = false,
+  String page = '',
+  int number = 1,
+  String letter = '',
+}) {
   final source = _withLetter(s, letter);
   final year = source.hasYear ? source.year : 'n.d.';
   final family = s.hasAuthor ? s.authors.first.family : s.title;
   final twoNames = s.authors.length == 2;
   final threePlus = s.authors.length >= 3;
   final pagePart = page.trim().isEmpty ? '' : normalisePages(page.trim());
+  // Two authors are joined by a word, and that word belongs to the language the
+  // names are written in: APA prints "&" inside a bracket and "and" in a
+  // sentence, and Arabic prints «و» in both.
+  String pair(String latin) {
+    final a = s.authors[0].family;
+    final b = s.authors[1].family;
+    return '$a ${_lastJoin([a, b], latin: latin)}$b';
+  }
 
   switch (style) {
     case CitationStyle.apa:
       final who = !s.hasAuthor
           ? family
           : twoNames
-              ? '${s.authors[0].family} & ${s.authors[1].family}'
+              ? pair('& ')
               : threePlus
                   ? '${s.authors.first.family} et al.'
                   : s.authors.first.family;
@@ -1535,7 +1663,7 @@ Ref inTextCitation(
         final name = !s.hasAuthor
             ? family
             : twoNames
-                ? '${s.authors[0].family} and ${s.authors[1].family}'
+                ? pair('and ')
                 : threePlus
                     ? '${s.authors.first.family} et al.'
                     : s.authors.first.family;
@@ -1546,7 +1674,7 @@ Ref inTextCitation(
       final who = !s.hasAuthor
           ? family
           : twoNames
-              ? '${s.authors[0].family} and ${s.authors[1].family}'
+              ? pair('and ')
               : threePlus
                   ? '${s.authors.first.family} et al.'
                   : s.authors.first.family;
@@ -1558,7 +1686,7 @@ Ref inTextCitation(
       final who = !s.hasAuthor
           ? family
           : twoNames
-              ? '${s.authors[0].family} and ${s.authors[1].family}'
+              ? pair('and ')
               : threePlus
                   ? '${s.authors.first.family} et al.'
                   : s.authors.first.family;
@@ -1567,7 +1695,7 @@ Ref inTextCitation(
         final name = !s.hasAuthor
             ? family
             : twoNames
-                ? '${s.authors[0].family} and ${s.authors[1].family}'
+                ? pair('and ')
                 : threePlus
                     ? '${s.authors.first.family} et al.'
                     : s.authors.first.family;
@@ -1594,7 +1722,7 @@ Ref inTextCitation(
       final who = !s.hasAuthor
           ? family
           : twoNames
-              ? '${s.authors[0].family} and ${s.authors[1].family}'
+              ? pair('and ')
               : threePlus
                   ? '${s.authors.first.family} et al.'
                   : s.authors.first.family;

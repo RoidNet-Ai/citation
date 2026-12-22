@@ -65,6 +65,52 @@ DateTime? _date(Map<String, dynamic> record, String field) {
   return DateTime.tryParse(raw);
 }
 
+/// One URL, from its scheme to the first space.
+final RegExp _urlPattern = RegExp(r'https?://\S+');
+
+const _referenceStyle = TextStyle(fontSize: 14, height: 1.55);
+
+/// The reference as spans, with every URL kept in one piece. A URL is one word
+/// and may not be split across two lines: a frame whose whole promise is "the
+/// reference as it will be pasted" would otherwise show a link broken after the
+/// slashes, with the sentence's full stop sitting inside it. A widget span is
+/// laid out as a single box, so it moves to the next line whole.
+List<InlineSpan> _referenceSpans(Ref reference, TextStyle base) {
+  final out = <InlineSpan>[];
+  for (final span in reference.spans) {
+    final style = base.copyWith(
+      fontStyle: span.italic ? FontStyle.italic : FontStyle.normal,
+    );
+    final text = span.text;
+    var start = 0;
+    for (final match in _urlPattern.allMatches(text)) {
+      var url = match.group(0)!;
+      var tail = '';
+      // A full stop that closes the sentence is punctuation, not part of the
+      // link, and stays outside the box that cannot break.
+      while (url.isNotEmpty && '.,;:'.contains(url[url.length - 1])) {
+        tail = url[url.length - 1] + tail;
+        url = url.substring(0, url.length - 1);
+      }
+      if (url.isEmpty) continue;
+      if (match.start > start) {
+        out.add(TextSpan(text: text.substring(start, match.start), style: style));
+      }
+      out.add(WidgetSpan(
+        alignment: PlaceholderAlignment.baseline,
+        baseline: TextBaseline.alphabetic,
+        child: Text(url, softWrap: false, style: style),
+      ));
+      if (tail.isNotEmpty) out.add(TextSpan(text: tail, style: style));
+      start = match.end;
+    }
+    if (start < text.length) {
+      out.add(TextSpan(text: text.substring(start), style: style));
+    }
+  }
+  return out;
+}
+
 class _SignatureCard extends StatelessWidget {
   const _SignatureCard({
     required this.title,
@@ -977,18 +1023,29 @@ class _ReferencePreviewState extends State<_ReferencePreview> {
           ),
           if (sources.length > 1) ...[
             const SizedBox(height: 12),
+            // The caption sits above the selector, not on its top edge. As a
+            // floating label on a dense field it landed half in and half out of
+            // the fill, so the fill's own edge ran through the word: the one
+            // thing a label must never do.
+            Text(
+              s.t('sourceLabel'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: p.ink.withValues(alpha: 0.7),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 6),
             DropdownButtonFormField<String>(
               initialValue: '${record['id']}',
               // Without isExpanded the dropdown lays its selected row out at the
               // title's full width and overflows the card on a long title.
               isExpanded: true,
               isDense: true,
-              decoration: InputDecoration(
-                labelText: s.t('sourceLabel'),
-                border: const OutlineInputBorder(),
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
                 isDense: true,
                 contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               ),
               items: [
                 for (final r in sources)
@@ -1018,25 +1075,14 @@ class _ReferencePreviewState extends State<_ReferencePreview> {
             child: Padding(
               padding: EdgeInsets.zero,
               child: Text.rich(
-                TextSpan(
-                  children: [
-                    for (final span in reference.spans)
-                      TextSpan(
-                        text: span.text,
-                        style: TextStyle(
-                          fontStyle:
-                              span.italic ? FontStyle.italic : FontStyle.normal,
-                        ),
-                      ),
-                  ],
-                ),
+                TextSpan(children: _referenceSpans(reference, _referenceStyle)),
                 textDirection: _hasArabic(reference.plain)
                     ? TextDirection.rtl
                     : TextDirection.ltr,
                 textAlign: _hasArabic(reference.plain)
                     ? TextAlign.right
                     : TextAlign.left,
-                style: const TextStyle(fontSize: 14, height: 1.55),
+                style: _referenceStyle,
               ),
             ),
           ),
