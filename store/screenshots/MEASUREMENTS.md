@@ -162,3 +162,15 @@ block fills the canvas instead of sitting in its top third. The Arabic prepositi
 is joined to the first style name with a non-breaking space: a balanced break left
 «بـ» alone at the end of a line, and the last line now carries words, not one word
 and a stop.
+
+## One product name, one page
+
+The brand line is the app's own name in both graphics and in every frame: the
+search graphic upper-cased it while the feature graphic and the app did not, and
+a person scrolling the listing saw two products.
+
+The English home screen runs one line longer than the Arabic one, which pushed
+the page down 30 points and left the library row under the body's bottom edge -
+so the English search graphic showed less of the page than the Arabic one. The
+English capture is taken with that page scrolled to the same row, and both
+windows now open on 1198 and run to the foot of the capture.

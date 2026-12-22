@@ -21,7 +21,7 @@ APP = {
     # regression goldens.
     "captures_dir": "store/captures",
     "captures_dir_play": "store/captures_play",
-    "captures_commit": "71e09017079ab7d70a3aa14b08090557a339e7e0",
+    "captures_commit": "8139540143dcee19b8273a261726ded904bb3dfd",
     # The card's bottom edge is a profile number (2580 on Apple, 1760 on Play) so
     # every frame in the set lines up; the offset below each screen is solved so
     # the cut still lands in a band with no card pixel and no ink.
@@ -37,9 +37,9 @@ APPLE = [
     # carry it need their bottoms 48 canvas pixels lower: the gap after the card
     # moved from row 2289 to 2364 in Arabic and from 2439 to 2514 in English, and
     # these bottoms sit in the middle of the new gaps.
-    ("tab_home", (434, 336), "Eight styles, and the italics where they belong",
+    ("tab_home", (344, 336), "Eight styles, and the italics where they belong",
                              "ثمانية أنماط، والمائل في موضعه", None, (2748, 2696)),
-    ("home_ieee", (375, 165), "The same source in IEEE: volume, issue, pages, DOI",
+    ("home_ieee", (285, 165), "The same source in IEEE: volume, issue, pages, DOI",
                               "المصدر نفسه في IEEE: المجلد والعدد والصفحات ومعرّف DOI", None, (2693, 2750)),
     ("editor_new", (250, 245), "Paste a DOI, and the reference fills itself",
                                "ألصق معرّف DOI فيمتلئ المرجع", None, (2310, 2317)),
@@ -111,7 +111,11 @@ SEARCH = {
     # Measured again after the source caption became a line of its own: the field
     # under it grew by 25 points, so the reference box moved from 1143 to 1218 in
     # Arabic and from 1233 to 1308 in English. Each top is 20 rows above the box.
-    "window": {"en": (1288, 2900, 48, 1122), "ar": (1198, 2900, 48, 1122)},
+    # Both languages open on the same capture row: the English reference runs to
+    # one more line, which pushed the page down 30 points, so the capture is
+    # taken with the English page scrolled to the same place. Same rows in, same
+    # page out, and neither language shows less of the screen than the other.
+    "window": {"en": (1198, 2900, 48, 1122), "ar": (1198, 2900, 48, 1122)},
 }
 
 FEATURE = {
