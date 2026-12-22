@@ -67,7 +67,24 @@ card showed two scripts for one number. The app's references and its
 latinDigits() helper are Latin, so the notes now read (سميث، 2021) too. The golden
 signature_ar.png was updated with the copy.
 
-Still open in the app: the author join at lib/data/citation.dart:528 and :987
-hardcodes ", and ", which puts an English word inside an Arabic author list
-(«إدريس and رحمن (2024)»). That needs the Arabic connector ruled on before it is
-changed, so the frames still show it.
+## One language inside one citation
+
+The author join used to hardcode the English words: ", and " in a sentence and
+"&" in a list, whichever language the names were written in, so the Arabic frame
+read «إدريس and رحمن (2024)». The join now follows the script of the names
+themselves (lib/data/citation.dart, `_lastJoin`): an Arabic list takes «و», which
+attaches to the name it introduces and carries no space of its own, and a Latin
+list keeps the word its style asks for. The in-text forms go through the same
+punctuation pass as the reference, so a bracket around Arabic authors carries
+the Arabic comma: «(إدريس ورحمن، 2024)».
+
+APA keeps its serial comma in Arabic, «إدريس، س.، ورحمن، أ. (2024)» and
+«إدريس، س.، رحمن، أ.، وسميث، ج.»; Harvard prints no serial comma in either
+language, so its Arabic list is «إدريس، س.، رحمن، أ. وسميث، ج.». English is
+unchanged, byte for byte.
+
+## The listing claim counted five
+
+The search graphic claimed "One source, five references" in English and
+«مصدر واحد، خمسة مراجع» in Arabic, and the feature promise named five of the
+eight styles. The app prints eight, so both now say eight and name all eight.

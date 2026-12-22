@@ -21,7 +21,7 @@ APP = {
     # regression goldens.
     "captures_dir": "store/captures",
     "captures_dir_play": "store/captures_play",
-    "captures_commit": "677375793c38be334b758cc6cc365ba1bfacec52",
+    "captures_commit": "e768d25b915a5c3a0439b1bf178a55d25bd814a8",
     # The card's bottom edge is a profile number (2580 on Apple, 1760 on Play) so
     # every frame in the set lines up; the offset below each screen is solved so
     # the cut still lands in a band with no card pixel and no ink.
@@ -54,9 +54,6 @@ APPLE = [
 #   Arabic only at 571-585), and a pair of frames that show different things is
 #   worse than a frame that is missing.
 
-# Play is empty: this repo's harness shoots one size, the Apple one, and has no
-# 9:16 pass, so there is no Play capture at this head to build a frame from. The
-# two Play frames committed earlier are removed rather than left looking current.
 # Play frames come from their own capture pass at 1170x1640, the viewport that
 # fits the Play page whole: 1640 rows render to 1379px of card, inside the 1405px
 # the page has under the card top. bottom 1920 puts the card's bottom on the page
@@ -78,14 +75,17 @@ PLAY = [
 
 SEARCH = {
     "capture": "tab_home",
-    "claim_en": "One source, five references",
-    "claim_ar": "مصدر واحد، خمسة مراجع",
+    # The app prints the source in eight styles, so the claim counts eight. It
+    # said five while the app had five, and a listing that counts wrong is the
+    # first thing a reader can check.
+    "claim_en": "One source, eight references",
+    "claim_ar": "مصدر واحد، ثمانية مراجع",
     "phone_top": 1080,
     "headline_size": 124,
 }
 
 FEATURE = {
     "capture": "tab_home",
-    "promise_en": "Type the source once. Paste it as APA, MLA, Harvard, Chicago or IEEE.",
-    "promise_ar": "اكتب المصدر مرة. الصقه بـ APA أو MLA أو هارفارد أو شيكاغو أو IEEE.",
+    "promise_en": "Type the source once. Paste it as APA, MLA, Harvard, Chicago, IEEE, AMA, Turabian or Vancouver.",
+    "promise_ar": "اكتب المصدر مرة. الصقه بـ APA أو MLA أو هارفارد أو شيكاغو أو IEEE أو AMA أو Turabian أو Vancouver.",
 }
