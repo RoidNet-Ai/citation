@@ -435,15 +435,30 @@ enum CitationStyle {
   turabian,
 }
 
+/// The name a style is shown under, and the edition the app implements.
+///
+/// A number in a name is a promise: it tells the reader which edition's rules
+/// they are getting, so a style that has a numbered edition in common use
+/// carries it and a style that does not stays bare. The five that carry one:
+///
+///   APA 7        Publication Manual, 7th edition (2020)
+///   MLA 9        MLA Handbook, 9th edition (2021)
+///   AMA 11       AMA Manual of Style, 11th edition (2020)
+///   Chicago 17   The Chicago Manual of Style, 17th edition (2017)
+///   Turabian 9   A Manual for Writers, 9th edition (2018)
+///
+/// Harvard, IEEE and Vancouver are cited without a numbered edition, so their
+/// names carry none. A new edition is a one-line edit here, and the line above
+/// it is where its year goes.
 const citationStyleNames = <CitationStyle, String>{
   CitationStyle.apa: 'APA 7',
   CitationStyle.mla: 'MLA 9',
   CitationStyle.harvard: 'Harvard',
-  CitationStyle.chicago: 'Chicago',
+  CitationStyle.chicago: 'Chicago 17',
   CitationStyle.ieee: 'IEEE',
   CitationStyle.ama: 'AMA 11',
   CitationStyle.vancouver: 'Vancouver',
-  CitationStyle.turabian: 'Turabian',
+  CitationStyle.turabian: 'Turabian 9',
 };
 
 const citationStyleNotes = <CitationStyle, String>{
