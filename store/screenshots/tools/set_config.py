@@ -21,7 +21,7 @@ APP = {
     # regression goldens.
     "captures_dir": "store/captures",
     "captures_dir_play": "store/captures_play",
-    "captures_commit": "8139540143dcee19b8273a261726ded904bb3dfd",
+    "captures_commit": "f697a6866575e75f1c0e15a08d9ab4733ec482ef",
     # The card's bottom edge is a profile number (2580 on Apple, 1760 on Play) so
     # every frame in the set lines up; the offset below each screen is solved so
     # the cut still lands in a band with no card pixel and no ink.
@@ -77,8 +77,15 @@ PLAY = [
     # The list screens carry a floating + button over the bottom-right corner, so
     # their frames stop above it, in a band with no card: library at row 1540,
     # settings at row 1580.
+    # Per language, because the two pages do not put a gap in the same row. The
+    # library page has no tab bar to end on - it is a pushed page and its list
+    # runs to the viewport edge - so each frame has to stop in a gap between two
+    # chapter cards. English has one at capture row 1515-1550 and Arabic at
+    # 1377-1412, so the Arabic card is shorter and the frame carries more navy
+    # under it. Ending both at the screen's bottom edge cut the third chapter's
+    # subtitle in half in Arabic, which is the defect this replaces.
     ("library",    (0, 0), "Every chapter, and the steps inside it",
-                            "كل فصل، والخطوات داخله", None, 1835),
+                            "كل فصل، والخطوات داخله", None, (1835, 1712)),
     # 1920 is the whole screen, tab bar and labels included. At 1869 the frame
     # stopped one row under the three tab icons and cut every label off, which
     # reads as a nav bar with no labels next to the search graphic's labelled
@@ -96,8 +103,12 @@ SEARCH = {
     # claim now names what the picture actually shows: the source, its
     # formatted reference, and the copy buttons under it. The eight styles are
     # still said in words on the feature graphic, which lists all of them.
+    # The Arabic break is written in, not left to the wrapper: at 124px the
+    # natural break put «للصق» alone on the second line, which is the orphan the
+    # chapter title had. The English line happens to break in the same place on
+    # its own, so both languages show two full lines.
     "claim_en": "One source, ready to paste",
-    "claim_ar": "مصدر واحد، جاهز للصق",
+    "claim_ar": "مصدر واحد،\nجاهز للصق",
     # The card opens under the headline, not two thirds down the canvas. At 1080
     # the two-line headline ended at 520 and left 560px of empty navy between the
     # claim and the card, which is a third of the graphic doing nothing. 700 is

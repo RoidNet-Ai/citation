@@ -89,7 +89,8 @@ body{{width:{W}px;height:{H}px;overflow:hidden;background:#000}}
 .brand .dot{{width:{pr['dot']}px;height:{pr['dot']}px;border-radius:{pr['dot_radius']}px;
   display:flex;align-items:center;justify-content:center;flex:0 0 auto}}
 .headline{{position:absolute;top:{pr['head_top']}px;inset-inline-start:{pr['inset']}px;
-  inset-inline-end:{pr['inset']}px;font-weight:800;line-height:1.09;letter-spacing:-0.01em}}
+  inset-inline-end:{pr['inset']}px;font-weight:800;line-height:1.09;letter-spacing:-0.01em;
+  white-space:pre-line}}
 .sub{{position:absolute;inset-inline-start:{pr['inset']}px;inset-inline-end:{pr['inset']}px;
   font-weight:400;line-height:1.36}}
 .phone{{position:absolute;inset-inline-start:{pr['phone_inset']}px;width:{pw}px;
