@@ -461,14 +461,14 @@ const citationStyleNotes = <CitationStyle, String>{
 /// rule printed on an Arabic page is the mixing the store rules forbid, so the
 /// notes are localised rather than left as English.
 const citationStyleNotesAr = <CitationStyle, String>{
-  CitationStyle.apa: 'المؤلف والسنة والعنوان. في المتن (سميث، ٢٠٢١)',
-  CitationStyle.mla: 'المؤلف والعنوان والحاوية. في المتن (سميث ٤٥)',
-  CitationStyle.harvard: 'المؤلف والسنة والعنوان. في المتن (سميث، ٢٠٢١، ص. ٤٥)',
+  CitationStyle.apa: 'المؤلف والسنة والعنوان. في المتن (سميث، 2021)',
+  CitationStyle.mla: 'المؤلف والعنوان والحاوية. في المتن (سميث 45)',
+  CitationStyle.harvard: 'المؤلف والسنة والعنوان. في المتن (سميث، 2021، ص. 45)',
   CitationStyle.chicago: 'حواشٍ وببليوغرافيا. في المتن رقم الحاشية',
-  CitationStyle.ieee: 'مرقّم بترتيب أول استشهاد. في المتن [١]',
+  CitationStyle.ieee: 'مرقّم بترتيب أول استشهاد. في المتن [1]',
   CitationStyle.ama: 'مرقّم بترتيب أول استشهاد. في المتن رقم مرتفع',
-  CitationStyle.vancouver: 'مرقّم بترتيب أول استشهاد. في المتن (١)',
-  CitationStyle.turabian: 'المؤلف والسنة والعنوان. في المتن (سميث ٢٠٢١، ٤٥)',
+  CitationStyle.vancouver: 'مرقّم بترتيب أول استشهاد. في المتن (1)',
+  CitationStyle.turabian: 'المؤلف والسنة والعنوان. في المتن (سميث 2021، 45)',
 };
 
 String styleName(CitationStyle s) => citationStyleNames[s]!;

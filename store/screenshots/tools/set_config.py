@@ -63,12 +63,17 @@ APPLE = [
 # edge, so the frame is the whole screen including the app's own tab bar, and it
 # ends in the blank row band every one of these three captures ends with.
 PLAY = [
-    ("tab_home",   (0, 0), "Eight styles, and the italics where they belong",
-                            "ثمانية أنماط، والمائل في موضعه", None, 1920),
-    ("home_ieee",  (0, 0), "The same source in IEEE: volume, issue, pages, DOI",
-                            "المصدر نفسه في IEEE: المجلد والعدد والصفحات ومعرّف DOI", None, 1920),
+    # No floating button on this screen: the editor is a form, and the whole
+    # 1640-row capture ends in blank rows.
     ("editor_new", (0, 0), "Paste a DOI, and the reference fills itself",
                             "ألصق معرّف DOI فيمتلئ المرجع", None, 1920),
+    # The list screens carry a floating + button over the bottom-right corner, so
+    # their frames stop above it, in a band with no card: library at row 1540,
+    # settings at row 1580.
+    ("library",    (0, 0), "Every chapter, and the steps inside it",
+                            "كل فصل، والخطوات داخله", None, 1835),
+    ("tab_settings", (0, 0), "Export the list as CSV or PDF, or save a backup",
+                             "صدّر القائمة CSV أو PDF، أو احفظ نسخة احتياطية", None, 1869),
 ]
 
 SEARCH = {

@@ -45,3 +45,29 @@ the first caption, while assets/spec.json says "Citation Builder: Eight Styles"
 and the app's own screen shows eight style chips. The set was wrong, not the app:
 the brand line is now Eight Styles and the first caption reads "Eight styles, and
 the italics where they belong", Arabic «ثمانية أنماط».
+
+## The Play frames, re-cut to keep the floating button off the text
+
+The first Play pass used the three list screens and failed the eye: the app's
+floating + button sits over the bottom-right of the list and covered the ends of
+three lines of the reference box, and on two screens the box ran on under the
+navigation bar.
+
+The set now uses screens the button does not reach, and each frame stops in a band
+with no card:
+- editor_new: the whole 1640-row capture, a form screen with no floating button.
+- library: rows 0-1540, the band after the last chapter card, above the button.
+- tab_settings: rows 0-1580, the band above the navigation bar, no button on it.
+
+## One digit system in Arabic
+
+The Arabic style notes carried Arabic-Indic digits («في المتن (سميث، ٢٠٢١)»)
+while the reference under them prints Latin digits (2024, 12(3), 45-67), so one
+card showed two scripts for one number. The app's references and its
+latinDigits() helper are Latin, so the notes now read (سميث، 2021) too. The golden
+signature_ar.png was updated with the copy.
+
+Still open in the app: the author join at lib/data/citation.dart:528 and :987
+hardcodes ", and ", which puts an English word inside an Arabic author list
+(«إدريس and رحمن (2024)»). That needs the Arabic connector ruled on before it is
+changed, so the frames still show it.
