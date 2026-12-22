@@ -101,10 +101,12 @@ FEATURE = {
     # The eight style names stay Latin in both languages: they are proper names
     # a reader has to recognise from their course, and a line that arabises two
     # of them and leaves six Latin is neither language.
-    # The preposition is joined to the style name with a non-breaking space: a
-    # balanced break put «بـ» alone at the end of a line and left the word it
-    # belongs to on the next one.
-    "promise_ar": "اكتب المصدر مرة. الصقه بـ\u00A0APA أو MLA أو Harvard أو Chicago أو IEEE أو AMA أو Turabian أو Vancouver.",
+    # No preposition is joined to the first style name. «الصقه بـ APA» put the
+    # «بـ» at the visual end of a line, after the word it belongs to, and a
+    # non-breaking space did not hold it: the break is at a direction change, not
+    # at a space. The sentence names the choice in Arabic first and the styles
+    # follow it, so the only thing a line can start with is a style name.
+    "promise_ar": "اكتب المصدر مرة. الصقه في النمط الذي تحتاجه: APA أو MLA أو Harvard أو Chicago أو IEEE أو AMA أو Turabian أو Vancouver.",
     # Sizes measured on the render, not guessed: the block is centred, so these
     # are the numbers that put its top and its foot within a few pixels of each
     # other, and the Arabic one also breaks so that its last line carries words
