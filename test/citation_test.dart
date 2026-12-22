@@ -666,9 +666,34 @@ void main() {
         publisher: 'Routledge',
       );
       final mixedText = referenceText(mixed, CitationStyle.chicago).plain;
-      // The reference is the unit: one Arabic string makes the whole line Arabic.
-      expect(mixedText, contains('\u060C'));
-      expect(mixedText.contains(','), isFalse, reason: mixedText);
+      // A mark takes the script of the words on either side of it. The commas
+      // inside "Smith, John." and "Routledge, 2021" are Latin field runs and
+      // stay Latin; an Arabic word's own comma turns. One rule for the whole
+      // line would put an Arabic comma inside a Latin name.
+      expect(mixedText, contains('Smith, John.'));
+      expect(mixedText, contains('Routledge, 2021.'));
+    });
+
+    test('an Arabic word keeps its comma beside a Latin field', () {
+      final s = _source(
+        author: 'سميث، جون',
+        title: 'المراجع في البحث العربي',
+        year: '2020',
+        type: 'article',
+        journal: 'مجلة البحث',
+        volume: '12',
+        issue: '3',
+        pages: '45-67',
+      );
+      final apa = referenceText(s, CitationStyle.apa).plain;
+      // The comma after the Arabic journal name turns; the commas inside the
+      // volume and page run do not.
+      expect(apa, contains('مجلة البحث\u060C 12(3), 45\u201367'), reason: apa);
+      // IEEE is all Latin field labels, so none of its commas turn, and the
+      // Arabic sentence that follows still gets its own.
+      final ieee = referenceText(s, CitationStyle.ieee).plain;
+      expect(ieee, contains('vol. 12, no. 3, pp. 45\u201367'), reason: ieee);
+      expect(ieee, isNot(contains('12\u060C')), reason: ieee);
     });
 
     test('a DOI keeps its own punctuation', () {

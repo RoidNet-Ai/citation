@@ -1,4 +1,4 @@
-/// The five styles, done properly.
+/// The eight styles, done properly.
 ///
 /// A citation app is only worth what its formatter is worth: a string joined
 /// with commas looks like a reference and fails a marker. This file holds the
@@ -423,7 +423,7 @@ class _Builder {
   String toString() => _plain.join();
 }
 
-/// The five styles, in the order the app offers them.
+/// The eight styles, in the order the app offers them.
 enum CitationStyle {
   apa,
   mla,
@@ -728,10 +728,33 @@ String superscriptNumber(int number) {
 ///
 /// Colons are left alone: a URL and a DOI carry them, and an Arabic colon inside
 /// a link would break the link.
-String _toArabicPunctuation(String text) => text
-    .replaceAll(',', '\u060C')
-    .replaceAll(';', '\u061B')
-    .replaceAll('?', '\u061F');
+/// Whether the nearest non-space character on one side of a mark is Arabic.
+bool _arabicNeighbour(List<String> chars, int from, int step) {
+  for (var i = from + step; i >= 0 && i < chars.length; i += step) {
+    if (chars[i].trim().isEmpty) continue;
+    return _isArabic(chars[i]);
+  }
+  return false;
+}
+
+/// A comma, semicolon or question mark takes the script of the words around it.
+/// An Arabic sentence gets the Arabic mark, and a run of Latin field labels
+/// keeps its own: "vol. 12, no. 3, pp. 45-67" is one Latin sequence inside an
+/// Arabic reference, and an Arabic comma in the middle of it belongs to neither
+/// language. A mark with Arabic on either side turns, which is what carries the
+/// comma after an Arabic word into a Latin volume number.
+String _toArabicPunctuation(String text) {
+  const arabic = {',': '\u060C', ';': '\u061B', '?': '\u061F'};
+  final chars = text.split('');
+  for (var i = 0; i < chars.length; i++) {
+    final mark = arabic[chars[i]];
+    if (mark == null) continue;
+    if (_arabicNeighbour(chars, i, -1) || _arabicNeighbour(chars, i, 1)) {
+      chars[i] = mark;
+    }
+  }
+  return chars.join();
+}
 
 bool _isArabic(String text) => RegExp(r'[\u0600-\u06FF]').hasMatch(text);
 
@@ -741,10 +764,18 @@ bool _isArabic(String text) => RegExp(r'[\u0600-\u06FF]').hasMatch(text);
 /// comma turned, which is the half-translated line this rule exists to prevent.
 Ref _inScript(Ref r) {
   if (!_isArabic(r.plain)) return r;
-  return Ref([
-    for (final span in r.spans)
-      RefSpan(_toArabicPunctuation(span.text), italic: span.italic),
-  ]);
+  // The marks are decided on the whole line and then cut back into the spans:
+  // a comma at the edge of an italic title still has to see the Arabic word on
+  // the other side of the span boundary.
+  final marked = _toArabicPunctuation(r.plain);
+  final spans = <RefSpan>[];
+  var offset = 0;
+  for (final span in r.spans) {
+    final end = offset + span.text.length;
+    spans.add(RefSpan(marked.substring(offset, end), italic: span.italic));
+    offset = end;
+  }
+  return Ref(spans);
 }
 
 /// One reference in one style. [number] is the IEEE number, ignored elsewhere.
