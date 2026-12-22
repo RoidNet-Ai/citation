@@ -111,7 +111,7 @@ body{width:1290px;height:2796px;overflow:hidden;background:#000}
 .glow{position:absolute;border-radius:50%;filter:blur(0px)}
 .brand{position:absolute;top:104px;inset-inline-start:96px;inset-inline-end:96px;
   display:flex;align-items:center;gap:24px;font-size:34px;font-weight:700;
-  letter-spacing:.06em;text-transform:uppercase}
+  letter-spacing:.01em}
 .brand .dot{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;
   justify-content:center;flex:0 0 auto}
 .headline{position:absolute;top:250px;inset-inline-start:96px;inset-inline-end:96px;

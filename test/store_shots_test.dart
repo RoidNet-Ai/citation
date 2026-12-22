@@ -367,6 +367,15 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
 
       // The home tab: the reference as it will be pasted, with the five styles.
+      // The English reference runs to one more line than the Arabic one, which
+      // pushes the whole card down by 30 points and leaves the library row under
+      // the body's bottom edge. Both languages open on the same row so the pair
+      // of frames - and the graphic built from them - show the same page.
+      if (!arabic) {
+        await tester.drag(find.byType(ListView).first, const Offset(0, -30));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+      }
       await _shoot(tester, key, 'tab_home$suffix');
 
       // The same reference in a second style, so a frame can show the depth
