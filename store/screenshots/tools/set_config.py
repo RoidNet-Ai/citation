@@ -101,5 +101,8 @@ SEARCH = {
 FEATURE = {
     "capture": "tab_home",
     "promise_en": "Type the source once. Paste it as APA, MLA, Harvard, Chicago, IEEE, AMA, Turabian or Vancouver.",
-    "promise_ar": "اكتب المصدر مرة. الصقه بـ APA أو MLA أو هارفارد أو شيكاغو أو IEEE أو AMA أو Turabian أو Vancouver.",
+    # The eight style names stay Latin in both languages: they are proper names
+    # a reader has to recognise from their course, and a line that arabises two
+    # of them and leaves six Latin is neither language.
+    "promise_ar": "اكتب المصدر مرة. الصقه بـ APA أو MLA أو Harvard أو Chicago أو IEEE أو AMA أو Turabian أو Vancouver.",
 }

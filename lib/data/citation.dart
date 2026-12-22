@@ -908,12 +908,15 @@ Ref _apa(CitationSource s) {
   }
 
   if (s.link.isNotEmpty) {
+    // APA 7 prints a DOI or a URL and stops: no full stop after the link, in
+    // either language. A period there is a character the reader would paste
+    // into their document, and in Arabic it also lands to the left of "https"
+    // where it reads as a typo rather than as punctuation.
     if (s.isWeb && s.accessDate.isNotEmpty) {
       b.add('Retrieved ${s.accessDate}, from ${s.link}');
     } else {
       b.add(s.link);
     }
-    b.add('.');
   }
   return _tidy(b);
 }

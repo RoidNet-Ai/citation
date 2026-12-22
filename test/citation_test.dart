@@ -104,7 +104,8 @@ void main() {
       expect(
         referenceText(s, CitationStyle.apa).plain,
         'Idris, S. (2023). Retrieval practice in secondary science. '
-        'Journal of Learning, 12(3), 45\u201352. https://doi.org/10.1000/xyz123.',
+        // APA 7 stops at the link: no full stop after a DOI or a URL.
+        'Journal of Learning, 12(3), 45\u201352. https://doi.org/10.1000/xyz123',
       );
     });
 
