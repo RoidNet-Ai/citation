@@ -39,10 +39,16 @@ APPLE = [
     # these bottoms sit in the middle of the new gaps.
     ("tab_home", (344, 336), "Eight styles, and the italics where they belong",
                              "ثمانية أنماط، والمائل في موضعه", None, (2748, 2696)),
-    ("home_ieee", (285, 165), "The same source in IEEE: volume, issue, pages, DOI",
-                              "المصدر نفسه في IEEE: المجلد والعدد والصفحات ومعرّف DOI", None, (2693, 2750)),
-    ("editor_new", (250, 245), "Paste a DOI, and the reference fills itself",
-                               "ألصق معرّف DOI فيمتلئ المرجع", None, (2310, 2317)),
+    # Both languages open on the same capture row, so the pair shows the same
+    # element: the Arabic one used to open 120 rows higher and slice the app's own
+    # subtitle, which English never showed.
+    ("home_ieee", (285, 285), "The same source in IEEE: volume, issue, pages, DOI",
+                              "المصدر نفسه في IEEE: المجلد والعدد والصفحات ومعرّف DOI", None, (2694, 2631)),
+    # Opens in the paper band above the identifier field's label, which the old
+    # offset cut through, and ends with room under the footer line instead of on
+    # the card's bottom edge.
+    ("editor_new", (190, 190), "Paste a DOI, and the reference fills itself",
+                               "ألصق معرّف DOI فيمتلئ المرجع", None, (2470, 2470)),
     ("library", (0, 0), "Every chapter, and the steps inside it",
                         "كل فصل، والخطوات داخله", None, (2684, 2482)),
 ]

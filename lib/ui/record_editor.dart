@@ -302,7 +302,9 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
             Text(
               s.t('storedOnPhone'),
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(color: p.inkSoft),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: p.ink.withValues(alpha: 0.72),
+              ),
             ),
           ],
         ),

@@ -29,7 +29,10 @@ const _sourcesEn = [
   {
     'id': '1',
     'author': 'Idris, S.; Rahman, A.',
-    'title': 'Retrieval practice in secondary science',
+    // Short enough to print whole in the source dropdown: the app ellipsises a
+    // long title, and on the frame a person looks at first an ellipsis reads as
+    // a broken word rather than as the app's own truncation.
+    'title': 'Retrieval practice in science',
     'year': '2024',
     'type': 'article',
     'journal': 'Journal of Learning',
@@ -421,9 +424,24 @@ void main() {
       );
       await _shoot(tester, editorKey, 'editor$suffix');
 
-      // The empty editor, where a DOI or an ISBN fills the form.
+      // The editor with a DOI in it and the fields the DOI returns already in
+      // place. The caption promises the form fills itself, so the frame shows it
+      // filled: an empty form under that caption is a promise the picture does
+      // not keep. The values are Crossref's own for that DOI (American
+      // Psychologist 59(1), 29-40, 2004), not invented ones.
       final newKey = GlobalKey();
       await _pumpPage(tester, controller, newKey, const RecordEditorPage());
+      await tester.enterText(
+        find.byType(TextField).first,
+        '10.1037/0003-066X.59.1.29',
+      );
+      await tester.pump();
+      final forms = find.byType(TextFormField);
+      await tester.enterText(forms.at(0), arabic ? 'كيف يجرح العقل الجسد ويشفيه' : 'How the Mind Hurts and Heals the Body');
+      await tester.enterText(forms.at(1), arabic ? 'راي، أوكلي' : 'Ray, Oakley');
+      await tester.enterText(forms.at(2), '2004');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       await _shoot(tester, newKey, 'editor_new$suffix');
 
       await tester.pumpWidget(const SizedBox.shrink());

@@ -85,7 +85,7 @@ body{{width:{W}px;height:{H}px;overflow:hidden;background:#000}}
   background:radial-gradient(circle, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 70%)}}
 .brand{{position:absolute;top:{pr['brand_top']}px;inset-inline-start:{pr['inset']}px;
   inset-inline-end:{pr['inset']}px;display:flex;align-items:center;gap:{int(24*k)}px;
-  font-size:{pr['brand_size']}px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}}
+  font-size:{pr['brand_size']}px;font-weight:700;letter-spacing:.01em}}
 .brand .dot{{width:{pr['dot']}px;height:{pr['dot']}px;border-radius:{pr['dot_radius']}px;
   display:flex;align-items:center;justify-content:center;flex:0 0 auto}}
 .headline{{position:absolute;top:{pr['head_top']}px;inset-inline-start:{pr['inset']}px;
