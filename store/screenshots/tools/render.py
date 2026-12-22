@@ -124,7 +124,10 @@ def graphics(lang, out_dir):
     name = cfg.APP["name_en"] if lang == "en" else cfg.APP["name_ar"]
     promise = cfg.FEATURE["promise_en"] if lang == "en" else cfg.FEATURE["promise_ar"]
     nsize = 28 if len(name) < 30 else 25
-    size = 50 if len(promise) < 60 else (44 if len(promise) < 90 else 38)
+    # The promise size is set per language in set_config, measured on the render:
+    # one number chosen for the Latin line leaves the Arabic block short and the
+    # canvas two thirds empty under it.
+    size = cfg.FEATURE["size"][lang]
     html = """<!doctype html><html lang="%s" dir="%s"><head><meta charset="utf-8">
 <style>%s
 *{margin:0;padding:0;box-sizing:border-box}
@@ -139,7 +142,7 @@ body{width:1024px;height:500px;overflow:hidden;font-family:%s}
 .icon{width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.18);
   display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .name{font-size:%dpx;font-weight:700;letter-spacing:.01em;color:rgba(255,255,255,.95)}
-h1{font-size:%dpx;font-weight:800;line-height:1.2;letter-spacing:-.01em;max-width:880px}
+h1{font-size:%dpx;font-weight:800;line-height:1.24;letter-spacing:-.01em;max-width:%dpx;text-wrap:balance}
 </style></head><body><div class="g">
 <div class="glow" style="width:760px;height:760px;top:-380px;inset-inline-end:-260px"></div>
 <div class="glow" style="width:520px;height:520px;bottom:-300px;inset-inline-start:-200px;opacity:.6"></div>
@@ -148,7 +151,7 @@ h1{font-size:%dpx;font-weight:800;line-height:1.2;letter-spacing:-.01em;max-widt
 </div></body></html>""" % (
         lang, "rtl" if rtl else "ltr", fonts_css(rtl), fam,
         p.primary, p.deep, darken(p.deep, 0.22),
-        nsize, size,
+        nsize, size, cfg.FEATURE["max_width"],
         icon(MOTIFS.get(cfg.APP["motif"], "list"), 26, "#fff"), name, promise)
     shot(html, os.path.join(out_dir, lang, "feature.png"), (1024, 500))
 
@@ -160,10 +163,18 @@ h1{font-size:%dpx;font-weight:800;line-height:1.2;letter-spacing:-.01em;max-widt
     h_css = (bottom - top) * k
     # The image is the whole 1170-wide capture at the crop's own scale, moved up
     # and across inside a box the size of the crop.
-    inner = ("<div style='line-height:0;overflow:hidden;width:396px;height:%.2fpx'>"
-             "<img src='file://%s' style='display:block;width:%.2fpx;"
-             "margin-top:-%.2fpx;margin-left:-%.2fpx'>"
-             "</div>" % (h_css, src, 1170 * k, top * k, left * k))
+    # The box is laid out left-to-right whatever the page direction. Left to the
+    # page's own direction, the RTL pass right-aligned the oversized image in the
+    # box, which slid the crop a whole `left` across: the Arabic graphic opened
+    # on column 96 instead of 48 and cut the left of every row - the "5 مصادر"
+    # count came out pressed against the card's edge with no margin because half
+    # of it was outside the crop. The position is absolute and the offset is a
+    # transform, so neither the direction nor a margin can move it.
+    inner = ("<div dir='ltr' style='direction:ltr;position:relative;line-height:0;"
+             "overflow:hidden;width:396px;height:%.2fpx'>"
+             "<img src='file://%s' style='position:absolute;left:0;top:0;display:block;"
+             "width:%.2fpx;transform:translate(-%.2fpx,-%.2fpx)'>"
+             "</div>" % (h_css, src, 1170 * k, left * k, top * k))
     scale = canvas2.PROFILES["apple"]["phone_scale"]
     html = canvas2.canvas_html(p, lang, name, claim, "", inner, motif=cfg.APP["motif"],
                                phone_top=cfg.SEARCH["phone_top"],

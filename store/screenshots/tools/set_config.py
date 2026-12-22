@@ -21,7 +21,7 @@ APP = {
     # regression goldens.
     "captures_dir": "store/captures",
     "captures_dir_play": "store/captures_play",
-    "captures_commit": "eaf78a09a6fdf30ac2fe3b73d8282de638dbb8cc",
+    "captures_commit": "71e09017079ab7d70a3aa14b08090557a339e7e0",
     # The card's bottom edge is a profile number (2580 on Apple, 1760 on Play) so
     # every frame in the set lines up; the offset below each screen is solved so
     # the cut still lands in a band with no card pixel and no ink.
@@ -33,10 +33,14 @@ APPLE = [
     # Offsets put the crop in the blank band above the card, so the app's own
     # name is not printed twice on one frame. Bottoms measured at 954893e:
     # bottom = 660 + (gap_end - offset) * 0.98974, each inside a real gap.
+    # The caption line made the card 25 points taller, so the two screens that
+    # carry it need their bottoms 48 canvas pixels lower: the gap after the card
+    # moved from row 2289 to 2364 in Arabic and from 2439 to 2514 in English, and
+    # these bottoms sit in the middle of the new gaps.
     ("tab_home", (434, 336), "Eight styles, and the italics where they belong",
-                             "ثمانية أنماط، والمائل في موضعه", None, (2692, 2648)),
+                             "ثمانية أنماط، والمائل في موضعه", None, (2748, 2696)),
     ("home_ieee", (375, 165), "The same source in IEEE: volume, issue, pages, DOI",
-                              "المصدر نفسه في IEEE: المجلد والعدد والصفحات ومعرّف DOI", None, (2648, 2705)),
+                              "المصدر نفسه في IEEE: المجلد والعدد والصفحات ومعرّف DOI", None, (2693, 2750)),
     ("editor_new", (250, 245), "Paste a DOI, and the reference fills itself",
                                "ألصق معرّف DOI فيمتلئ المرجع", None, (2310, 2317)),
     ("library", (0, 0), "Every chapter, and the steps inside it",
@@ -80,7 +84,13 @@ SEARCH = {
     # first thing a reader can check.
     "claim_en": "One source, eight references",
     "claim_ar": "مصدر واحد، ثمانية مراجع",
-    "phone_top": 1080,
+    # The card opens under the headline, not two thirds down the canvas. At 1080
+    # the two-line headline ended at 520 and left 560px of empty navy between the
+    # claim and the card, which is a third of the graphic doing nothing. 700 is
+    # 180px under the headline's last line, and the crop below now runs to the
+    # bottom of the capture, so the card fills the canvas to within 180px of its
+    # foot as well.
+    "phone_top": 700,
     "headline_size": 124,
     # The card opens on the reference box, not on the app's own title - the
     # kicker above it already says the name - and it ends in the blank band
@@ -95,7 +105,13 @@ SEARCH = {
     # Ink in these rows runs from column 60 to 1109, so the side crop sits just
     # outside it: the whole row is inside the frame and the page card's own
     # border is not.
-    "window": {"en": (1213, 2460, 48, 1122), "ar": (1123, 2320, 48, 1122)},
+    # The window runs from 20 rows above the reference box to the last row of the
+    # capture, so the card carries the reference block, the copy buttons and the
+    # rest of the screen rather than a slice with a band of nothing over it.
+    # Measured again after the source caption became a line of its own: the field
+    # under it grew by 25 points, so the reference box moved from 1143 to 1218 in
+    # Arabic and from 1233 to 1308 in English. Each top is 20 rows above the box.
+    "window": {"en": (1288, 2900, 48, 1122), "ar": (1198, 2900, 48, 1122)},
 }
 
 FEATURE = {
@@ -104,5 +120,14 @@ FEATURE = {
     # The eight style names stay Latin in both languages: they are proper names
     # a reader has to recognise from their course, and a line that arabises two
     # of them and leaves six Latin is neither language.
-    "promise_ar": "اكتب المصدر مرة. الصقه بـ APA أو MLA أو Harvard أو Chicago أو IEEE أو AMA أو Turabian أو Vancouver.",
+    # The preposition is joined to the style name with a non-breaking space: a
+    # balanced break put «بـ» alone at the end of a line and left the word it
+    # belongs to on the next one.
+    "promise_ar": "اكتب المصدر مرة. الصقه بـ\u00A0APA أو MLA أو Harvard أو Chicago أو IEEE أو AMA أو Turabian أو Vancouver.",
+    # Sizes measured on the render, not guessed: the block is centred, so these
+    # are the numbers that put its top and its foot within a few pixels of each
+    # other, and the Arabic one also breaks so that its last line carries words
+    # rather than one word and a stop.
+    "size": {"en": 58, "ar": 56},
+    "max_width": 880,
 }

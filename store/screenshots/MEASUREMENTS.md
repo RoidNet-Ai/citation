@@ -129,3 +129,36 @@ which put a period to the left of "https" in the Arabic frame - reading as a
 typo at frame size - and would have put the same character in a reference the
 user pasted into their paper. The period is gone in both languages, and the
 copy string and the frame now agree.
+
+## The source caption, and a page range in Arabic
+
+The selector's label was a floating label on a dense field: it landed half in and
+half out of the fill, and the fill's own edge ran through the word. It is a line
+of its own now, 6 points above the field. The card below it moved down 25 points,
+so the two frames of that screen take bottoms 48 canvas pixels lower (Arabic 2696
+and 2750, English 2748 and 2693), each in the middle of the gap the card now
+leaves.
+
+An en dash is a neutral, so "45–67" in an Arabic reference was laid out as
+"67–45" - in the frame and in the reference the user pastes. A range that follows
+a number or an Arabic word is isolated so it keeps its written order; a range
+inside a Latin field run is left alone, and a DOI never carries an invisible
+character inside it.
+
+## The graphics
+
+The search graphic's crop was laid out in the page's direction, so in the RTL pass
+the oversized image was right-aligned in its box and the crop slid a whole `left`
+across: it opened on column 96 instead of 48 and cut the left of every row. That
+is why "5 مصادر" sat on the card's edge with no margin - half of it was outside
+the crop. The box and the image are left-to-right now, positioned absolutely, so
+neither the direction nor a margin can move them.
+
+The card opens 180px under the headline instead of 560, and the crop runs to the
+last row of the capture, so the card fills the canvas from 700 to about 2590.
+
+The feature promise is set per language (58 Latin, 56 Arabic) and balanced, so the
+block fills the canvas instead of sitting in its top third. The Arabic preposition
+is joined to the first style name with a non-breaking space: a balanced break left
+«بـ» alone at the end of a line, and the last line now carries words, not one word
+and a stop.
