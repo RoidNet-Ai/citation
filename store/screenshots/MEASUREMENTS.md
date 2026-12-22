@@ -88,3 +88,36 @@ unchanged, byte for byte.
 The search graphic claimed "One source, five references" in English and
 «مصدر واحد، خمسة مراجع» in Arabic, and the feature promise named five of the
 eight styles. The app prints eight, so both now say eight and name all eight.
+
+## A comma takes the script of the words beside it
+
+The Arabic reference was turning every comma in the line, including the ones
+inside a run of Latin field labels: IEEE read "vol. 12، no. 3، pp. 45–67، 2024".
+A mark now follows its neighbours - the nearest non-space character on either
+side - so an Arabic word's own comma turns and a Latin field run keeps ASCII:
+"vol. 12, no. 3, pp. 45–67, 2024" inside an Arabic reference. The decision is
+made on the whole line and cut back into the spans, because a comma at the edge
+of an italic title still has to see the Arabic word on the other side of the
+span boundary. English is unchanged.
+
+## A URL is one word
+
+The reference box was breaking a DOI after the slashes, so the frame showed
+"https://" at the end of one line and the rest of the link on the next, with the
+sentence's full stop inside it. The preview now lays every URL out as a single
+box that moves to the next line whole; the full stop stays outside it. The
+copied text is untouched - the copy button still copies the plain reference.
+
+## The two listing graphics
+
+The search graphic's card used to open on the app's own title - which the kicker
+above it already prints - and ran past the bottom of the canvas, cutting the
+copy-in-text button's label. It now opens on the reference box and closes in the
+blank band after the in-text rows: rows 1213-2460 for English and 1123-2320 for
+Arabic, columns 48-1122, all measured on this app's own captures at 1170 wide
+(ink in those rows runs from column 60 to 1109, so the side crop sits just
+outside it and the page card's border never shows).
+
+The feature graphic carried a 224-point phone: at that size nothing in it could
+be read, and its bottom was cut off by the canvas. It now carries the promise in
+type at full width and no phone, which is the honest composition at 1024x500.

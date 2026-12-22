@@ -23,7 +23,7 @@ PROFILES = {
 
 def canvas_html(p, lang, app_name, headline, sub, phone_inner, motif="list",
                 phone_top="auto", phone_scale=None, headline_size=None, profile="apple",
-                phone_h=None, phone_bottom=None):
+                phone_h=None, phone_bottom=None, min_h=None, phone_w=None):
     pr = PROFILES[profile]
     W, H = pr["W"], pr["H"]
     if phone_scale is None:
@@ -70,8 +70,10 @@ def canvas_html(p, lang, app_name, headline, sub, phone_inner, motif="list",
         # frame ends at the same y, and the crop offset is solved per screen so
         # the cut still lands in a band with no card pixel and no ink.
         phone_h = int(phone_bottom) - phone_top
-    phone_h = cap if phone_h is None else min(max(int(phone_h), pr["floor"]), cap)
+    floor = pr["floor"] if min_h is None else int(min_h)
+    phone_h = cap if phone_h is None else min(max(int(phone_h), floor), cap)
     k = W / 1290.0
+    pw = pr['phone_w'] if phone_w is None else int(phone_w)
     return f"""<!doctype html><html lang="{lang}" dir="{'rtl' if rtl else 'ltr'}"><head>
 <meta charset="utf-8"><style>{fonts_css(rtl)}
 *{{box-sizing:border-box;margin:0;padding:0}}
@@ -90,7 +92,7 @@ body{{width:{W}px;height:{H}px;overflow:hidden;background:#000}}
   inset-inline-end:{pr['inset']}px;font-weight:800;line-height:1.09;letter-spacing:-0.01em}}
 .sub{{position:absolute;inset-inline-start:{pr['inset']}px;inset-inline-end:{pr['inset']}px;
   font-weight:400;line-height:1.36}}
-.phone{{position:absolute;inset-inline-start:{pr['phone_inset']}px;width:{pr['phone_w']}px;
+.phone{{position:absolute;inset-inline-start:{pr['phone_inset']}px;width:{pw}px;
   top:{phone_top}px;height:{phone_h}px;border-radius:{pr['radius']}px;overflow:hidden;background:{p.paper};
   box-shadow:0 50px 130px rgba(0,0,0,.34)}}
 .scaler{{position:absolute;top:0;left:0;width:396px;transform-origin:top left;transform:scale({phone_scale})}}

@@ -104,6 +104,18 @@ def frame(shot_cfg, lang, out, profile="apple"):
 
 
 def graphics(lang, out_dir):
+    """The two listing graphics.
+
+    The feature graphic carries the promise in type only. A phone at 224 points
+    wide is not a screenshot, it is a smudge with an unreadable card, and a card
+    cut off at the bottom of the canvas is a defect the eye catches first; the
+    promise reads better at full width than a phone nobody can read.
+
+    The search graphic carries one element of the app: the reference box, opened
+    on the box itself rather than on the app's title (the kicker already names
+    the app) and closed in the blank band after the in-text rows, so the card
+    finishes inside the canvas. Both bounds are capture rows from set_config.
+    """
     cap = cfg.FEATURE["capture"] + ("_ar" if lang == "ar" else "")
     src = capture_path(cap, "en")
     p = pal()
@@ -111,40 +123,53 @@ def graphics(lang, out_dir):
     fam = "'Almarai', sans-serif" if rtl else "'Noto Sans', 'Almarai', sans-serif"
     name = cfg.APP["name_en"] if lang == "en" else cfg.APP["name_ar"]
     promise = cfg.FEATURE["promise_en"] if lang == "en" else cfg.FEATURE["promise_ar"]
-    nsize = 27 if len(name) < 30 else 24
-    size = 46 if len(promise) < 34 else (40 if len(promise) < 46 else 35)
+    nsize = 28 if len(name) < 30 else 25
+    size = 50 if len(promise) < 60 else (44 if len(promise) < 90 else 38)
     html = """<!doctype html><html lang="%s" dir="%s"><head><meta charset="utf-8">
 <style>%s
 *{margin:0;padding:0;box-sizing:border-box}
 body{width:1024px;height:500px;overflow:hidden;font-family:%s}
 .g{position:relative;width:1024px;height:500px;overflow:hidden;
   background:linear-gradient(135deg,%s 0%%,%s 72%%,%s 100%%);color:#fff}
-.txt{position:absolute;inset-inline-start:64px;top:0;bottom:0;width:560px;
+.glow{position:absolute;border-radius:50%%;
+  background:radial-gradient(circle, rgba(255,255,255,.16) 0%%, rgba(255,255,255,0) 70%%)}
+.txt{position:absolute;inset-inline-start:72px;inset-inline-end:72px;top:0;bottom:0;
   display:flex;flex-direction:column;justify-content:center}
-.kicker{display:flex;align-items:center;gap:14px;margin-bottom:20px}
-.icon{width:46px;height:46px;border-radius:15px;background:rgba(255,255,255,.18);
+.kicker{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.icon{width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.18);
   display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .name{font-size:%dpx;font-weight:700;letter-spacing:.01em;color:rgba(255,255,255,.95)}
-h1{font-size:%dpx;font-weight:800;line-height:1.14;letter-spacing:-.01em}
-.dev{position:absolute;inset-inline-end:58px;top:52px;width:224px;height:448px;
-  border-radius:26px;overflow:hidden;background:%s;box-shadow:0 30px 70px rgba(0,0,0,.35)}
-.dev img{display:block;width:224px}
+h1{font-size:%dpx;font-weight:800;line-height:1.2;letter-spacing:-.01em;max-width:880px}
 </style></head><body><div class="g">
+<div class="glow" style="width:760px;height:760px;top:-380px;inset-inline-end:-260px"></div>
+<div class="glow" style="width:520px;height:520px;bottom:-300px;inset-inline-start:-200px;opacity:.6"></div>
 <div class="txt"><div class="kicker"><div class="icon">%s</div>
 <span class="name">%s</span></div><h1>%s</h1></div>
-<div class="dev"><img src="file://%s"></div>
 </div></body></html>""" % (
         lang, "rtl" if rtl else "ltr", fonts_css(rtl), fam,
         p.primary, p.deep, darken(p.deep, 0.22),
-        nsize, size, p.paper,
-        icon(MOTIFS.get(cfg.APP["motif"], "list"), 26, "#fff"), name, promise, src)
+        nsize, size,
+        icon(MOTIFS.get(cfg.APP["motif"], "list"), 26, "#fff"), name, promise)
     shot(html, os.path.join(out_dir, lang, "feature.png"), (1024, 500))
 
     claim = cfg.SEARCH["claim_en"] if lang == "en" else cfg.SEARCH["claim_ar"]
-    inner = "<div style='line-height:0'><img src='file://%s' style='display:block;width:396px'></div>" % src
+    top, bottom, left, right = cfg.SEARCH["window"][lang]
+    # The crop fills the card's width, so the element is as large as the canvas
+    # allows and no page border shows at the sides.
+    k = 396.0 / (right - left)
+    h_css = (bottom - top) * k
+    # The image is the whole 1170-wide capture at the crop's own scale, moved up
+    # and across inside a box the size of the crop.
+    inner = ("<div style='line-height:0;overflow:hidden;width:396px;height:%.2fpx'>"
+             "<img src='file://%s' style='display:block;width:%.2fpx;"
+             "margin-top:-%.2fpx;margin-left:-%.2fpx'>"
+             "</div>" % (h_css, src, 1170 * k, top * k, left * k))
+    scale = canvas2.PROFILES["apple"]["phone_scale"]
     html = canvas2.canvas_html(p, lang, name, claim, "", inner, motif=cfg.APP["motif"],
                                phone_top=cfg.SEARCH["phone_top"],
-                               headline_size=cfg.SEARCH["headline_size"])
+                               headline_size=cfg.SEARCH["headline_size"],
+                               phone_h=int(h_css * scale) + 2,
+                               min_h=100)
     shot(html, os.path.join(out_dir, lang, "search.png"), (1290, 2796))
 
 

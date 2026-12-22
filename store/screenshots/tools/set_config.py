@@ -21,7 +21,7 @@ APP = {
     # regression goldens.
     "captures_dir": "store/captures",
     "captures_dir_play": "store/captures_play",
-    "captures_commit": "e768d25b915a5c3a0439b1bf178a55d25bd814a8",
+    "captures_commit": "42793258525099904f71efbb2916ace00bf37eaf",
     # The card's bottom edge is a profile number (2580 on Apple, 1760 on Play) so
     # every frame in the set lines up; the offset below each screen is solved so
     # the cut still lands in a band with no card pixel and no ink.
@@ -82,6 +82,20 @@ SEARCH = {
     "claim_ar": "مصدر واحد، ثمانية مراجع",
     "phone_top": 1080,
     "headline_size": 124,
+    # The card opens on the reference box, not on the app's own title - the
+    # kicker above it already says the name - and it ends in the blank band
+    # after the in-text rows, so it finishes inside the graphic instead of
+    # running past the edge and cutting the copy button in half. Both numbers
+    # are capture rows, measured on this app's own captures at 1170 wide: the
+    # box fill is (244,243,242) and the page is (247,245,241), so the top is
+    # the first row of the box and the bottom sits inside the page gap.
+    # (top, bottom, left, right), all capture rows and columns. The side crop
+    # takes the page card's own border out of the frame, so what shows is the
+    # reference box and the rows under it, not a slice of a wider page.
+    # Ink in these rows runs from column 60 to 1109, so the side crop sits just
+    # outside it: the whole row is inside the frame and the page card's own
+    # border is not.
+    "window": {"en": (1213, 2460, 48, 1122), "ar": (1123, 2320, 48, 1122)},
 }
 
 FEATURE = {
