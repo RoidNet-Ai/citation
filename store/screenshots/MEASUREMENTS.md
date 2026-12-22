@@ -121,3 +121,11 @@ outside it and the page card's border never shows).
 The feature graphic carried a 224-point phone: at that size nothing in it could
 be read, and its bottom was cut off by the canvas. It now carries the promise in
 type at full width and no phone, which is the honest composition at 1024x500.
+
+## The link is where an APA reference stops
+
+APA 7 prints a DOI or a URL and no full stop after it. The app was adding one,
+which put a period to the left of "https" in the Arabic frame - reading as a
+typo at frame size - and would have put the same character in a reference the
+user pasted into their paper. The period is gone in both languages, and the
+copy string and the frame now agree.
