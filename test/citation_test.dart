@@ -688,13 +688,38 @@ void main() {
       );
       final apa = referenceText(s, CitationStyle.apa).plain;
       // The comma after the Arabic journal name turns; the commas inside the
-      // volume and page run do not.
-      expect(apa, contains('مجلة البحث\u060C 12(3), 45\u201367'), reason: apa);
+      // volume and page run do not. The range carries its own isolate so the
+      // paragraph's direction cannot lay 67 to the left of 45.
+      expect(apa, contains('مجلة البحث\u060C 12(3), \u206645\u201367\u2069'),
+          reason: apa);
       // IEEE is all Latin field labels, so none of its commas turn, and the
       // Arabic sentence that follows still gets its own.
       final ieee = referenceText(s, CitationStyle.ieee).plain;
       expect(ieee, contains('vol. 12, no. 3, pp. 45\u201367'), reason: ieee);
       expect(ieee, isNot(contains('12\u060C')), reason: ieee);
+    });
+
+    test('a page range keeps its written order in an Arabic reference', () {
+      final s = _source(
+        author: 'إدريس، س',
+        title: 'المراجع في البحث العربي',
+        year: '2024',
+        type: 'article',
+        journal: 'مجلة التعلم',
+        volume: '12',
+        issue: '3',
+        pages: '45-67',
+        doi: '10.1000/jl.2024.45',
+      );
+      final apa = referenceText(s, CitationStyle.apa).plain;
+      // "45–67" is two numbers with a neutral between them: in an Arabic line the
+      // second was laid to the left of the first and the range read backwards, in
+      // the frame and in the pasted reference. The isolate holds the order.
+      expect(apa, contains('\u206645\u201367\u2069'), reason: apa);
+      // The DOI is one run and takes no isolates: a link with invisible
+      // characters inside it is a link that does not open.
+      expect(apa, contains('https://doi.org/10.1000/jl.2024.45'), reason: apa);
+      expect(apa, isNot(contains('\u206610.1000')), reason: apa);
     });
 
     test('a DOI keeps its own punctuation', () {

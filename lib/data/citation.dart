@@ -758,6 +758,48 @@ String _toArabicPunctuation(String text) {
 
 bool _isArabic(String text) => RegExp(r'[\u0600-\u06FF]').hasMatch(text);
 
+/// A page range in an Arabic reference: "45–67" is two numbers with a neutral
+/// between them, and a neutral between two numbers takes the paragraph's own
+/// direction, so in an Arabic line the second number is laid to the left of the
+/// first and the range reads "67–45" - in the frame and in whatever the user
+/// pastes. One isolate keeps the range in the order it was written.
+///
+/// The range is left alone when the text it sits in is a Latin run: "pp. 45–67"
+/// inside IEEE's Latin field labels is surrounded by letters, the neutral takes
+/// their direction, and the range already prints in order - an isolate there
+/// would put invisible characters inside a Latin sequence for nothing. Only the
+/// dash-joined pair is touched, so a DOI in the same reference is copied clean.
+final RegExp _pageRange = RegExp('\\d+[\u2013\u2014]\\d+');
+
+String _bidiRanges(String full, int from, int to) => full
+    .substring(from, to)
+    .replaceAllMapped(
+      _pageRange,
+      (m) {
+        // The neighbour is read from the whole reference, not from the span:
+        // the character before a range can sit in the span before it.
+        final before = _strongBefore(full, from + m.start!);
+        final isolate = before.isEmpty ||
+            _isArabic(before) ||
+            RegExp(r'\d').hasMatch(before);
+        return isolate ? '\u2066${m[0]}\u2069' : m[0]!;
+      },
+    );
+
+/// The nearest letter or digit to the left, skipping the spaces and the marks
+/// between. A digit counts as right-to-left here because that is how the bidi
+/// algorithm weighs it against a neutral.
+String _strongBefore(String text, int index) {
+  for (var i = index - 1; i >= 0; i--) {
+    final ch = text[i];
+    if (RegExp(r'[\s.,;:\-–—()\[\]/"\u060C\u061B\u061F]').hasMatch(ch)) {
+      continue;
+    }
+    return ch;
+  }
+  return '';
+}
+
 /// The decision is made once, on the whole reference, and then applied to every
 /// span of it. Deciding per span was the first attempt and it split a reference
 /// down the middle: the author's comma stayed ASCII while the Arabic title's
@@ -772,7 +814,9 @@ Ref _inScript(Ref r) {
   var offset = 0;
   for (final span in r.spans) {
     final end = offset + span.text.length;
-    spans.add(RefSpan(marked.substring(offset, end), italic: span.italic));
+    // The isolates go in after the cut, because they add characters and the
+    // offsets above are the ones the cut needs.
+    spans.add(RefSpan(_bidiRanges(marked, offset, end), italic: span.italic));
     offset = end;
   }
   return Ref(spans);

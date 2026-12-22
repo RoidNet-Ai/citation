@@ -1023,18 +1023,29 @@ class _ReferencePreviewState extends State<_ReferencePreview> {
           ),
           if (sources.length > 1) ...[
             const SizedBox(height: 12),
+            // The caption sits above the selector, not on its top edge. As a
+            // floating label on a dense field it landed half in and half out of
+            // the fill, so the fill's own edge ran through the word: the one
+            // thing a label must never do.
+            Text(
+              s.t('sourceLabel'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: p.ink.withValues(alpha: 0.7),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 6),
             DropdownButtonFormField<String>(
               initialValue: '${record['id']}',
               // Without isExpanded the dropdown lays its selected row out at the
               // title's full width and overflows the card on a long title.
               isExpanded: true,
               isDense: true,
-              decoration: InputDecoration(
-                labelText: s.t('sourceLabel'),
-                border: const OutlineInputBorder(),
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
                 isDense: true,
                 contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               ),
               items: [
                 for (final r in sources)
