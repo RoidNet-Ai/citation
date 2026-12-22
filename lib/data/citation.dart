@@ -479,15 +479,28 @@ String styleNote(CitationStyle s, bool arabic) =>
 // Names, per style
 // ---------------------------------------------------------------------------
 
+/// The word that introduces the last name in a list, in the script those names
+/// are written in. The Arabic build transliterates its authors, so an Arabic
+/// list takes «و», which attaches to the name it introduces and carries no
+/// space of its own: «إدريس، ورحمن». A Latin list keeps the style's own word,
+/// "and " in a sentence and "& " in a reference list.
+///
+/// The choice follows the names rather than a locale, so one citation stays one
+/// language: a source typed in Latin letters keeps its Latin connector even
+/// inside the Arabic build.
+String _lastJoin(List<String> names, {String latin = 'and '}) =>
+    names.any(_isArabic) ? 'و' : latin;
+
 /// APA 7: up to twenty names, "&" before the last one, initials.
 String _apaNames(List<PersonName> names) {
   if (names.isEmpty) return '';
   final inverted = names.map((n) => n.inverted()).toList();
   if (inverted.length == 1) return inverted.first;
-  if (inverted.length == 2) return '${inverted[0]}, & ${inverted[1]}';
+  final amp = _lastJoin(inverted, latin: '& ');
+  if (inverted.length == 2) return '${inverted[0]}, $amp${inverted[1]}';
   if (inverted.length <= 20) {
     final head = inverted.sublist(0, inverted.length - 1).join(', ');
-    return '$head, & ${inverted.last}';
+    return '$head, $amp${inverted.last}';
   }
   final head = inverted.take(19).join(', ');
   return '$head, . . . ${inverted.last}';
@@ -499,7 +512,9 @@ String _mlaNames(List<PersonName> names) {
   if (names.isEmpty) return '';
   if (names.length == 1) return names.first.invertedFull();
   if (names.length == 2) {
-    return '${names[0].invertedFull()}, and ${names[1].naturalFull()}';
+    final a = names[0].invertedFull();
+    final b = names[1].naturalFull();
+    return '$a, ${_lastJoin([a, b])}$b';
   }
   return '${names.first.invertedFull()}, et al.';
 }
@@ -509,9 +524,10 @@ String _harvardNames(List<PersonName> names) {
   if (names.isEmpty) return '';
   final inverted = names.map((n) => n.inverted()).toList();
   if (inverted.length == 1) return inverted.first;
-  if (inverted.length == 2) return '${inverted[0]} and ${inverted[1]}';
+  final and = _lastJoin(inverted);
+  if (inverted.length == 2) return '${inverted[0]} $and${inverted[1]}';
   if (inverted.length == 3) {
-    return '${inverted[0]}, ${inverted[1]} and ${inverted[2]}';
+    return '${inverted[0]}, ${inverted[1]} $and${inverted[2]}';
   }
   return '${inverted.first} et al.';
 }
@@ -523,9 +539,10 @@ String _chicagoNames(List<PersonName> names) {
   final first = names.first.invertedFull();
   if (names.length == 1) return first;
   final rest = names.sublist(1).map((n) => n.naturalFull()).toList();
-  if (names.length == 2) return '$first, and ${rest.first}';
+  final and = _lastJoin(rest);
+  if (names.length == 2) return '$first, $and${rest.first}';
   if (names.length <= 10) {
-    return '$first, ${rest.sublist(0, rest.length - 1).join(', ')}, and ${rest.last}';
+    return '$first, ${rest.sublist(0, rest.length - 1).join(', ')}, $and${rest.last}';
   }
   final head = rest.take(6).join(', ');
   return '$first, $head, et al.';
@@ -536,7 +553,9 @@ String _ieeeNames(List<PersonName> names) {
   if (names.isEmpty) return '';
   final natural = names.map((n) => n.natural()).toList();
   if (natural.length == 1) return natural.first;
-  if (natural.length == 2) return '${natural[0]} and ${natural[1]}';
+  if (natural.length == 2) {
+    return '${natural[0]} ${_lastJoin(natural)}${natural[1]}';
+  }
   return '${natural.first} et al.';
 }
 
@@ -875,8 +894,9 @@ String _apaEditors(String raw) {
   if (natural.length == 1) return natural.first;
   // Two editors take no comma before the ampersand; three or more do, which is
   // APA's own split between a pair and a list.
-  if (natural.length == 2) return '${natural.first} & ${natural.last}';
-  return '${natural.sublist(0, natural.length - 1).join(', ')}, & ${natural.last}';
+  final amp = _lastJoin(natural, latin: '& ');
+  if (natural.length == 2) return '${natural.first} $amp${natural.last}';
+  return '${natural.sublist(0, natural.length - 1).join(', ')}, $amp${natural.last}';
 }
 
 Ref _mla(CitationSource s) {
@@ -983,8 +1003,9 @@ String _fullNames(String raw) {
   if (full.length == 1) return full.first;
   // "edited by Janet Metcalfe and Arthur Shimamura": a comma between two names
   // here reads as a list of three, which is what the twenty-source paper showed.
-  if (full.length == 2) return '${full.first} and ${full.last}';
-  return '${full.sublist(0, full.length - 1).join(', ')}, and ${full.last}';
+  if (full.length == 2) return '${full.first} ${_lastJoin(full)}${full.last}';
+  return '${full.sublist(0, full.length - 1).join(', ')}, '
+      '${_lastJoin(full)}${full.last}';
 }
 
 Ref _harvard(CitationSource s) {
@@ -1514,19 +1535,48 @@ Ref inTextCitation(
   int number = 1,
   String letter = '',
 }) {
+  return _inScript(_inTextCitation(
+    s,
+    style,
+    narrative: narrative,
+    page: page,
+    number: number,
+    letter: letter,
+  ));
+}
+
+/// The in-text forms, in the style's own punctuation. The caller above puts the
+/// result into the script of the names, so a bracket around Arabic authors
+/// carries the Arabic comma: «(إدريس ورحمن، 2024)».
+Ref _inTextCitation(
+  CitationSource s,
+  CitationStyle style, {
+  bool narrative = false,
+  String page = '',
+  int number = 1,
+  String letter = '',
+}) {
   final source = _withLetter(s, letter);
   final year = source.hasYear ? source.year : 'n.d.';
   final family = s.hasAuthor ? s.authors.first.family : s.title;
   final twoNames = s.authors.length == 2;
   final threePlus = s.authors.length >= 3;
   final pagePart = page.trim().isEmpty ? '' : normalisePages(page.trim());
+  // Two authors are joined by a word, and that word belongs to the language the
+  // names are written in: APA prints "&" inside a bracket and "and" in a
+  // sentence, and Arabic prints «و» in both.
+  String pair(String latin) {
+    final a = s.authors[0].family;
+    final b = s.authors[1].family;
+    return '$a ${_lastJoin([a, b], latin: latin)}$b';
+  }
 
   switch (style) {
     case CitationStyle.apa:
       final who = !s.hasAuthor
           ? family
           : twoNames
-              ? '${s.authors[0].family} & ${s.authors[1].family}'
+              ? pair('& ')
               : threePlus
                   ? '${s.authors.first.family} et al.'
                   : s.authors.first.family;
@@ -1535,7 +1585,7 @@ Ref inTextCitation(
         final name = !s.hasAuthor
             ? family
             : twoNames
-                ? '${s.authors[0].family} and ${s.authors[1].family}'
+                ? pair('and ')
                 : threePlus
                     ? '${s.authors.first.family} et al.'
                     : s.authors.first.family;
@@ -1546,7 +1596,7 @@ Ref inTextCitation(
       final who = !s.hasAuthor
           ? family
           : twoNames
-              ? '${s.authors[0].family} and ${s.authors[1].family}'
+              ? pair('and ')
               : threePlus
                   ? '${s.authors.first.family} et al.'
                   : s.authors.first.family;
@@ -1558,7 +1608,7 @@ Ref inTextCitation(
       final who = !s.hasAuthor
           ? family
           : twoNames
-              ? '${s.authors[0].family} and ${s.authors[1].family}'
+              ? pair('and ')
               : threePlus
                   ? '${s.authors.first.family} et al.'
                   : s.authors.first.family;
@@ -1567,7 +1617,7 @@ Ref inTextCitation(
         final name = !s.hasAuthor
             ? family
             : twoNames
-                ? '${s.authors[0].family} and ${s.authors[1].family}'
+                ? pair('and ')
                 : threePlus
                     ? '${s.authors.first.family} et al.'
                     : s.authors.first.family;
@@ -1594,7 +1644,7 @@ Ref inTextCitation(
       final who = !s.hasAuthor
           ? family
           : twoNames
-              ? '${s.authors[0].family} and ${s.authors[1].family}'
+              ? pair('and ')
               : threePlus
                   ? '${s.authors.first.family} et al.'
                   : s.authors.first.family;

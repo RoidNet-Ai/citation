@@ -1100,4 +1100,64 @@ void main() {
     expect(headlineCase('(2023)'), '(2023)');
     expect(headlineCase('Smith 2023'), 'Smith 2023');
   });
+
+  // The Arabic build transliterates its authors, so the word that joins them is
+  // Arabic too: one citation is one language. «و» attaches to the name it
+  // introduces, so it carries no space after it and no comma of its own before
+  // a pair.
+  group('the word between two authors follows the script of the names', () {
+    final arabic = _source(
+      author: 'إدريس, س.; رحمن, أ.',
+      title: 'المراجع في البحث العربي',
+      year: '2024',
+    );
+    final arabicThree = _source(
+      author: 'إدريس, س.; رحمن, أ.; سميث, ج.',
+      title: 'المراجع في البحث العربي',
+      year: '2024',
+    );
+    final latin = _source(
+      author: 'Idris, S.; Rahman, A.',
+      title: 'References in Arabic research',
+      year: '2024',
+    );
+
+    test('two Arabic authors join with «و», in the text and in the list', () {
+      final narrative =
+          inTextCitation(arabic, CitationStyle.apa, narrative: true).plain;
+      final bracketed = inTextCitation(arabic, CitationStyle.apa).plain;
+      final list = referenceText(arabic, CitationStyle.apa).plain;
+      expect(narrative, startsWith('إدريس ورحمن'));
+      expect(narrative, isNot(contains('and')));
+      expect(bracketed, '(إدريس ورحمن، 2024)');
+      expect(list, isNot(contains('&')));
+      expect(list, isNot(contains('and')));
+      expect(list, contains('ورحمن'));
+    });
+
+    test('three Arabic authors keep the comma and put «و» on the last', () {
+      final list = referenceText(arabicThree, CitationStyle.apa).plain;
+      final harvard = referenceText(arabicThree, CitationStyle.harvard).plain;
+      // APA prints the serial comma, so the last name is introduced by «، و»;
+      // Harvard does not, and keeps its own shape with « و».
+      expect(list, contains('، وسميث'));
+      for (final text in [list, harvard]) {
+        expect(text, isNot(contains('and')));
+        expect(text, isNot(contains('&')));
+        expect(text, contains('وسميث'));
+      }
+    });
+
+    test('Latin names keep the words APA asks for', () {
+      expect(
+        inTextCitation(latin, CitationStyle.apa, narrative: true).plain,
+        'Idris and Rahman (2024)',
+      );
+      expect(inTextCitation(latin, CitationStyle.apa).plain, '(Idris & Rahman, 2024)');
+      expect(
+        referenceText(latin, CitationStyle.apa).plain,
+        startsWith('Idris, S., & Rahman, A. (2024).'),
+      );
+    });
+  });
 }
