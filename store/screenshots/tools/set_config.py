@@ -79,17 +79,25 @@ PLAY = [
     # settings at row 1580.
     ("library",    (0, 0), "Every chapter, and the steps inside it",
                             "كل فصل، والخطوات داخله", None, 1835),
+    # 1920 is the whole screen, tab bar and labels included. At 1869 the frame
+    # stopped one row under the three tab icons and cut every label off, which
+    # reads as a nav bar with no labels next to the search graphic's labelled
+    # one. The app draws the labels; the crop was hiding them.
     ("tab_settings", (0, 0), "Export the list as CSV or PDF, or save a backup",
-                             "صدّر القائمة CSV أو PDF، أو احفظ نسخة احتياطية", None, 1869),
+                             "صدّر القائمة CSV أو PDF، أو احفظ نسخة احتياطية", None, 1920),
 ]
 
 SEARCH = {
     "capture": "tab_home",
-    # The app prints the source in eight styles, so the claim counts eight. It
-    # said five while the app had five, and a listing that counts wrong is the
-    # first thing a reader can check.
-    "claim_en": "One source, eight references",
-    "claim_ar": "مصدر واحد، ثمانية مراجع",
+    # The claim has to be true of the crop, not of the app. It used to count
+    # eight references, and the crop cannot show eight of anything: the eight
+    # style chips sit 700 rows above the box this graphic opens on, and the
+    # card has no room to grow that far without running off the canvas. So the
+    # claim now names what the picture actually shows: the source, its
+    # formatted reference, and the copy buttons under it. The eight styles are
+    # still said in words on the feature graphic, which lists all of them.
+    "claim_en": "One source, ready to paste",
+    "claim_ar": "مصدر واحد، جاهز للصق",
     # The card opens under the headline, not two thirds down the canvas. At 1080
     # the two-line headline ended at 520 and left 560px of empty navy between the
     # claim and the card, which is a third of the graphic doing nothing. 700 is
