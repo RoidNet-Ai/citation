@@ -27,3 +27,21 @@ the pass is a harness job before it is a capture job.
 
 A frame is evidence, a layout test is a shape check, and neither substitutes for
 the other.
+
+## Re-shot at 6773757, and the name corrected to Eight Styles
+
+All fourteen frames are from 677375793c38be334b758cc6cc365ba1bfacec52, the merge
+that carries the Arabic count fix (307c82e) and the capture harness. The Apple
+bottoms measured at 954893e were re-checked against the new captures and all four
+still land in a band with no card, so they are unchanged.
+
+The Play set is new: a second capture pass at 1170x1640, the viewport that fits
+the Play page whole, with captures_dir_play pointing at store/captures_play and
+each frame taking the whole screen (card bottom on the page edge, rows 0-1640,
+which every one of these three captures ends in blank). Three frames per language.
+
+The set called the app "Citation Builder: Five Styles" in the brand line and in
+the first caption, while assets/spec.json says "Citation Builder: Eight Styles"
+and the app's own screen shows eight style chips. The set was wrong, not the app:
+the brand line is now Eight Styles and the first caption reads "Eight styles, and
+the italics where they belong", Arabic «ثمانية أنماط».

@@ -13,14 +13,15 @@ on this app's own captures, never copied from another app's set.
 """
 
 APP = {
-    "name_en": "Citation Builder: Five Styles",
-    "name_ar": "منشئ المراجع: خمسة أنماط",
+    "name_en": "Citation Builder: Eight Styles",
+    "name_ar": "منشئ المراجع: ثمانية أنماط",
     "palette": dict(primary="#2B3A67", paper="#F7F5F1", accent="#B5651D", ink="#1B1B1F"),
     "motif": "quotes",
     # Captures live here, not in test/goldens: they are store art, not
     # regression goldens.
     "captures_dir": "store/captures",
-    "captures_commit": "32ce645154a574afb6ad580727a3608f66a6f5e3",
+    "captures_dir_play": "store/captures_play",
+    "captures_commit": "677375793c38be334b758cc6cc365ba1bfacec52",
     # The card's bottom edge is a profile number (2580 on Apple, 1760 on Play) so
     # every frame in the set lines up; the offset below each screen is solved so
     # the cut still lands in a band with no card pixel and no ink.
@@ -32,8 +33,8 @@ APPLE = [
     # Offsets put the crop in the blank band above the card, so the app's own
     # name is not printed twice on one frame. Bottoms measured at 954893e:
     # bottom = 660 + (gap_end - offset) * 0.98974, each inside a real gap.
-    ("tab_home", (434, 336), "Five styles, and the italics where they belong",
-                             "خمسة أنماط، والمائل في موضعه", None, (2692, 2648)),
+    ("tab_home", (434, 336), "Eight styles, and the italics where they belong",
+                             "ثمانية أنماط، والمائل في موضعه", None, (2692, 2648)),
     ("home_ieee", (375, 165), "The same source in IEEE: volume, issue, pages, DOI",
                               "المصدر نفسه في IEEE: المجلد والعدد والصفحات ومعرّف DOI", None, (2648, 2705)),
     ("editor_new", (250, 245), "Paste a DOI, and the reference fills itself",
@@ -56,7 +57,19 @@ APPLE = [
 # Play is empty: this repo's harness shoots one size, the Apple one, and has no
 # 9:16 pass, so there is no Play capture at this head to build a frame from. The
 # two Play frames committed earlier are removed rather than left looking current.
-PLAY = []
+# Play frames come from their own capture pass at 1170x1640, the viewport that
+# fits the Play page whole: 1640 rows render to 1379px of card, inside the 1405px
+# the page has under the card top. bottom 1920 puts the card's bottom on the page
+# edge, so the frame is the whole screen including the app's own tab bar, and it
+# ends in the blank row band every one of these three captures ends with.
+PLAY = [
+    ("tab_home",   (0, 0), "Eight styles, and the italics where they belong",
+                            "ثمانية أنماط، والمائل في موضعه", None, 1920),
+    ("home_ieee",  (0, 0), "The same source in IEEE: volume, issue, pages, DOI",
+                            "المصدر نفسه في IEEE: المجلد والعدد والصفحات ومعرّف DOI", None, 1920),
+    ("editor_new", (0, 0), "Paste a DOI, and the reference fills itself",
+                            "ألصق معرّف DOI فيمتلئ المرجع", None, 1920),
+]
 
 SEARCH = {
     "capture": "tab_home",

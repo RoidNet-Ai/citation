@@ -49,9 +49,15 @@ def pal():
     return Pal(p["primary"], p["paper"], p["accent"], ink=p["ink"])
 
 
-def capture_path(name, lang):
-    """Where the store captures live: the app's own captures dir, never test/goldens."""
+def capture_path(name, lang, profile="apple"):
+    """Where the store captures live: the app's own captures dir, never test/goldens.
+
+    Play is a second capture pass at a viewport that fits the Play page whole, so
+    it reads its own dir when the set names one.
+    """
     d = cfg.APP.get("captures_dir") or os.path.join("test", "goldens")
+    if profile == "play":
+        d = cfg.APP.get("captures_dir_play") or d
     return os.path.join(ROOT, d, name + ("_ar" if lang == "ar" else "") + ".png")
 
 
@@ -70,7 +76,7 @@ def frame(shot_cfg, lang, out, profile="apple"):
         bottom = cfg.APP.get("phone_bottom")
     if isinstance(offset, (tuple, list)):
         offset = offset[0] if lang == "en" else offset[1]
-    src = capture_path(capture, lang)
+    src = capture_path(capture, lang, profile)
     if not os.path.exists(src):
         raise SystemExit("missing capture: " + src)
     # offset is a row in the capture itself, cropped with PIL before the card is
@@ -172,6 +178,14 @@ def main():
             graphics(lang, os.path.join(args.out, "graphics"))
             made += 2
     print("built %d files into %s (captures from %s)" % (made, args.out, cfg.APP["captures_commit"]))
+
+    # A render is not done until the frames are known to be free of the
+    # framework's debug banner: a flag in a harness can be dropped again, a pixel
+    # check cannot. Non-zero here fails the render.
+    import subprocess as _sp, sys as _sys
+    _check = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_frames.py")
+    if _sp.call([_sys.executable, _check, args.out]) != 0:
+        raise SystemExit("render refused: a frame carries the framework's debug banner")
 
 
 if __name__ == "__main__":
