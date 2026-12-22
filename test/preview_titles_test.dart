@@ -62,12 +62,12 @@ void main() {
       for (final style in [
         'MLA 9',
         'Harvard',
-        'Chicago',
+        'Chicago 17',
         'IEEE',
         'APA 7',
         'AMA 11',
         'Vancouver',
-        'Turabian',
+        'Turabian 9',
       ]) {
         await tester.tap(find.text(style).first);
         await tester.pump();

@@ -628,7 +628,7 @@ void main() {
       }
       expect(styleName(CitationStyle.ama), 'AMA 11');
       expect(styleName(CitationStyle.vancouver), 'Vancouver');
-      expect(styleName(CitationStyle.turabian), 'Turabian');
+      expect(styleName(CitationStyle.turabian), 'Turabian 9');
     });
   });
 

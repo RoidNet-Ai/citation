@@ -19,7 +19,7 @@ as it stands; nothing here is a translation of a block that will be rewritten.
 
 English:
 
-Citation Builder turns a source into the three things a paper needs: the reference, the in-text citation, and the list at the end, in eight styles: APA 7, MLA 9, Harvard, Chicago, IEEE, AMA 11, Vancouver and Turabian.
+Citation Builder turns a source into the three things a paper needs: the reference, the in-text citation, and the list at the end, in eight styles: APA 7, MLA 9, Harvard, Chicago 17, IEEE, AMA 11, Vancouver and Turabian 9.
 
 Type the source once - author, year, title, type, journal, volume, issue, pages, publisher, place, edition, DOI, URL - or paste a DOI or an ISBN and let the app fill the record from Crossref or OpenLibrary. It tells you what it could not find instead of leaving a gap you will not notice.
 
@@ -34,11 +34,11 @@ Eight styles, each under the name your course sheet gives it:
 - APA 7th edition - psychology, education, social sciences. In the text: (Smith, 2021)
 - MLA 9th edition - English and the humanities. In the text: (Smith 45)
 - Harvard, Cite Them Right - the UK universities' Harvard. In the text: (Smith, 2021, p. 45)
-- Chicago notes and bibliography - history and the arts. A numbered note, then a bibliography
+- Chicago 17th edition, notes and bibliography - history and the arts. A numbered note, then a bibliography
 - IEEE - engineering and computing. In the text: [1]
 - AMA 11th edition - medicine. In the text: a raised number
 - Vancouver - medicine and nursing. In the text: (1)
-- Turabian author-date - Chicago's student version. In the text: (Smith 2021, 45)
+- Turabian 9th edition, author-date - Chicago's student version. In the text: (Smith 2021, 45)
 
 Nine chapters and sixty-two entries work through the styles on one source, the source types you actually cite, in-text rules, Arabic sources in a paper, the cases that go wrong, and how to check a list before you submit, with a checklist step for each point.
 
@@ -56,7 +56,7 @@ The app holds up to 15 sources as it stands. The one-time Pro unlock removes the
 
 Arabic:
 
-يحوّل منشئ المراجع المصدر إلى ما يحتاجه البحث: المرجع، والاستشهاد في المتن، والقائمة في النهاية، بثمانية أنماط: APA 7 وMLA 9 وهارفارد وشيكاغو وIEEE وAMA 11 وفانكوفر وتورابيان.
+يحوّل منشئ المراجع المصدر إلى ما يحتاجه البحث: المرجع، والاستشهاد في المتن، والقائمة في النهاية، بثمانية أنماط: APA 7 وMLA 9 وهارفارد وشيكاغو 17 وIEEE وAMA 11 وفانكوفر وتورابيان 9.
 
 اكتب المصدر مرة - المؤلف والسنة والعنوان والنوع والدورية والمجلد والعدد والصفحات والناشر ومكان النشر والطبعة والـ DOI والرابط - أو الصق DOI أو ISBN ليملأ التطبيق السجل من Crossref أو OpenLibrary، ويخبرك بما لم يجده بدل أن يترك فراغاً لا تنتبه إليه.
 
@@ -69,11 +69,11 @@ Arabic:
 - APA الإصدار السابع - علم النفس والتربية والعلوم الاجتماعية. في المتن: (سميث، ٢٠٢١)
 - MLA الإصدار التاسع - اللغة الإنجليزية والآداب. في المتن: (سميث ٤٥)
 - هارفارد بحسب Cite Them Right - هارفارد الجامعات البريطانية. في المتن: (سميث، ٢٠٢١، ص. ٤٥)
-- شيكاغو بالحواشي والمراجع - التاريخ والفنون. حاشية مرقّمة ثم قائمة مراجع
+- شيكاغو الإصدار السابع عشر، بالحواشي والمراجع - التاريخ والفنون. حاشية مرقّمة ثم قائمة مراجع
 - IEEE - الهندسة والحاسوب. في المتن: [١]
 - AMA الإصدار الحادي عشر - الطب. في المتن: رقم مرتفع
 - فانكوفر - الطب والتمريض. في المتن: (١)
-- تورابيان بالمؤلف والسنة - نسخة شيكاغو للطلبة. في المتن: (سميث ٢٠٢١، ٤٥)
+- تورابيان الإصدار التاسع، بالمؤلف والسنة - نسخة شيكاغو للطلبة. في المتن: (سميث ٢٠٢١، ٤٥)
 
 وتشرح تسعة فصول واثنان وستون مدخلاً الأنماط على مصدر واحد، وأنواع المصادر التي تُستشهد فعلاً، وقواعد الإحالة في المتن، والمصادر العربية في بحث، والحالات التي يُخطئ فيها، وكيف تُراجع القائمة قبل التسليم، مع خطوة تحقق لكل نقطة.
 

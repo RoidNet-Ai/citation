@@ -21,7 +21,7 @@ APP = {
     # regression goldens.
     "captures_dir": "store/captures",
     "captures_dir_play": "store/captures_play",
-    "captures_commit": "5e4ba2f",
+    "captures_commit": "9bbf8d3",
     # The card's bottom edge is a profile number (2580 on Apple, 1760 on Play) so
     # every frame in the set lines up; the offset below each screen is solved so
     # the cut still lands in a band with no card pixel and no ink.
