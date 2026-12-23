@@ -71,7 +71,22 @@ def canvas_html(p, lang, app_name, headline, sub, phone_inner, motif="list",
         # the cut still lands in a band with no card pixel and no ink.
         phone_h = int(phone_bottom) - phone_top
     floor = pr["floor"] if min_h is None else int(min_h)
-    phone_h = cap if phone_h is None else min(max(int(phone_h), floor), cap)
+    # A requested height is the height of the crop the card holds, so it is used
+    # as given. The floor and the cap are what this canvas has room for, and
+    # neither may override the crop: a floor leaves blank paper under the card and
+    # a cap clips the screen the card is showing. A card that does not fit is a
+    # composition error, refused here, and the profile's phone width is what
+    # changes. This repo's card never tripped it, which is luck rather than a
+    # decision - the clamp was the same one that clipped the Play fleet.
+    if phone_h is None:
+        phone_h = cap
+    else:
+        phone_h = int(phone_h)
+        if phone_h > cap:
+            raise SystemExit(
+                "card height: the crop needs %d px, this canvas has %d at this "
+                "caption - narrow the profile's phone_w to %d px"
+                % (phone_h, cap, int(pr["phone_w"] * cap / phone_h)))
     k = W / 1290.0
     pw = pr['phone_w'] if phone_w is None else int(phone_w)
     return f"""<!doctype html><html lang="{lang}" dir="{'rtl' if rtl else 'ltr'}"><head>
