@@ -793,7 +793,7 @@ String _bidiRanges(String full, int from, int to) => full
       (m) {
         // The neighbour is read from the whole reference, not from the span:
         // the character before a range can sit in the span before it.
-        final before = _strongBefore(full, from + m.start!);
+        final before = _strongBefore(full, from + m.start);
         final isolate = before.isEmpty ||
             _isArabic(before) ||
             RegExp(r'\d').hasMatch(before);
