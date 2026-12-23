@@ -22,3 +22,5 @@ __pycache__/
 store/screenshots/tools/out/
 
 test/goldens/
+
+store/captures/
