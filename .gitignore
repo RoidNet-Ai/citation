@@ -19,3 +19,4 @@ test/failures/
 # Harness runs leave bytecode next to the tools
 __pycache__/
 *.pyc
+store/screenshots/tools/out/
