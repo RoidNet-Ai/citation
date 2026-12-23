@@ -8,6 +8,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 import '../data/store.dart';
+import 'package:clock/clock.dart';
 
 /// A report is a plain file on the phone: nothing is uploaded, nothing needs an
 /// account, and the numbers on it are the numbers the app computed.
@@ -251,7 +252,7 @@ Future<File?> buildPdfReport(
     // string drew an Arabic month name in the Latin font, and the Arabic export
     // printed ديسمبر as five empty boxes.
     final subtitle =
-        '${s.t('tabRecords')} · ${_writtenDate(DateTime.now(), arabic)}';
+        '${s.t('tabRecords')} · ${_writtenDate(clock.now(), arabic)}';
     final subtitleFont = fontFor(subtitle, bold: false);
 
     doc.addPage(

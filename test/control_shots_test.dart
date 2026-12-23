@@ -12,6 +12,7 @@ import 'package:citation/data/store.dart';
 import 'package:citation/ui/settings_page.dart';
 import 'package:citation/ui/tools_page.dart';
 import 'package:citation/ui/record_editor.dart';
+import 'package:clock/clock.dart';
 
 Future<void> _loadFonts() async {
   final en = FontLoader('Noto Sans')
@@ -112,6 +113,18 @@ Future<void> _page(WidgetTester tester, AppController controller, Widget page) a
   await tester.pump(const Duration(milliseconds: 400));
 }
 
+/// The instant these frames are drawn at.
+///
+/// lib/ reads the date through package:clock, so a frame drawn from the real
+/// clock is a picture of the day the capture ran: it fails the next morning and
+/// a re-shoot that changed nothing looks like a change. 20 December 2026 sits
+/// mid-period for this app, which is why the seed data is written around it.
+final _today = DateTime(2026, 12, 20, 9);
+
+/// Runs [body] with the app's clock pinned to [_today].
+Future<void> _pinned(Future<void> Function() body) =>
+    withClock(Clock.fixed(_today), body);
+
 void main() {
   setUpAll(() async {
     await _loadFonts();
@@ -122,7 +135,7 @@ void main() {
   // (a title drawn by the harness above the app's own, and an error line caught
   // mid-fade). If the control image shows either, the harness is the suspect
   // and the app captures are not evidence.
-  testWidgets('control screen', (tester) async {
+  testWidgets('control screen', (tester) => _pinned(() async {
     debugDisableShadows = false;
     final controller = await _boot();
     _size(tester);
@@ -155,5 +168,5 @@ void main() {
       matchesGoldenFile('goldens/control.png'),
     );
     debugDisableShadows = true;
-  });
+  }));
 }

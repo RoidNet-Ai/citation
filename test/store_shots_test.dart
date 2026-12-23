@@ -24,6 +24,7 @@ import 'package:citation/core/theme.dart';
 import 'package:citation/data/store.dart';
 import 'package:citation/ui/library_page.dart';
 import 'package:citation/ui/record_editor.dart';
+import 'package:clock/clock.dart';
 
 const _sourcesEn = [
   {
@@ -339,6 +340,18 @@ Future<void> _pumpPage(
   await tester.pump(const Duration(milliseconds: 500));
 }
 
+/// The instant these frames are drawn at.
+///
+/// lib/ reads the date through package:clock, so a frame drawn from the real
+/// clock is a picture of the day the capture ran: it fails the next morning and
+/// a re-shoot that changed nothing looks like a change. 20 December 2026 sits
+/// mid-period for this app, which is why the seed data is written around it.
+final _today = DateTime(2026, 12, 20, 9);
+
+/// Runs [body] with the app's clock pinned to [_today].
+Future<void> _pinned(Future<void> Function() body) =>
+    withClock(Clock.fixed(_today), body);
+
 void main() {
   // The test renderer draws shadows as solid shapes by default, which turns a
   // soft card shadow into a black ring. Draw the real shadow.
@@ -352,7 +365,7 @@ void main() {
   // One test, two boots: a second test in the same file hangs on the prefs
   // instance the first one completed. Verified on the app this harness is
   // copied from; the rule travels with the harness.
-  testWidgets('capture en and ar frames', (tester) async {
+  testWidgets('capture en and ar frames', (tester) => _pinned(() async {
     debugDisableShadows = false;
     addTearDown(() => debugDisableShadows = true);
     final parts = const String.fromEnvironment('SHOT_SIZE', defaultValue: '1170x2900').split('x');
@@ -449,5 +462,5 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
     }
-  }, timeout: const Timeout(Duration(seconds: 240)));
+  }), timeout: const Timeout(Duration(seconds: 240)));
 }
