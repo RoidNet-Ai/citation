@@ -15,6 +15,13 @@ PROFILES = {
                   bottom=2650),
     "play": dict(W=1080, H=1920, brand_top=74, brand_size=26, dot=48, icon=26, inset=70,
                  head_top=170, steps=(84, 74, 68, 62), sub=33, sub_small=29, sub_w=817,
+    # THE WIDTH IS NOT THE LEVER HERE, and that is worth writing down. This app
+    # anchors the card's bottom to the page edge ("phone_bottom": True), so the
+    # card's height is phone_bottom - phone_top = 1380 px whatever the width is.
+    # Narrowing the phone only makes the screen inside shorter than the card and
+    # leaves a strip of blank paper under the app - the defect the measurements
+    # file warns about. At 984 the 1640-row Play capture scales to 1379 px, which
+    # is the 1380 the card holds, so the screen fills the card exactly.
                  sub_gap=56, head_gap=77, phone_inset=48, phone_w=984,
                  phone_scale=984/396.0, dot_radius=14, screen_min=440, floor=980, radius=46, cap_lo=540, cap_hi=800,
                  bottom=1760),
