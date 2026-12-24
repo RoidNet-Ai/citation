@@ -1,0 +1,20 @@
+# Shipping graphics the store uploads, and the sha256 of each.
+# Written by scripts/art_manifest.py --write; checked by --check.
+# A line that no longer matches is a graphic that changed without the manifest,
+# which is how a stale count or a stale screenshot reaches a store page.
+store/screenshots/app-store/ar/01.png	5a122eb7be94e79546ae0720cc1bf245366b1bb6d43ef1557464d1442666e481
+store/screenshots/app-store/ar/02.png	a3733cbdc7edd24cbb7b72ec567d0f20ff9eae6fa9714de7916d37a12aa73419
+store/screenshots/app-store/ar/03.png	08d92e0fab06a76df60ad744593d27bb6e05027f6acf5db370472cdeb0713d33
+store/screenshots/app-store/ar/04.png	c3568f023159404f0b07ef4ccfda993037bb02a5879415b01a6e242194ce2da3
+store/screenshots/app-store/en/01.png	5833a592744c6c9bfdaf5b70cd4df48e35f5edcbf6dfe2e4000562e838212001
+store/screenshots/app-store/en/02.png	41714a92e9d70874f81eea4c441fe4a99ea4f5128269161df130abef1cb14478
+store/screenshots/app-store/en/03.png	4c1bc64b69abb03dd2333cf7161dd90e517448ed346d8d66c57a674ca7106aab
+store/screenshots/app-store/en/04.png	f402a1beaf760266e8ef2cec7423a41bd7c02d0da87bfb3112e3fe995663a834
+store/screenshots/google-play/ar/01.png	1b6b7a13e61e392179d98748c2308ff692a9ba1841b5511274e8326a47e27d22
+store/screenshots/google-play/ar/02.png	bc1bd54b9d1fb664b57fcc95ac1a6852cffe75381ce51ea72471c29c9fbc5d93
+store/screenshots/google-play/ar/03.png	12476eb93eb92c73e0a55b2724dbfb3701b17aea10a71fce310b16add39d5ab6
+store/screenshots/google-play/en/01.png	b3ca897adf3bc514a176030216866678618d0fb087d87aef783ee94383681cc8
+store/screenshots/google-play/en/02.png	7f7168df88a0d33b242bce56f100d1dab06e7f86d92903a3a530add153cb5526
+store/screenshots/google-play/en/03.png	59add78e40fd595b6c5e08e56f12df48c20ce5d7f4dd25b0acdd4aa2eb220356
+store/screenshots/graphics/ar/feature.png	9042240f9f2fce429d36cb255b8c2132e6165360ebb20bc101370d8ff0bae1cf
+store/screenshots/graphics/en/feature.png	52c5a3bfbc472d86d560ab768481b5965d101c809db2524b8cd6f7a9d09503c9
