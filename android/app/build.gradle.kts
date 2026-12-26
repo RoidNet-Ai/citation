@@ -6,16 +6,21 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// AdMob application id for the manifest placeholder. The real id arrives from
-// CI (ADMOB_APP_ID_ANDROID); the Google test app id is only the fallback so a
-// proof build can start the SDK. Store builds inject the real id, and the Dart
-// side still refuses to request an ad unless the unit ids are real too.
+// AdMob application id for the manifest placeholder. It comes from
+// ADMOB_APP_ID_ANDROID, in the environment or as a gradle property, and nowhere
+// else.
+//
+// There is deliberately no fallback to Google's test app id. A release build
+// that quietly fell back to the test unit served no ads and earned nothing, and
+// it failed silently - the worst shape of failure there is. A rule a machine can
+// check by reading this file is a rule that holds; a rule that has to reason
+// about whether a value is reachable cannot be checked at all. So an unset id is
+// a build failure that names the variable, and every build sets it.
 val admobAppId: String =
-    (System.getenv("ADMOB_APP_ID_ANDROID")
+    ((System.getenv("ADMOB_APP_ID_ANDROID")
         ?: (project.findProperty("ADMOB_APP_ID_ANDROID") as String?))
         ?.trim()
-        ?.takeIf { it.startsWith("ca-app-pub-") }
-        ?: "ca-app-pub-3940256099942544~3347511713"
+        ?.takeIf { it.startsWith("ca-app-pub-") }) ?: ""
 
 if (admobAppId.isEmpty()) {
     val admobMessage = listOf(
@@ -25,13 +30,11 @@ if (admobAppId.isEmpty()) {
         "  The SDK will not initialise, the app shows no ads, and no",
         "  error appears at runtime: it earns nothing and looks fine.",
         "  Set ADMOB_APP_ID_ANDROID to this app's app id from AdMob.",
-        "  Pass -PrequireAdmobAppId=true to make this a build failure.",
+        "  There is no test-id fallback: a build without it would serve no",
+        "  ads and earn nothing, and it would fail silently.",
         "==============================================================",
     ).joinToString("\n")
-    if ((project.findProperty("requireAdmobAppId") as String?) == "true") {
-        throw GradleException(admobMessage)
-    }
-    logger.warn(admobMessage)
+    throw GradleException(admobMessage)
 } else {
     logger.lifecycle("ADMOB: application id $admobAppId")
 }
