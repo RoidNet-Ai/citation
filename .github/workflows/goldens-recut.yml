@@ -1,0 +1,20 @@
+name: Goldens re-cut
+
+# Dispatch-only, and it must stay that way: a re-cut that runs on its own is a
+# golden that updates itself. This lane writes the goldens and uploads them; a
+# person decides whether they become a commit.
+#
+# Added 26 December. This repo's shot tests reference goldens that were never
+# committed - seven tests failed on "Could not be compared against non-existent
+# file" - so the first run of this lane creates the baselines rather than
+# correcting them. They were looked at before they landed.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recut:
+    uses: RoidNet-Ai/roidnet-workflows/.github/workflows/goldens-recut.yml@main
