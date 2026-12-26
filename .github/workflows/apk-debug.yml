@@ -43,10 +43,13 @@ jobs:
 
       - name: build debug apk
         env:
-          # The gradle no longer falls back to Google's test app id, so the id has
-          # to be supplied here like everywhere else. Without the secret this build
-          # fails and names the variable, which is the point: a debug build that
-          # quietly ran on the test unit looked fine and served nothing.
+          # REQUIRED SECRET: ADMOB_APP_ID_ANDROID. The gradle no longer falls back to
+          # Google's test app id, so this build has to supply the real one like every
+          # other build does. As of 26 December this repo does not have that secret -
+          # it carries only RC_ANDROID_KEY and RC_IOS_KEY - so this lane will fail at
+          # the gradle step and print the variable name until someone sets it. That is
+          # deliberate: a debug build that quietly ran on the test unit looked fine and
+          # served no ads, and the fix is the secret, never a fallback.
           ADMOB_APP_ID_ANDROID: ${{ secrets.ADMOB_APP_ID_ANDROID }}
         run: flutter build apk --debug
 
