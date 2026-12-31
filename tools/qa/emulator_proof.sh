@@ -72,9 +72,8 @@ xml="$(dump_ui 05-after)"; if has "$xml" "Sources" || has "$xml" "المصادر
 # Home reached; rewarded entry + native/banner area screenshots.
 shot 05-home; xml="$(dump_ui 05-home)"
 if has "$xml" "Sources" || has "$xml" "المصادر" || has "$xml" "Citation Builder"; then record PASS home "home reached"; else record FAIL home "home not reached"; fi
-adb shell input swipe 500 1600 500 800 350; sleep 2; shot 06-scroll
-xml="$(dump_ui 06-scroll)"
-if has "$xml" "Watch a video" || has "$xml" "شاهد فيديو"; then record PASS rewarded_entry "rewarded entry visible"; else adb shell input swipe 500 800 500 1600 350; sleep 1; shot 06b-rewarded; xml="$(dump_ui 06b-rewarded)"; if has "$xml" "Watch a video" || has "$xml" "شاهد فيديو"; then record PASS rewarded_entry "rewarded entry visible"; else record FAIL rewarded_entry "rewarded entry not found"; fi; fi
+xml="$(dump_ui 06-rewarded-top)"; shot 06-scroll
+if has "$xml" "Watch a video" || has "$xml" "شاهد فيديو"; then record PASS rewarded_entry "rewarded entry visible"; else adb shell input swipe 500 1600 500 800 350; sleep 2; shot 06b-rewarded; xml="$(dump_ui 06b-rewarded)"; if has "$xml" "Watch a video" || has "$xml" "شاهد فيديو"; then record PASS rewarded_entry "rewarded entry visible"; else adb shell input swipe 500 800 500 1600 350; sleep 1; xml="$(dump_ui 06c-rewarded)"; if has "$xml" "Watch a video" || has "$xml" "شاهد فيديو"; then record PASS rewarded_entry "rewarded entry visible"; else record FAIL rewarded_entry "rewarded entry not found"; fi; fi; fi
 shot 07-native-area
 size="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)"; w="${size%x*}"; h="${size#*x}"
 # Warm resume app-open attempt.
