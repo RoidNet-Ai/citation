@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app.dart';
+import '../core/ads/fullscreen_ads.dart';
 import '../core/theme.dart';
 import '../data/spec.dart';
 import '../data/lookup.dart';
@@ -145,6 +146,8 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
       }
     }
     await c.saveRecord(record);
+    FullscreenAds.maybeShowInterstitial();
+    FullscreenAds.maybeShowInterstitial();
     if (!mounted) return;
     setState(() => _saving = false);
     Navigator.of(context).pop();
@@ -261,7 +264,7 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Text(
-                arabic ? 'الخطوة ${_step + 1} من ٢' : 'Step ${_step + 1} of 2',
+                arabic ? 'الخطوة ${_step + 1} من 2' : 'Step ${_step + 1} of 2',
                 style: theme.textTheme.labelMedium?.copyWith(color: p.inkSoft),
               ),
             ),

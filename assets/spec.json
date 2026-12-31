@@ -56,7 +56,7 @@
       "labelEn": "Year",
       "labelAr": "السنة",
       "hintEn": "2021, or 2021a for a second work by the same author in one year. Empty prints n.d.",
-      "hintAr": "٢٠٢١، أو ٢٠٢١أ لعمل ثانٍ للمؤلف نفسه في السنة نفسها. والفراغ يُطبع n.d."
+      "hintAr": "2021، أو 2021أ لعمل ثانٍ للمؤلف نفسه في السنة نفسها. والفراغ يُطبع n.d."
     },
     {
       "id": "type",
@@ -110,7 +110,7 @@
       "labelEn": "Volume",
       "labelAr": "المجلد",
       "hintEn": "12",
-      "hintAr": "١٢"
+      "hintAr": "12"
     },
     {
       "id": "issue",
@@ -118,7 +118,7 @@
       "labelEn": "Issue",
       "labelAr": "العدد",
       "hintEn": "3",
-      "hintAr": "٣"
+      "hintAr": "3"
     },
     {
       "id": "pages",
@@ -126,7 +126,7 @@
       "labelEn": "Pages",
       "labelAr": "الصفحات",
       "hintEn": "45-67",
-      "hintAr": "٤٥-٦٧"
+      "hintAr": "45-67"
     },
     {
       "id": "publisher",
@@ -150,7 +150,7 @@
       "labelEn": "Edition",
       "labelAr": "الطبعة",
       "hintEn": "2, or 2nd ed.",
-      "hintAr": "٢ أو الطبعة الثانية"
+      "hintAr": "2 أو الطبعة الثانية"
     },
     {
       "id": "editors",

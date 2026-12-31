@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app.dart';
 import '../core/ads/banner_ad_bar.dart';
+import '../core/ads/native_ad_card.dart';
+import '../core/ads/rewarded_ad.dart';
+import '../core/billing.dart';
 import '../core/theme.dart';
 import '../data/store.dart';
 import 'paywall.dart';
@@ -101,6 +104,38 @@ class HomePage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
+                if (!Billing.isPro.value) ...[
+                  SectionCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(s.t('watchVideo'),
+                            style: theme.textTheme.titleMedium),
+                        const SizedBox(height: 4),
+                        Text(s.t('watchVideoBody'),
+                            style: theme.textTheme.bodyMedium),
+                        const SizedBox(height: 8),
+                        FilledButton.icon(
+                          onPressed: () async {
+                            final ok = await RewardedAds.show();
+                            if (!context.mounted) return;
+                            if (ok) await c.addRewardedBonus(5);
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                  content: Text(s.t(
+                                      ok ? 'rewardThanks' : 'rewardFailed'))),
+                            );
+                          },
+                          icon: const Icon(Icons.play_circle_outline),
+                          label: Text(s.t('watchVideo')),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  NativeAdCard(lang: arabic ? 'ar' : 'en'),
+                ],
                 if (signatureBlock(c, context) case final block?)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),

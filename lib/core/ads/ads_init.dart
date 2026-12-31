@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'ad_config.dart';
+import 'fullscreen_ads.dart';
+import 'rewarded_ad.dart';
 
 /// How far the ads path got. The app shows an ad only in [ready].
 enum AdsState { unconfigured, consentFailed, consentDenied, initFailed, ready }
@@ -17,6 +19,7 @@ class AdsInit {
   static final Completer<void> _ready = Completer<void>();
 
   static AdsState state = AdsState.unconfigured;
+  static DateTime? lastFullscreenDismissedAt;
   static String? error;
 
   static Future<void> whenReady() =>
@@ -60,6 +63,8 @@ class AdsInit {
       await MobileAds.instance.initialize();
       state = AdsState.ready;
       adsReady.value = true;
+      FullscreenAds.preload();
+      RewardedAds.preload();
       if (!_ready.isCompleted) _ready.complete();
       debugPrint(logLine);
       return state;

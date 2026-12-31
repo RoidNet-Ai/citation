@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/billing.dart';
 import '../core/l10n.dart';
 import 'spec.dart';
 import 'package:clock/clock.dart';
@@ -415,7 +416,14 @@ class AppController extends ChangeNotifier {
     await _prefs.setString('records', jsonEncode(records));
   }
 
-  bool get atFreeLimit => records.length >= spec.freeLimit;
+  int get rewardedBonus => _prefs.getInt('rewarded_bonus') ?? 0;
+  Future<void> addRewardedBonus(int n) async {
+    await _prefs.setInt('rewarded_bonus', rewardedBonus + n);
+    notifyListeners();
+  }
+
+  bool get atFreeLimit =>
+      !Billing.isPro.value && records.length >= spec.freeLimit + rewardedBonus;
 
   // Checklist progress -----------------------------------------------------
 

@@ -18,8 +18,6 @@ class Billing {
   static bool configured = false;
   static String? lastError;
 
-  /// What Pro lifts. Free keeps unlimited manual logging and every rate.
-  static const int freeVehicles = 1;
 
   static bool get gating => !isPro.value;
 
@@ -55,14 +53,19 @@ class Billing {
   @visibleForTesting
   static List<Package>? debugPackages;
 
-  static Future<List<Package>> packages() async {
+  static Future<List<Package>> packages({bool discount = false}) async {
     if (debugPackages != null) return debugPackages!;
     if (!configured) return const [];
     try {
       final offerings = await Purchases.getOfferings();
-      final offering = offerings.getOffering(IapConfig.defaultOfferingId) ??
+      final offering = (discount
+              ? offerings.getOffering('welcome')
+              : offerings.getOffering(IapConfig.defaultOfferingId)) ??
           offerings.current;
-      final available = offering?.availablePackages ?? const <Package>[];
+      final available = <Package>[
+        ...?offering?.availablePackages,
+        for (final o in offerings.all.values) ...o.availablePackages,
+      ];
       Package? match(String id) {
         for (final p in available) {
           final storeId = p.storeProduct.identifier;
@@ -76,7 +79,7 @@ class Billing {
       }
 
       return [
-        for (final id in IapConfig.productIds)
+        for (final id in discount ? IapConfig.discountProductIds : IapConfig.productIds)
           if (match(id) != null) match(id)!,
       ];
     } catch (e) {
