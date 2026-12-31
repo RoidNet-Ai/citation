@@ -1,5 +1,7 @@
 # Shipping graphics the store uploads, and the sha256 of each.
 # Regenerated 2026-12-31: Apple 10, Play 8, feature, header, search per language.
+store/icon-1024.png	37656dd9ecee626fc42d5552b84cfaf8dd1618f3a5c912b0585ea78ec8109468
+store/icon-512.png	6fb8fe42f44e22d1aa4552e4d5586ac8b233f8f2ef5af69dd520714e7d87beaf
 store/screenshots/app-store/ar/01.png	5a122eb7be94e79546ae0720cc1bf245366b1bb6d43ef1557464d1442666e481
 store/screenshots/app-store/ar/02.png	a3733cbdc7edd24cbb7b72ec567d0f20ff9eae6fa9714de7916d37a12aa73419
 store/screenshots/app-store/ar/03.png	08d92e0fab06a76df60ad744593d27bb6e05027f6acf5db370472cdeb0713d33
