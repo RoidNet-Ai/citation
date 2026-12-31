@@ -36,3 +36,37 @@ Two chips gained an edition, so four frames are new pictures: app-store 01 and
 re-measured on the new captures and every offset and bottom still falls inside a
 gap; the Play frames and both feature graphics came back byte-identical, because
 no Play frame shows the chips.
+
+## Card bottoms, Play frame 04
+
+The Play set draws every card to one bottom row, so the set reads as one design.
+Frame 04 is the editor's first step, and its content stops at the privacy line:
+the card ran 547 rows past the last line, 34% of the card and 28% of the canvas,
+as empty paper. The frame follows the content now - the card's paper ends at row
+1371, 41 rows under the English line and 37 under the Arabic one, and the canvas
+shows below it.
+
+Nothing was redrawn. `tools/close_card.py` moves the composer's own bottom edge
+up: it copies the band that holds the rounded corners, the 1 px light outline and
+the dark rim, and recomputes only the canvas pixels in it from the frame's own
+gradient. Both frames were read at full size after the change, and the band was
+checked against frames 04 and 05 of the same set, whose edge bands are identical
+pixel for pixel.
+
+| frame | last content row | paper bottom | dead band before | after |
+| --- | --- | --- | --- | --- |
+| google-play/en/04 | 1330 | 1371 | 547 (34.4% of card) | 41 (2.6%) |
+| google-play/ar/04 | 1334 | 1371 | 543 (34.2% of card) | 37 (2.3%) |
+
+Two more frames in this set carry the same shape and are NOT changed here:
+`google-play/05` (427 rows, 26.9% of the card) and `app-store/04` (810 rows,
+34.1% of the card, the same screen in the Apple set). The tool takes the card
+geometry as constants at the top of the file, which are this set's Play profile;
+an Apple frame needs that profile's numbers before it can be closed the same way.
+
+**The set cannot be rebuilt from this repo.** `set_config.py` declares four
+Apple frames and three Play frames, and the tree's `.html` files are from that
+build (card top 540, height 1380). The committed frames are ten and eight, with
+cards at rows 288-1877 and different captions, and no file in the repo holds
+their captions or the composer that drew them. A re-render today would replace
+the shipped set with a different one, so it was not run.
