@@ -14,7 +14,8 @@ bottom, and only the canvas pixels inside that band are recomputed from the
 frame's own gradient. So the new edge is the edge this frame already had, at a
 different row, not a drawing of it.
 
-    python3 close_card.py --frame ../google-play/en/04.png --bottom 1370 --out /tmp/04.png
+    python3 close_card.py --frame ../google-play/en/04.png --bottom 1371 --out /tmp/04.png
+    python3 close_card.py --frame ../app-store/en/04.png --bottom 2037 --profile apple --out /tmp/a04.png
     python3 close_card.py --frame ../google-play/en/04.png --verify
 
 `--bottom` is the last row of the card's own paper; the outline sits one row
@@ -26,12 +27,15 @@ import os
 import numpy as np
 from PIL import Image
 
-# Measured on the composed frames of this set, not chosen:
-#   card           x 75..1004, top 288, paper #F7F5F1
-#   corner radius  30 px, fitted to the corner profiles of both edges
-#   edge           the band 32 rows above the outline row and 5 below it
-CARD_X0, CARD_X1, CARD_TOP = 75, 1004, 288
-RADIUS = 30
+# Measured on the composed frames of this set, not chosen. Each profile is the
+# card rectangle and corner radius of that canvas, read off the frames: the Play
+# card sits at x 75..1004 from row 288 with a 30 px corner and a 1 px light
+# outline; the Apple card at x 90..1229 from row 430 with a 40 px corner and no
+# outline. `band` is how far above the bottom row the edge treatment reaches.
+PROFILES = {
+    "play":  dict(x0=75, x1=1004, top=288, radius=30),
+    "apple": dict(x0=90, x1=1229, top=430, radius=40),
+}
 BELOW = 5
 BG_TOL = 3   # how close to the frame's own gradient a pixel must be to be canvas
 LIGHT = 200  # a card row is light; the canvas under it is dark navy
@@ -50,17 +54,19 @@ def background(a):
     return bg
 
 
-def card_edge(a):
-    """The row the card's light outline sits on: its last light row."""
-    rows = np.where(a[:, CARD_X0 + 50:CARD_X1 - 50].mean(axis=(1, 2)) > LIGHT)[0]
+def card_edge(a, card):
+    """The row the card's edge sits on: its last light row."""
+    rows = np.where(a[:, card["x0"] + 50:card["x1"] - 50].mean(axis=(1, 2)) > LIGHT)[0]
     return int(rows.max())
 
 
-def close(frame_path, new_paper_bottom, out_path):
+def close(frame_path, new_paper_bottom, out_path, profile="play"):
+    card = PROFILES[profile]
+    CARD_X0, CARD_X1, CARD_TOP, RADIUS = card["x0"], card["x1"], card["top"], card["radius"]
     a = np.asarray(Image.open(frame_path).convert("RGB")).astype(np.float64)
     h, w, _ = a.shape
     bg = background(a)
-    old_edge = card_edge(a)
+    old_edge = card_edge(a, card)
     new_edge = new_paper_bottom + 1
 
     if not (CARD_TOP + RADIUS + BELOW < new_edge < old_edge):
@@ -96,7 +102,9 @@ def close(frame_path, new_paper_bottom, out_path):
     return out
 
 
-def verify(frame_path, reference=None):
+def verify(frame_path, reference=None, profile="play"):
+    card = PROFILES[profile]
+    CARD_X0, CARD_X1, RADIUS = card["x0"], card["x1"], card["radius"]
     """Check the band this tool moves is the composer's edge and not a copy of content.
 
     It reports the frame's own edge row, then, when a reference frame is given,
@@ -105,13 +113,13 @@ def verify(frame_path, reference=None):
     bands should agree everywhere except the canvas under them.
     """
     a = np.asarray(Image.open(frame_path).convert("RGB")).astype(np.int16)
-    edge = card_edge(a.astype(np.float64))
+    edge = card_edge(a.astype(np.float64), card)
     print("frame        ", os.path.basename(frame_path), "edge row", edge,
           "paper ends", edge - 1)
     if not reference:
         return
     b = np.asarray(Image.open(reference).convert("RGB")).astype(np.int16)
-    redge = card_edge(b.astype(np.float64))
+    redge = card_edge(b.astype(np.float64), card)
     y0, y1 = edge - RADIUS - 2, edge + BELOW + 1
     ry0 = redge - RADIUS - 2
     band = a[y0:y1, CARD_X0 - 4:CARD_X1 + 5]
@@ -128,11 +136,12 @@ if __name__ == "__main__":
     ap.add_argument("--out")
     ap.add_argument("--verify", action="store_true")
     ap.add_argument("--reference")
+    ap.add_argument("--profile", default="play", choices=sorted(PROFILES))
     args = ap.parse_args()
     if args.verify:
-        verify(args.frame, args.reference)
+        verify(args.frame, args.reference, args.profile)
     else:
         if args.bottom is None or args.out is None:
             raise SystemExit("--bottom and --out are required to rebuild a frame")
-        close(args.frame, args.bottom, args.out)
+        close(args.frame, args.bottom, args.out, args.profile)
         print("wrote", args.out, "paper bottom", args.bottom)

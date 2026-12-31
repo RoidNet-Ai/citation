@@ -58,11 +58,20 @@ pixel for pixel.
 | google-play/en/04 | 1330 | 1371 | 547 (34.4% of card) | 41 (2.6%) |
 | google-play/ar/04 | 1334 | 1371 | 543 (34.2% of card) | 37 (2.3%) |
 
-Two more frames in this set carry the same shape and are NOT changed here:
-`google-play/05` (427 rows, 26.9% of the card) and `app-store/04` (810 rows,
-34.1% of the card, the same screen in the Apple set). The tool takes the card
-geometry as constants at the top of the file, which are this set's Play profile;
-an Apple frame needs that profile's numbers before it can be closed the same way.
+The same defect was closed the same way on three more frames, each with its own
+measured bottom, and read at full size in both languages after the change:
+
+| frame | last content row | paper bottom | dead band before | after |
+| --- | --- | --- | --- | --- |
+| google-play/en/05 | 1450 | 1491 | 427 (26.9% of card) | 41 (2.6%) |
+| google-play/ar/05 | 1452 | 1493 | 425 (26.7% of card) | 41 (2.6%) |
+| app-store/en/04 | 1987 | 2037 | 810 (34.1% of card) | 50 (2.1%) |
+| app-store/ar/04 | 1992 | 2042 | 805 (33.9% of card) | 50 (2.1%) |
+
+`close_card.py` carries one profile per canvas: `play` (x 75..1004 from 288, 30 px
+corners, 1 px light outline) and `apple` (x 90..1229 from 430, 40 px corners, no
+outline). Both were measured on the frames, and each band was checked against
+another frame of the same canvas before it was moved.
 
 **The set cannot be rebuilt from this repo.** `set_config.py` declares four
 Apple frames and three Play frames, and the tree's `.html` files are from that
