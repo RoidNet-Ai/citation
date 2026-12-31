@@ -28,8 +28,8 @@ class IapConfig {
     lifetimeDiscount,
   ];
 
-  static const String _androidDefine = String.fromEnvironment('RC_ANDROID_KEY');
-  static const String _iosDefine = String.fromEnvironment('RC_IOS_KEY');
+  static const String _androidDefine = String.fromEnvironment('RC_ANDROID_KEY', defaultValue: 'goog_vrLFvggudMnEOeJBAUGJBsCtLHu');
+  static const String _iosDefine = String.fromEnvironment('RC_IOS_KEY', defaultValue: 'appl_XsPJURvDdsAPvEYHHCPOrZElajS');
 
   static String get revenueCatApiKeyAndroid => _androidDefine.trim();
   static String get revenueCatApiKeyIos => _iosDefine.trim();
