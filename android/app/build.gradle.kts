@@ -10,11 +10,14 @@ plugins {
 // CI (ADMOB_APP_ID_ANDROID); the Google test app id is only the fallback so a
 // proof build can start the SDK. Store builds inject the real id, and the Dart
 // side still refuses to request an ad unless the unit ids are real too.
+// Pinned by .github/scripts/pin_admob.py from the live AdMob record
+val pinnedAdmobAppId = "ca-app-pub-1953373847953177~4699145832"
 val admobAppId: String =
     (System.getenv("ADMOB_APP_ID_ANDROID")
         ?: (project.findProperty("ADMOB_APP_ID_ANDROID") as String?))
         ?.trim()
         ?.takeIf { it.startsWith("ca-app-pub-") }
+        ?: pinnedAdmobAppId.takeIf { it.isNotEmpty() }
         ?: run {
                 // Google's test publisher is only ever a debug or proof fallback. A release
                 // build that resolves to it ships test ads, earns nothing and looks fine, so
