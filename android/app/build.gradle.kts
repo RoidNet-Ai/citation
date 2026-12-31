@@ -13,7 +13,7 @@ plugins {
 // Pinned by .github/scripts/pin_admob.py from the live AdMob record
 val pinnedAdmobAppId = "ca-app-pub-1953373847953177~4699145832"
 val admobAppId: String =
-    (System.getenv("ADMOB_APP_ID_ANDROID")
+    (System.getenv("ADMOB_APP_ID_ANDROID")?.takeIf { it.startsWith("ca-app-pub-") && !it.startsWith("ca-app-pub-3940256099942544") }
         ?: (project.findProperty("ADMOB_APP_ID_ANDROID") as String?))
         ?.trim()
         ?.takeIf { it.startsWith("ca-app-pub-") }
