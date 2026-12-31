@@ -1,0 +1,8 @@
+App: Citation Builder (com.roidnet.citation)
+Purpose: Build references and in-text citations in eight styles from one source record, with a simple library.
+Audience: Students and researchers, Arabic and English.
+Access: No account or sign-in. All free content opens without payment.
+Paid content: Pro removes ads and lifts the 15-source free limit (a rewarded video adds 5 sources). Restore Purchases is in Settings and on the paywall.
+Products: pro_weekly, pro_monthly, pro_yearly, pro_lifetime unlock Pro; pro_yearly_discount and pro_lifetime_discount are the welcome offer shown after closing the first paywall.
+External services: RevenueCat for purchases, Google AdMob non-personalised ads (banner, interstitial, app-open, native labelled Ad, rewarded). No tracking, no ATT prompt.
+Regional differences: Arabic UI shows a WhatsApp contact button; English UI shows email support first. Content is the same.

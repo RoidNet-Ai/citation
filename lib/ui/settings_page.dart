@@ -8,6 +8,7 @@ import '../core/theme.dart';
 import '../data/store.dart';
 import '../report/export.dart';
 import 'paywall.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'widgets.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -125,7 +126,7 @@ class SettingsPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              FactRow(label: s.t('version'), value: '1.0.0'),
+              FactRow(label: s.t('version'), value: '1.1.0'),
               FactRow(label: s.t('packageLabel'), value: c.spec.package),
               const SizedBox(height: 8),
               Text(
@@ -159,6 +160,61 @@ class SettingsPage extends StatelessWidget {
                   await Billing.restore();
                 },
                 child: Text(s.t('restorePurchases')),
+              ),
+              const Divider(),
+              if (arabic)
+                ListTile(
+                  leading: const Icon(Icons.chat_outlined),
+                  title: Text(s.t('whatsapp')),
+                  onTap: () => launchUrl(
+                    Uri.parse(
+                        'https://wa.me/963933025098?text=${Uri.encodeComponent('السلام عليكم، أنا قادم من تطبيق منشئ المراجع وأرغب في الاستفسار عن خدمات تطوير التطبيقات مخصصة.')}'),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                )
+              else ...[
+                ListTile(
+                  leading: const Icon(Icons.mail_outline),
+                  title: Text(s.t('emailSupport')),
+                  onTap: () => launchUrl(
+                      Uri.parse('mailto:info@roidnet.com?subject=Citation%20Builder%20support')),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.chat_outlined),
+                  title: Text(s.t('whatsapp')),
+                  onTap: () => launchUrl(
+                    Uri.parse(
+                        'https://wa.me/963933025098?text=${Uri.encodeComponent('Hello, I need help with the Citation Builder app.')}'),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+              ],
+              ListTile(
+                leading: const Icon(Icons.star_outline),
+                title: Text(s.t('rateApp')),
+                onTap: () => launchUrl(
+                  Uri.parse(
+                      'https://play.google.com/store/apps/details?id=com.roidnet.citation'),
+                  mode: LaunchMode.externalApplication,
+                ),
+              ),
+              ListTile(
+                title: Text(s.t('privacyPolicy')),
+                onTap: () => launchUrl(
+                    Uri.parse('https://roidnet.com/links/app-privacy.html'),
+                    mode: LaunchMode.externalApplication),
+              ),
+              ListTile(
+                title: Text(s.t('termsOfUse')),
+                onTap: () => launchUrl(
+                    Uri.parse('https://roidnet.com/links/app-terms.html'),
+                    mode: LaunchMode.externalApplication),
+              ),
+              ListTile(
+                title: const Text('RoidNet'),
+                subtitle: const Text('roidnet.com'),
+                onTap: () => launchUrl(Uri.parse('https://roidnet.com'),
+                    mode: LaunchMode.externalApplication),
               ),
             ],
           ),

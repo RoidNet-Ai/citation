@@ -26,7 +26,6 @@ import 'package:citation/ui/library_page.dart';
 import 'package:citation/ui/record_editor.dart';
 import 'package:clock/clock.dart';
 
-import 'package:clock/clock.dart';
 
 /// The instant every frame is drawn at: the day the set was shot. These screens
 /// print dates and countdowns, so a capture taken on the wall clock asserts that

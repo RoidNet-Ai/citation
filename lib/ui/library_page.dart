@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app.dart';
 import '../core/ads/banner_ad_bar.dart';
+import '../core/ads/native_ad_card.dart';
 import '../core/theme.dart';
 import '../data/spec.dart';
 import 'widgets.dart';
@@ -41,6 +42,7 @@ class LibraryPage extends StatelessWidget {
                   style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 16),
+                NativeAdCard(lang: arabic ? 'ar' : 'en'),
                 for (final chapter in c.content.chapters) ...[
                   SectionCard(
                     child: InkWell(

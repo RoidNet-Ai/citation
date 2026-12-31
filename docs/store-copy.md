@@ -52,7 +52,7 @@ No account, no server, no analytics. The formatter and the library work offline;
 - Nine chapters with a checklist before you submit
 - Arabic and English, offline
 
-The app holds up to 15 sources as it stands. The one-time Pro unlock removes the ads and lifts that limit.
+The app holds up to 15 sources free, and a rewarded video adds 5 more. Pro (weekly, monthly, yearly or lifetime) removes the ads and lifts that limit.
 
 Arabic:
 
@@ -66,14 +66,14 @@ Arabic:
 
 ### الأنماط الثمانية بأسمائها كما يسميها مقررك
 
-- APA الإصدار السابع - علم النفس والتربية والعلوم الاجتماعية. في المتن: (سميث، ٢٠٢١)
-- MLA الإصدار التاسع - اللغة الإنجليزية والآداب. في المتن: (سميث ٤٥)
-- هارفارد بحسب Cite Them Right - هارفارد الجامعات البريطانية. في المتن: (سميث، ٢٠٢١، ص. ٤٥)
+- APA الإصدار السابع - علم النفس والتربية والعلوم الاجتماعية. في المتن: (سميث، 2021)
+- MLA الإصدار التاسع - اللغة الإنجليزية والآداب. في المتن: (سميث 45)
+- هارفارد بحسب Cite Them Right - هارفارد الجامعات البريطانية. في المتن: (سميث، 2021، ص. 45)
 - شيكاغو الإصدار السابع عشر، بالحواشي والمراجع - التاريخ والفنون. حاشية مرقّمة ثم قائمة مراجع
-- IEEE - الهندسة والحاسوب. في المتن: [١]
+- IEEE - الهندسة والحاسوب. في المتن: [1]
 - AMA الإصدار الحادي عشر - الطب. في المتن: رقم مرتفع
-- فانكوفر - الطب والتمريض. في المتن: (١)
-- تورابيان الإصدار التاسع، بالمؤلف والسنة - نسخة شيكاغو للطلبة. في المتن: (سميث ٢٠٢١، ٤٥)
+- فانكوفر - الطب والتمريض. في المتن: (1)
+- تورابيان الإصدار التاسع، بالمؤلف والسنة - نسخة شيكاغو للطلبة. في المتن: (سميث 2021، 45)
 
 وتشرح تسعة فصول واثنان وستون مدخلاً الأنماط على مصدر واحد، وأنواع المصادر التي تُستشهد فعلاً، وقواعد الإحالة في المتن، والمصادر العربية في بحث، والحالات التي يُخطئ فيها، وكيف تُراجع القائمة قبل التسليم، مع خطوة تحقق لكل نقطة.
 
@@ -87,7 +87,7 @@ Arabic:
 - تسعة فصول مع قائمة تحقق قبل التسليم
 - العربية والإنجليزية، دون إنترنت
 
-يحفظ التطبيق ما يصل إلى 15 مصدراً كما هو. وفتح Pro لمرة واحدة يزيل الإعلانات ويرفع هذا الحد.
+يحفظ التطبيق ما يصل إلى 15 مصدراً مجاناً، وفيديو المكافأة يضيف 5 مصادر. والنسخة الكاملة (أسبوعي أو شهري أو سنوي أو مدى الحياة) تزيل الإعلانات وترفع هذا الحد.
 
 ## App Store
 
@@ -124,10 +124,10 @@ the Arabic listing the /ar/ page.
 
 ## Declarations on the store page
 
-- Contains ads: yes, a banner. It is non-personalised only, and the app requests
+- Contains ads: yes, banner/interstitial/app-open/native/rewarded. Non-personalised only, and the app requests
   no tracking permission, so the page states no tracking and no ATT prompt.
-- In-app purchases: one, `pro_lifetime`, a one-time 6.99 USD unlock. It removes
-  the ads and lifts the limit of 15 sources.
+- In-app purchases: Pro weekly 1.99, monthly 4.99, yearly 24.99, lifetime 39.99 USD;
+  welcome discount yearly 14.99, lifetime 24.99 USD. Removes ads, lifts the 15-source limit.
 - No account, no sign-in, no server, no analytics. Works offline.
 
 ## What this copy does not claim
