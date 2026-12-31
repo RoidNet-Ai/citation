@@ -48,7 +48,7 @@ class _BannerAdBarState extends State<BannerAdBar> {
       request: AdConfig.nonPersonalized,
       listener: BannerAdListener(
         onAdLoaded: (_) {
-          debugPrint('Ads: banner loaded');
+          debugPrint('AdsInit: banner loaded');
           if (!mounted) return;
           setState(() => _loaded = true);
         },
