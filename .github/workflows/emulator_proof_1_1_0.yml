@@ -54,7 +54,6 @@ jobs:
           channel: stable
           cache: true
       - name: Pin real AdMob IDs (exact name citation, masked)
-        if: ${{ !inputs.proof_test_ads && !inputs.proof_ui_release }}
         run: python3 tools/qa/fetch_admob_ids.py
       - name: Build signed release APK (arm64 + x86_64)
         run: |
