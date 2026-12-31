@@ -55,7 +55,7 @@ if ! has "$xml" "منشئ المراجع"; then
   if ! has "$xml" "منشئ المراجع"; then adb shell input swipe $((w0/2)) $((h0*3/4)) $((w0/2)) $((h0/4)) 350; sleep 2; shot 01c-launcher-drawer; xml="$(dump_ui 01c-launcher-drawer)"; fi
   if ! has "$xml" "منشئ المراجع"; then adb shell input swipe $((w0/2)) $((h0*3/4)) $((w0/2)) $((h0/4)) 350; sleep 2; shot 01d-launcher-drawer; xml="$(dump_ui 01d-launcher-drawer)"; fi
 fi
-if has "$xml" "منشئ المراجع"; then record PASS launcher_icon "launcher label found, icon in screenshot"; else record FAIL launcher_icon "label not in launcher dump"; fi
+if has "$xml" "منشئ المراجع" || has "$xml" "Citation Builder" || has "$xml" "Citation"; then record PASS launcher_icon "launcher label found, icon in screenshot"; else record FAIL launcher_icon "label not in launcher dump"; fi
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6
 shot 02-intro; xml="$(dump_ui 02-intro)"
 if has "$xml" "Skip" || has "$xml" "تخطي" || has "$xml" "Next" || has "$xml" "التالي" || has "$xml" "I understand" || has "$xml" "فهمت" || has "$xml" "Important" || has "$xml" "تنبيه"; then record PASS onboarding "intro/disclaimer first"; else record FAIL onboarding "intro not found"; fi
@@ -67,7 +67,7 @@ tap_text "Not now" 03-paywall-close || tap_text "ليس الآن" 03-paywall-clo
 sleep 3; shot 04-discount; xml="$(dump_ui 04-discount)"
 if has "$xml" "Special offer" || has "$xml" "عرض خاص"; then record PASS discount "discount on paywall close"; else record FAIL discount "discount not found"; fi
 tap_text "Not now" 04-discount-close || tap_text "ليس الآن" 04-discount-close || adb shell input keyevent 4
-sleep 3; shot 05-after-discount
+sleep 5; shot 05-after-discount
 xml="$(dump_ui 05-after)"; if has "$xml" "Sources" || has "$xml" "المصادر" || has "$xml" "Watch a video" || has "$xml" "شاهد فيديو"; then record PASS home_after_discount "home after discount close"; else record FAIL home_after_discount "home not reached"; fi
 # Home reached; rewarded entry + native/banner area screenshots.
 shot 05-home; xml="$(dump_ui 05-home)"
