@@ -13,7 +13,7 @@ as it stands; nothing here is a translation of a block that will be rewritten.
 ### Short description (limit 80)
 
     EN  A reference, an in-text citation and a list, in eight styles.
-    AR  مرجع واستشهاد في المتن وقائمة، بثمانية أنماط.
+    AR  مرجع واستشهاد في المتن وقائمة مراجع، بثمانية أنماط جاهزة.
 
 ### Full description (limit 4000)
 
@@ -42,7 +42,7 @@ Eight styles, each under the name your course sheet gives it:
 
 Nine chapters and sixty-two entries work through the styles on one source, the source types you actually cite, in-text rules, Arabic sources in a paper, the cases that go wrong, and how to check a list before you submit, with a checklist step for each point.
 
-No account, no server, no analytics. The formatter and the library work offline; only a DOI or ISBN lookup touches the network.
+No account and no server for your sources, and no analytics of our own. The formatter and the library work offline. The network is used only for a DOI or ISBN lookup and for ads, including the rewarded video if you choose to watch it; the ad network handles its own data.
 
 - The reference, the in-text citation and the list, in eight styles
 - A DOI or an ISBN fills the record, and says what it could not fill
@@ -50,7 +50,7 @@ No account, no server, no analytics. The formatter and the library work offline;
 - Journal names take the NLM Catalog abbreviation when the app has it, and print as typed when it does not
 - A list that sorts itself and numbers itself for IEEE, AMA and Vancouver
 - Nine chapters with a checklist before you submit
-- Arabic and English, offline
+- Arabic and English; the formatter works offline
 
 The app holds up to 15 sources free, and a rewarded video adds 5 more. Pro (weekly, monthly, yearly or lifetime) removes the ads and lifts that limit.
 
@@ -77,7 +77,7 @@ Arabic:
 
 وتشرح تسعة فصول واثنان وستون مدخلاً الأنماط على مصدر واحد، وأنواع المصادر التي تُستشهد فعلاً، وقواعد الإحالة في المتن، والمصادر العربية في بحث، والحالات التي يُخطئ فيها، وكيف تُراجع القائمة قبل التسليم، مع خطوة تحقق لكل نقطة.
 
-لا حساب، ولا خادم، ولا تحليلات. المنسّق والمكتبة يعملان دون إنترنت، ولا يلمس الشبكة إلا البحث بالـ DOI أو الـ ISBN.
+لا حساب ولا خادم لمصادرك، ولا تحليلات خاصة بنا. يعمل المنسّق والمكتبة دون إنترنت، ولا تُستخدم الشبكة إلا للبحث بالـ DOI أو الـ ISBN وللإعلانات، ومنها فيديو المكافأة إن اخترت مشاهدته، وشبكة الإعلانات تدير بياناتها بنفسها.
 
 - المرجع والاستشهاد في المتن والقائمة بثمانية أنماط
 - الـ DOI أو الـ ISBN يملأ السجل ويقول ما لم يملأه
@@ -85,7 +85,7 @@ Arabic:
 - اسم الدورية يُكتب باختصار NLM حين يعرفه التطبيق، وبالاسم كما كتبته حين لا يعرفه
 - قائمة ترتب نفسها وترقّم نفسها في IEEE وAMA وفانكوفر
 - تسعة فصول مع قائمة تحقق قبل التسليم
-- العربية والإنجليزية، دون إنترنت
+- العربية والإنجليزية، والمنسّق يعمل دون إنترنت
 
 يحفظ التطبيق ما يصل إلى 15 مصدراً مجاناً، وفيديو المكافأة يضيف 5 مصادر. والنسخة الكاملة (أسبوعي أو شهري أو سنوي أو مدى الحياة) تزيل الإعلانات وترفع هذا الحد.
 
