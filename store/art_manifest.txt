@@ -1,7 +1,7 @@
 # Shipping graphics the store uploads, and the sha256 of each.
 # Regenerated 2027-01-01: hashes synced to the distinct-frames set on main (audit fix, images unchanged).
-store/icon-1024.png	37656dd9ecee626fc42d5552b84cfaf8dd1618f3a5c912b0585ea78ec8109468
-store/icon-512.png	6fb8fe42f44e22d1aa4552e4d5586ac8b233f8f2ef5af69dd520714e7d87beaf
+store/icon-1024.png	0ade2ed031c351e0fae1a5247bd991547112a21947575369571b23e34e0a35cf
+store/icon-512.png	32f6be80691ea639b1574a83b03a5b122c63d7656be3ca54986a84f330cd7b0d
 store/screenshots/app-store/ar/01.png	81eeb1807bc730549c30537f6366ce2bf8edb12b3bb4b3ed12f98a5527a6f6a5
 store/screenshots/app-store/ar/02.png	638a56301bd6ee870b7291f55589143b5ae0aad14632ee2f1403cf9e97453cad
 store/screenshots/app-store/ar/03.png	15ebaec38a713f72d1f782a7e7a79c4b05fd79dda5109c2d385a21f0c6dbaf03
