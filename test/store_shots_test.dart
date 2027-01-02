@@ -548,7 +548,10 @@ void main() {
       // exception however many are drained. A page that cannot be captured
       // without failing the harness is not a page this set can use.
 
-      // The tools list, and one tool with its inputs filled.
+      // The tools list, and one tool with its inputs filled - when this app's
+      // spec carries any. An empty list is a page this set cannot show, not a
+      // crash in the harness.
+      if (controller.spec.tools.isNotEmpty) {
       await page('tools', const ToolsPage());
       await page('tool', ToolPage(tool: controller.spec.tools.first), then: () async {
         final fields = find.byType(TextField);
@@ -558,6 +561,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 300));
         }
       });
+      }
 
       // The first-run pages.
       await page('intro', IntroPages(onDone: () {}));
