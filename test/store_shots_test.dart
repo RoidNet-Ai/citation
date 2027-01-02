@@ -539,6 +539,7 @@ void main() {
         await _shoot(tester, k, '$name$suffix');
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
+        drain();
       }
 
       // A chapter with every answer open: the library's own detail page.
@@ -568,6 +569,11 @@ void main() {
 
       // The first-run pages.
       await page('intro', IntroPages(onDone: () {}));
+
+      // Anything the pages above raised in debug (the chapter's ExpansionTile
+      // asserts about ListTile ink) is drained here too: the framework records
+      // the last of them when the tree is torn down, after the helper returns.
+      drain();
     }
   }), timeout: const Timeout(Duration(seconds: 240)));
 }
