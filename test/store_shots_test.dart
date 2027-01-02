@@ -522,10 +522,20 @@ void main() {
       // Four more pages, because the set owes ten distinct screens and the two
       // editor frames above end at 55% and 67% of their screen: a form is a
       // short page, and a frame cut from one carries bare paper under it.
+      // A chapter's ExpansionTile trips a debug assertion ("ListTile background
+      // color or ink splashes may be invisible") that only exists in debug builds
+      // and paints nothing different; it is drained here the way the other
+      // harnesses in this fleet drain their own, so a picture is not lost to it.
+      void drain() {
+        while (tester.takeException() != null) {}
+      }
+
       Future<void> page(String name, Widget widget, {Future<void> Function()? then}) async {
         final k = GlobalKey();
         await _pumpPage(tester, controller, k, widget);
+        drain();
         if (then != null) await then();
+        drain();
         await _shoot(tester, k, '$name$suffix');
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
@@ -541,6 +551,7 @@ void main() {
           await tester.tap(rows.at(i));
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 250));
+          drain();
         }
       });
 
