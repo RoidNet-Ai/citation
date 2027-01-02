@@ -24,6 +24,8 @@ import 'package:citation/core/theme.dart';
 import 'package:citation/data/store.dart';
 import 'package:citation/ui/library_page.dart';
 import 'package:citation/ui/record_editor.dart';
+import 'package:citation/ui/intro.dart';
+import 'package:citation/ui/tools_page.dart';
 import 'package:clock/clock.dart';
 
 
@@ -516,6 +518,45 @@ void main() {
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
+
+      // Four more pages, because the set owes ten distinct screens and the two
+      // editor frames above end at 55% and 67% of their screen: a form is a
+      // short page, and a frame cut from one carries bare paper under it.
+      Future<void> page(String name, Widget widget, {Future<void> Function()? then}) async {
+        final k = GlobalKey();
+        await _pumpPage(tester, controller, k, widget);
+        if (then != null) await then();
+        await _shoot(tester, k, '$name$suffix');
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+      }
+
+      // A chapter with every answer open: the library's own detail page.
+      await page('chapter',
+          ChapterPage(chapter: controller.content.chapters
+              .reduce((a, b) => a.items.length >= b.items.length ? a : b)),
+          then: () async {
+        final rows = find.byType(ExpansionTile);
+        for (var i = 0; i < rows.evaluate().length; i++) {
+          await tester.tap(rows.at(i));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 250));
+        }
+      });
+
+      // The tools list, and one tool with its inputs filled.
+      await page('tools', const ToolsPage());
+      await page('tool', ToolPage(tool: controller.spec.tools.first), then: () async {
+        final fields = find.byType(TextField);
+        if (fields.evaluate().isNotEmpty) {
+          await tester.enterText(fields.first, '42');
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+      });
+
+      // The first-run pages.
+      await page('intro', IntroPages(onDone: () {}));
     }
   }), timeout: const Timeout(Duration(seconds: 240)));
 }
