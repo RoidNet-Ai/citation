@@ -6,6 +6,9 @@ name: Store capture proof
 # discovering it across thirty-two.
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/store_capture_proof.yml
 
 permissions:
   contents: read
