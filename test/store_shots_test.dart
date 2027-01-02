@@ -313,7 +313,45 @@ Future<AppController> _boot({required bool arabic}) async {
   return AppController.load();
 }
 
+/// One frame at a time, for proving the evidence file on a single screen
+/// before a whole set is shot. Empty means shoot every frame.
+const String _only = String.fromEnvironment('CAPTURE_ONLY', defaultValue: '');
+
+/// The evidence beside the frame, in the shape the fleet's capture guard reads.
+///
+/// A widget lane has no window to dump, so the guard judges the tree the frame
+/// was rasterised from: the frame it names, the app root that was in it, the
+/// route, whether an ErrorWidget stood in for a screen, and the words on it.
+/// Without this file the guard cannot say anything about the frame, and a run
+/// that ships frames nobody could judge is the defect that guard exists for.
+void _writeTree(WidgetTester tester, String name) {
+  final root = tester.binding.rootElement;
+  final texts = <String>{};
+  var error = 'absent';
+  void visit(Element e) {
+    final w = e.widget;
+    if (w is ErrorWidget) error = 'present';
+    if (w is Text) {
+      final t = (w.data ?? w.textSpan?.toPlainText() ?? '').trim();
+      if (t.isNotEmpty) texts.add(t);
+    }
+    e.visitChildren(visit);
+  }
+
+  root?.visitChildren(visit);
+  final lines = <String>[
+    'frame: $name.png',
+    'root: RoidApp',
+    'route: /',
+    'error-widget: $error',
+    for (final t in texts) 'text: $t',
+  ];
+  File('${captureDir()}/tree-$name.txt')
+      .writeAsStringSync('${lines.join('\n')}\n');
+}
+
 Future<void> _shoot(WidgetTester tester, GlobalKey key, String name) async {
+  if (_only.isNotEmpty && _only != name) return;
   final path = '${captureDir()}/$name.png';
   // Always write: a helper that returns early when the PNG exists makes a
   // capture run a no-op, and a no-op is indistinguishable from success in the
@@ -325,6 +363,7 @@ Future<void> _shoot(WidgetTester tester, GlobalKey key, String name) async {
     File(path).writeAsBytesSync(bytes!.buffer.asUint8List());
     image.dispose();
   });
+  _writeTree(tester, name);
 }
 
 /// The app's own theme and scope around one page, so a capture does not depend

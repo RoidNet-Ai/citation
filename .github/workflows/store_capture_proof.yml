@@ -1,0 +1,20 @@
+name: Store capture proof
+
+# One screen, to prove the evidence file before a whole set is shot. The guard
+# that judges these frames refuses a frame with no tree dump beside it, and the
+# harness writes one now; this run shows it on a single screen rather than
+# discovering it across thirty-two.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    uses: RoidNet-Ai/roidnet-workflows/.github/workflows/store-capture.yml@main
+    with:
+      capture_command: flutter test test/store_shots_test.dart --dart-define=CAPTURE_ONLY=tab_home
+      artifact_dirs: store/captures
+      compose_command: ''
+      frame_dirs: ''
